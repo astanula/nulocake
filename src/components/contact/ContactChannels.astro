@@ -12,7 +12,7 @@ const activeChannels = CONTACT_CHANNELS.filter((channel) => channel.recipient);
     {activeChannels.map((channel) => (
       <li>
         <a
-          class="channel-btn"
+          class="btn btn-normal btn-scale channel-btn"
           href={channelUrl(channel, MESSAGE_FALLBACK)!}
           target="_blank"
           rel="noopener noreferrer"
@@ -46,8 +46,8 @@ const activeChannels = CONTACT_CHANNELS.filter((channel) => channel.recipient);
       data-handoff-preview
     ></textarea>
     <div class="handoff-actions">
-      <button type="button" class="btn-secondary" data-handoff-copy>Kopiuj tre&#347;&#263;</button>
-      <a class="btn-primary" target="_blank" rel="noopener noreferrer" data-handoff-open>
+      <button type="button" class="btn btn-cta btn-secondary btn-scale" data-handoff-copy>Kopiuj tre&#347;&#263;</button>
+      <a class="btn btn-cta btn-primary btn-scale" target="_blank" rel="noopener noreferrer" data-handoff-open>
         Otw&oacute;rz <span data-handoff-channel></span>
       </a>
     </div>
@@ -76,42 +76,6 @@ const activeChannels = CONTACT_CHANNELS.filter((channel) => channel.recipient);
   .channel-list li {
     flex: 1 1 7rem;
     min-width: 0;
-  }
-
-  .channel-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-height: 3.5rem;
-    height: 100%;
-    padding: 0.875rem 0.75rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--color-on-surface);
-    text-decoration: none;
-    background: transparent;
-    border: 1px solid var(--color-outline-variant);
-    border-radius: 0.125rem;
-    touch-action: manipulation;
-    transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-  }
-
-  .channel-btn:hover {
-    color: var(--color-primary);
-    border-color: var(--color-primary);
-    transform: scale(1.02);
-  }
-
-  .channel-btn:active {
-    transform: scale(0.98);
-  }
-
-  .channel-icon {
-    flex-shrink: 0;
-    width: 1.125rem;
-    height: 1.125rem;
-    fill: currentColor;
   }
 
   .channel-hint {
@@ -171,17 +135,6 @@ const activeChannels = CONTACT_CHANNELS.filter((channel) => channel.recipient);
   @media (--below-mobile) {
     .channel-list li {
       flex-basis: 6rem;
-    }
-
-    .channel-btn {
-      gap: 0.375rem;
-      padding-inline: 0.375rem;
-      font-size: 0.75rem;
-    }
-
-    .channel-icon {
-      width: 1rem;
-      height: 1rem;
     }
   }
 

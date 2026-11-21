@@ -130,7 +130,7 @@ import CakeCrossSection from '../offer/CakeCrossSection.astro';
     </div>
     <div class="contact-actions">
       <div class="image-actions">
-        <button type="button" class="btn-secondary image-trigger" aria-describedby="contact-images-hint contact-images-error" data-image-trigger>Dodaj zdjęcie inspiracji</button>
+        <button type="button" class="btn btn-cta btn-normal btn-scale image-trigger" aria-describedby="contact-images-hint contact-images-error" data-image-trigger>Dodaj zdjęcie inspiracji</button>
         <div class="image-info-wrap" data-image-info-wrap>
           <button type="button" class="image-info" aria-label="Informacje o zdjęciach" aria-describedby="contact-images-hint" data-image-info>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -144,7 +144,7 @@ import CakeCrossSection from '../offer/CakeCrossSection.astro';
           </p>
         </div>
       </div>
-      <button type="submit" class="btn-primary email-submit">
+      <button type="submit" class="btn btn-cta btn-primary btn-scale email-submit">
         <svg
           class="email-icon"
           viewBox="0 0 24 24"
@@ -1121,7 +1121,6 @@ import CakeCrossSection from '../offer/CakeCrossSection.astro';
 
   .image-trigger {
     min-width: 0;
-    color: var(--color-on-surface);
   }
 
   .image-info-wrap {
@@ -1256,8 +1255,8 @@ import CakeCrossSection from '../offer/CakeCrossSection.astro';
 
   .email-icon {
     flex-shrink: 0;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: var(--btn-cta-icon-size);
+    height: var(--btn-cta-icon-size);
   }
 
   .form-status {
@@ -1280,7 +1279,7 @@ import CakeCrossSection from '../offer/CakeCrossSection.astro';
     cursor: wait;
   }
 
-  .contact-form :is(.btn-primary, .btn-secondary):disabled {
+  .contact-form .btn-cta:disabled {
     opacity: 0.6;
     transform: none;
   }
@@ -1298,12 +1297,12 @@ import CakeCrossSection from '../offer/CakeCrossSection.astro';
       transition: none;
     }
 
-    .contact-form :is(.btn-primary, .btn-secondary) {
+    .contact-form .btn-cta {
       transition: none;
       will-change: auto;
     }
 
-    .contact-form :is(.btn-primary, .btn-secondary):is(:hover, :active) {
+    .contact-form .btn-cta:is(:hover, :active) {
       transform: none;
     }
   }

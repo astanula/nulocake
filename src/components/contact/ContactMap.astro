@@ -13,7 +13,7 @@ import { CONTACT_DETAILS, CONTACT_LINKS } from '../../config/contact';
         <circle cx="12" cy="10" r="2.5" />
       </svg>
       <p>{CONTACT_DETAILS.address}</p>
-      <button type="button" class="map-load" aria-describedby="contact-map-note" data-map-load>
+      <button type="button" class="btn btn-normal map-load" aria-describedby="contact-map-note" data-map-load>
         Wczytaj map&#281; Google
       </button>
     </div>
@@ -107,21 +107,11 @@ import { CONTACT_DETAILS, CONTACT_LINKS } from '../../config/contact';
   }
 
   .map-load {
-    min-height: 44px;
-    padding: 0.625rem 1rem;
+    min-height: var(--btn-map-min-height);
+    padding: var(--btn-map-padding-y) var(--btn-padding-x-medium);
     font: inherit;
-    font-size: 0.8125rem;
-    color: var(--color-on-surface);
+    font-size: var(--btn-font-size-compact);
     background: var(--color-surface);
-    border: 1px solid var(--color-outline);
-    border-radius: 0.125rem;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-
-  .map-load:hover {
-    color: var(--color-primary);
-    border-color: var(--color-primary);
   }
 
   .map-surface :global(iframe) {

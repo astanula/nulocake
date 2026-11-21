@@ -25,11 +25,12 @@ A handwritten display face paired with a readable, modern sans-serif.
 - **Whitespace:** Generous use of padding and whitespace to let content breathe and feel premium.
 - **Dark Canvas:** Elements should blend seamlessly into the dark background, with glowing accents used sparingly for emphasis (e.g., radial gradients behind media).
 - **Panels:** Use the shared `.panel` class for content panels. It provides a dark outline, subtle `3px` corners, and a soft raised shadow; component-specific layout and surface colors can remain local.
+- **Buttons:** Use `.btn` as the shared foundation. `--btn-radius` and `--panel-radius` are independently configurable and both default to `3px`. Compose `.btn-cta` with `.btn-primary`, `.btn-secondary`, or `.btn-normal` for standard CTA sizing. Use `.btn-normal` for light text or icons and an outlined border that both turn pink on hover; context-specific classes control dimensions, icons, and backgrounds. Add `.btn-scale` only where hover and active scaling are wanted.
 - **Viewport Tiers:** Use the six canonical, non-overlapping tiers: `small-mobile` `<412px`, `mobile` `412–767px`, `tablet` `768–1023px`, `laptop` `1024–1279px`, `desktop` `1280–1535px`, and `large-desktop` `≥1536px`.
 
 ## Interactions & Animation
 - **Scroll-Driven Storytelling:** Leverage GSAP & ScrollTrigger to reveal content smoothly as the user scrolls.
-- **Micro-interactions:** Buttons should have subtle scale (`scale: 1.02`) and brightness transitions.
+- **Micro-interactions:** Opt-in `.btn-scale` buttons use subtle scaling; primary CTAs also brighten on hover. Other buttons retain their context-specific transitions.
 - **Performance-First:** Rely on CSS `transform` and `opacity` for animations. Always respect `prefers-reduced-motion`.
 
 ## Implementation Rules

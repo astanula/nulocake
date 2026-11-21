@@ -169,7 +169,7 @@ export const ELEVATION_STRIP_VARS = COLOR_TOKEN_GROUPS[0].tokens.map((t) => ({
 }));
 
 export interface ButtonVariantSpec {
-  id: 'primary' | 'secondary' | 'nav-cta' | 'channel' | 'icon-circle';
+  id: 'primary' | 'secondary' | 'normal' | 'nav-cta' | 'channel' | 'icon-circle';
   name: string;
   selector: string;
   specimenLabel: string;
@@ -188,7 +188,7 @@ export const BUTTON_VARIANTS: readonly ButtonVariantSpec[] = [
     specimenLabel: 'Primary CTA',
     fillVars: ['--color-primary-container', '--color-primary-gradient-end'],
     inkVar: '--color-on-primary',
-    hoverNote: '135deg gradient · hover scale + brightness(1.1)',
+    hoverNote: 'Gradient fill · hover scale + brightness',
     usage: 'Primary conversion actions across Hero, Offer sections, About, and Contact handoff',
   },
   {
@@ -200,7 +200,18 @@ export const BUTTON_VARIANTS: readonly ButtonVariantSpec[] = [
     inkVar: '--color-primary',
     borderVar: '--color-outline-variant',
     hoverNote: 'Transparent fill · border transitions to primary + hover scale',
-    usage: 'Secondary navigation links, About story link, photo upload trigger, email form submit',
+    usage: 'Secondary navigation links, About story link, and contact handoff copy action',
+  },
+  {
+    id: 'normal',
+    name: 'Normal Button',
+    selector: '.btn-normal',
+    specimenLabel: 'Normal Button',
+    fillVars: [],
+    inkVar: '--color-on-surface',
+    borderVar: '--color-outline-variant',
+    hoverNote: 'Border & ink shift to primary on hover; scaling is opt-in',
+    usage: 'Photo upload, direct channels, map loading, and navigation social links',
   },
   {
     id: 'nav-cta',
@@ -374,8 +385,8 @@ export const MATERIALITY_RULES: readonly MaterialityRule[] = [
   {
     id: 'radii',
     title: 'Architectural Corner Radii',
-    cssVars: ['--radius-xs', '--radius-sm', '--radius-md', '--radius-lg', '--radius-pill'],
-    description: 'Sharp UI controls (xs), thumbnails (sm), hero media (md), guide cards (lg), pills',
+    cssVars: ['--btn-radius', '--panel-radius', '--radius-xs', '--radius-sm', '--radius-md', '--radius-lg', '--radius-pill'],
+    description: 'Independent button and panel corners, other UI controls, media, cards, and pills',
   },
   {
     id: 'focus-motion',
