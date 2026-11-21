@@ -9,7 +9,7 @@ A dark-mode-first aesthetic with vibrant, high-contrast pink accents.
 - **Background:** `#131313` (Void black)
 - **Surfaces:** `#1a1a1a`, `#1c1c1c`, etc. (Subtle grays for depth)
 - **Primary / Accent:** `#ffaaf8` (Vibrant pink)
-- **Primary Container:** `#eb65eb` (Used for button gradients with `#eb9fe4`)
+- **Primary Container:** `#eb65eb` (Solid fill for primary buttons)
 - **Text (Primary):** `#e5e2e1` (Soft white)
 - **Text (Secondary):** `#c4c0bf` (Muted gray)
 - **Outline:** `#8e8b8a` 

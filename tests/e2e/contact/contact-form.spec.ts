@@ -463,7 +463,8 @@ test.describe('Contact enquiry form', () => {
     const submit = page.getByRole('button', { name: 'Wyślij wiadomość' });
 
     await expect(submit).toHaveClass(/btn-primary/);
-    await expect(submit).toHaveCSS('background-image', /linear-gradient/);
+    await expect(submit).toHaveCSS('background-image', 'none');
+    await expect(submit).toHaveCSS('background-color', 'rgb(235, 101, 235)');
     await page.locator('[data-image-input]').setInputFiles('src/assets/gallery/1-1.jpeg');
     await expect(page.locator('[data-image-list]')).toContainText('1-1.jpeg');
 

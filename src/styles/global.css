@@ -23,7 +23,6 @@
   --color-outline-variant: #444241;
   --color-error: #ff6b6b;
 
-  --color-primary-gradient-end: #eb9fe4;
   --color-glow: rgba(235, 101, 235, 0.08);
 
   --font-family-display: 'Kaushan Script', cursive;
@@ -100,7 +99,6 @@ body {
   --btn-transition-duration: 0.3s;
   --btn-transition-duration-fast: 0.2s;
   --btn-transition-ease-fast: ease;
-  --btn-primary-gradient-angle: 135deg;
   --btn-primary-hover-brightness: 1.1;
   --btn-focus-offset: 4px;
   --btn-nav-height: 2.25rem;
@@ -437,7 +435,7 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(var(--btn-primary-gradient-angle), var(--color-primary-container), var(--color-primary-gradient-end));
+  background: var(--color-primary-container);
   color: var(--color-on-primary);
   border: none;
   transition: transform var(--btn-transition-duration) var(--ease-standard),

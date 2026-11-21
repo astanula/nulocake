@@ -108,12 +108,7 @@ export const COLOR_TOKEN_GROUPS: readonly ColorTokenGroup[] = [
       {
         tokenName: 'primary-container',
         cssVar: '--color-primary-container',
-        usage: 'Primary CTA 135deg gradient start stop, ::selection highlight, keyboard skip-link',
-      },
-      {
-        tokenName: 'primary-gradient-end',
-        cssVar: '--color-primary-gradient-end',
-        usage: 'Primary CTA 135deg gradient end stop (silken fondant sheen)',
+        usage: 'Primary CTA fill, ::selection highlight, keyboard skip-link',
       },
       {
         tokenName: 'on-primary',
@@ -186,9 +181,9 @@ export const BUTTON_VARIANTS: readonly ButtonVariantSpec[] = [
     name: 'Primary Filled CTA',
     selector: '.btn-primary',
     specimenLabel: 'Primary CTA',
-    fillVars: ['--color-primary-container', '--color-primary-gradient-end'],
+    fillVars: ['--color-primary-container'],
     inkVar: '--color-on-primary',
-    hoverNote: 'Gradient fill · hover scale + brightness',
+    hoverNote: 'Solid fill · hover scale + brightness',
     usage: 'Primary conversion actions across Hero, Offer sections, About, and Contact handoff',
   },
   {
