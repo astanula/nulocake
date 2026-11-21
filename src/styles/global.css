@@ -26,8 +26,8 @@
   --color-primary-gradient-end: #eb9fe4;
   --color-glow: rgba(235, 101, 235, 0.08);
 
-  --font-family-display: 'Epilogue', sans-serif;
-  --font-family-body: 'Manrope', sans-serif;
+  --font-family-display: 'Kaushan Script', cursive;
+  --font-family-body: 'Source Sans 3', sans-serif;
 }
 
 /* ──────────────────────────────────────────────
@@ -60,7 +60,7 @@ body {
 :root {
   /* Type scale */
   --type-display-lg-size: clamp(2.5rem, 5vw, 4rem);
-  --type-display-lg-weight: 700;
+  --type-display-lg-weight: 400;
   --type-display-lg-leading: 1.05;
   --type-display-lg-tracking: -0.02em;
 

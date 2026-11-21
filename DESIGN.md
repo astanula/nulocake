@@ -16,9 +16,9 @@ A dark-mode-first aesthetic with vibrant, high-contrast pink accents.
 - **Dividers:** `#373635` with a `0.5px` width, independently configurable from panel borders.
 
 ## Typography
-Clean, modern sans-serif fonts that balance editorial elegance with readability.
-- **Display Typeface:** `Epilogue` (Weights: 600, 700) — Used for massive headings, striking statements, and editorial impact.
-- **Body Typeface:** `Manrope` (Weights: 400, 600) — Used for paragraph text, UI elements, labels, and buttons.
+A handwritten display face paired with a readable, modern sans-serif.
+- **Display Typeface:** `Kaushan Script` (available weight: 400; display styles request 400 and 600) — Used for massive headings, striking statements, and editorial impact.
+- **Body Typeface:** `Source Sans 3` (Weights: 400, 600) — Used for paragraph text, UI elements, labels, and buttons.
 
 ## Layout & Composition
 - **Editorial Split-Screen:** Favor asymmetrical and split-screen layouts (e.g., text sections scrolling on one side, imagery/video pinned on the other).
