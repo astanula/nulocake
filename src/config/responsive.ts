@@ -4,7 +4,7 @@
  */
 
 export const TIER_MIN_WIDTH_PX = {
-  mobile: 420,
+  mobile: 412,
   tablet: 768,
   laptop: 1024,
   desktop: 1280,

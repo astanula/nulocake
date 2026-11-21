@@ -25,7 +25,7 @@ A handwritten display face paired with a readable, modern sans-serif.
 - **Whitespace:** Generous use of padding and whitespace to let content breathe and feel premium.
 - **Dark Canvas:** Elements should blend seamlessly into the dark background, with glowing accents used sparingly for emphasis (e.g., radial gradients behind media).
 - **Panels:** Use the shared `.panel` class for content panels. It provides a dark outline, subtle `3px` corners, and a soft raised shadow; component-specific layout and surface colors can remain local.
-- **Viewport Tiers:** Use the six canonical, non-overlapping tiers: `small-mobile` `<420px`, `mobile` `420–767px`, `tablet` `768–1023px`, `laptop` `1024–1279px`, `desktop` `1280–1535px`, and `large-desktop` `≥1536px`.
+- **Viewport Tiers:** Use the six canonical, non-overlapping tiers: `small-mobile` `<412px`, `mobile` `412–767px`, `tablet` `768–1023px`, `laptop` `1024–1279px`, `desktop` `1280–1535px`, and `large-desktop` `≥1536px`.
 
 ## Interactions & Animation
 - **Scroll-Driven Storytelling:** Leverage GSAP & ScrollTrigger to reveal content smoothly as the user scrolls.
