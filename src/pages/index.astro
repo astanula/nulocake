@@ -271,7 +271,7 @@ const sectionLabels = ['Strona główna', 'O nas', 'Galeria', 'Opinie klientów'
     flex-direction: column;
     justify-content: flex-start;
     align-items: flex-start;
-    padding: max(7rem, 18vh) 2rem 4rem 4rem;
+    padding: max(7rem, 18vh) var(--layout-inline-padding) 4rem;
     pointer-events: none;
     visibility: hidden;
     outline: none;
@@ -571,7 +571,7 @@ const sectionLabels = ['Strona główna', 'O nas', 'Galeria', 'Opinie klientów'
      ═══════════════════════════════════════════ */
   @media (--tablet-only) {
     .hero-section {
-      padding: 3rem 1.5rem 3rem 3.5rem;
+      padding: 3rem var(--layout-inline-padding);
     }
     .hero-section--last {
       padding-bottom: calc(3rem + var(--home-footer-h));
@@ -626,7 +626,7 @@ const sectionLabels = ['Strona główna', 'O nas', 'Galeria', 'Opinie klientów'
     }
 
     .hero-section {
-      padding: max(6rem, 15vh) 1.5rem 3rem 2.25rem;
+      padding: max(6rem, 15vh) var(--layout-inline-padding) 3rem;
       justify-content: flex-start;
       align-items: center;
     }

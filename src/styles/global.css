@@ -230,6 +230,7 @@ body {
   --subpage-top-offset-small-mobile: 2rem;
 
   --layout-max-width: 1400px;
+  --layout-inline-padding: 2rem;
 
   --sm-nav-logo-width: 40px;
   --md-nav-logo-width: 40px;
@@ -334,6 +335,7 @@ body {
     --title-sm-fluid: var(--title-sm-mobile-fluid);
     --title-sm-max: var(--title-sm-mobile-max);
     --subpage-top-offset: var(--subpage-top-offset-mobile);
+    --layout-inline-padding: 1.5rem;
     --nav-logo-width: var(--lg-nav-logo-width);
     --section-dots-offset: var(--sm-section-dots-offset);
     --section-dot-size: 1.25rem;
@@ -354,6 +356,7 @@ body {
     --title-sm-fluid: var(--title-sm-small-mobile-fluid);
     --title-sm-max: var(--title-sm-small-mobile-max);
     --subpage-top-offset: var(--subpage-top-offset-small-mobile);
+    --layout-inline-padding: 1rem;
   }
 }
 
