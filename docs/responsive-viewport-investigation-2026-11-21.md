@@ -1,302 +1,287 @@
-# Responsive Viewport Investigation
+# Responsive Viewport To-Do List
 
-Date: 2026-11-21
+Work through Common first, then the relevant screen-size group. Within each group, work from higher to lower priority. Items marked Optional are design choices rather than required fixes.
 
-## Executive Result
+## Common - All Screen Sizes
 
-Six independent smart-subagent investigations covered the six exact viewports below. After the mobile minimum changed to 412px, a smart subagent repeated the complete 412 x 742 investigation using the current mobile styles. Browser verification used the actual loaded Kaushan Script and Source Sans 3 fonts.
+### High Priority
 
-**No main content needs to be made smaller to resolve verified clipping or unreachable content at the six investigated viewports, including the repeated 412 x 742 mobile audit.** The actionable findings concern opaque dot-label masking, small interactive targets, and selective opportunities to increase typography or panel size.
+- [ ] **Header - social buttons and order link:** Give the Instagram/Facebook icon buttons and the visible "Zamow" link at the top of the page at least a **44 x 44px clickable area**. Adjust the shared normal/compact navigation sizing tokens without making the header overflow.
 
-**Breakpoint update and repeat investigation:** The mobile minimum changed from 420px to **412px**. The current tiers are `small-mobile` below 412px and `mobile` from 412px through 767px. The 412 x 742 measurements, recommendations, and coverage results below now use the actual mobile styles and supersede that viewport's earlier small-mobile results. The other five viewport investigations remain unchanged.
+  **Why:** The current 32px compact and 36px standard controls require more precise aiming than the project's 44px target guideline. Larger hit areas make these important links easier to tap, especially one-handed or with limited dexterity, without requiring larger icons.
 
-Suggested changes and follow-up validations appear as checkbox tasks. Only checked items represent completed work.
+- [ ] **Home, Oferta, O mnie - left-edge section dots:** Increase each dot button's clickable area to at least **44 x 44px**, while keeping the visible dot small. Rework the rail spacing or position so enlarged targets do not cover selectable text or nearby links.
 
-## Method and Scope
+  **Why:** Small dot targets are easy to miss or confuse with an adjacent section. More generous, separated targets make direct section navigation more reliable; keeping the painted dots small preserves the discreet visual treatment.
 
-- Inspected the source, design system, responsive configuration, and snap-navigation architecture.
-- Used isolated Playwright Chromium browser contexts at the requested CSS-pixel dimensions, primarily in settled normal-motion states.
-- Verified loaded font faces after font readiness; initial fallback-font measurements are superseded by the font-loaded results in this report.
-- Allowed local application requests and the approved Google Fonts hosts only. External maps, form submissions, and other external side effects were not exercised.
-- Distinguished real clipping and overlaps from reachable below-fold content, transparent wrapper bounds, intentional carousel cropping, and transient animation states.
-- Used in-memory sizing trials for recommendations identified as measured; these were not application changes.
-- No automated test suite ran and no application source changed during the investigation.
-- The repeated 412px audit used a fresh production preview. An initial attempt against the existing development server was discarded because it served new 412px JavaScript configuration alongside stale 420px transformed CSS.
-- The accepted repeat confirmed both the served 412px media rules and computed mobile styling, waited for loaded FontFace entries after navigation, and checked normal-motion settled states.
-- Loaded-face evidence included Kaushan Script 400 normal and Source Sans 3 variable 200-900 normal, with italic faces where requested.
+- [ ] **Home - gallery and customer-review carousel arrows:** Increase the previous/next arrow buttons beside the small cake gallery and testimonial cards from **40 x 40px to at least 44 x 44px**.
 
-| Requested Viewport | Requested Label | Tier During Initial Investigation | Current Audited Tier |
-| --- | --- | --- | --- |
-| 360 x 611 | Small mobile | `small-mobile` | `small-mobile` |
-| 412 x 742 | Mobile | `small-mobile` | `mobile` |
-| 768 x 1024 | Tablet minimum | `tablet` | `tablet` |
-| 1024 x 768 | Laptop | `laptop` | `laptop` |
-| 1280 x 720 | Desktop | `desktop` | `desktop` |
-| 1536 x 864 | Large desktop | `large-desktop` | `large-desktop` |
+  **Why:** The current arrows fall slightly below the project's target-size guideline. The modest increase adds aiming tolerance when repeatedly browsing cakes or reviews, with little additional visual or layout cost.
 
-The dimensions now span all six current tiers. The initial 412px investigation used `small-mobile`; its accepted repeat uses `mobile`. The focused 411px inspection is only a boundary check, not a seventh complete viewport investigation.
+### Medium Priority
 
-### Galaxy S25 Ultra Width Verification
+- [ ] **All pages - zoom and enlarged text:** Check navigation, long flavor names, pricing tables, form fields, and fixed overlays at **200% zoom** and with increased browser/system text size. Correct any clipping, unreadable wrapping, or covered controls.
 
-Published portrait CSS viewport references agree on a **412px width**, although their reported heights differ. This is a reasonable responsive reference width, not a guarantee for every browser, display-scaling setting, or user configuration. The 412 x 742 investigation remains an intentionally shorter viewport, not a verified full device preset.
+  **Why:** Enlarged text can wrap or overflow differently even when the default layout fits. This check protects access for readers who need larger text; it is preventative validation, not a claim that these states are currently broken.
 
-- [ScreenSize.io: Galaxy S25 Ultra CSS viewport](https://www.screensize.io/blog/galaxy-s25-ultra.html) lists 412 x 917 CSS pixels.
-- [ViewOnPhone: Galaxy S25 Ultra viewport](https://www.viewonphone.com/devices/galaxy-s25-ultra) lists 412 x 915 CSS pixels.
-- [Samsung Galaxy S25 Ultra specifications](https://www.samsung.com/br/smartphones/galaxy-s/galaxy-s25-ultra-titanium-jetblack-512gb-sm-s938bakkzto/) list a 3120 x 1440 physical display resolution; physical pixels are not the CSS viewport.
+- [ ] **Home, Oferta, O mnie - reduced-motion layout:** Check every section with reduced motion enabled. Ensure headings, text, panels, links, and the footer remain reachable in the static scrolling layout.
 
-- [x] **Breakpoint change:** Set the canonical mobile minimum to 412px so 411px remains `small-mobile` and 412px becomes `mobile`.
-- [x] **Post-change investigation:** Repeat the complete 412 x 742 audit using current mobile styles and loaded fonts. Confirmed 24px inline padding and a 358px snap-page text column after the stable scrollbar gutter.
-- [x] **Inspection environment:** Reject the stale-development-server results and verify production CSS/JavaScript breakpoint alignment before accepting replacement measurements.
-- [ ] **Local development environment:** Restart any existing development server still serving old 420px transformed CSS before using it for manual breakpoint validation; the accepted repeat used an independent fresh preview instead.
+  **Why:** Reduced motion uses a different, static page flow, so normal-motion fit does not establish its reachability. Checking it protects visitors who avoid motion from hidden content or navigation that depends on an animation.
 
-## Priority 1: Overlay and Interaction Fixes
+- [ ] **After shared typography or panel changes:** Recheck all six target sizes with the final heading/body/panel changes combined. Include all five Home sections, the longest Story paragraph, all flavor selections, and final-section footers. Preserve native scrolling for sections taller than the viewport; use the central responsive tokens rather than new ad-hoc breakpoints.
 
-### Scroll-Hint and CTA Clearance
+  **Why:** Changes that fit individually can add lines or height when combined, and shared tokens affect more than the section being edited. This catches regressions in longer content and keeps breakpoint behavior consistent across pages.
 
-Geometric overlap observed at: **360 x 611 and 412 x 742**.
+### Low Priority
 
-At the native scroll endpoint of several tall Oferta sections, the fixed scroll-hint button rectangle intersects the bottom corner of actual CTA links. The hint background is transparent and its visible chevrons mostly appear beside or below the CTA.
+- [ ] **Optional - font-preview workbench controls:** On `/fonts-preview`, enlarge the previous/next font arrows and size/weight minus/plus buttons from **32 x 32px to at least 44 x 44px**. Reflow their rows rather than forcing wider overflow.
 
-**Correction from the repeated 412px investigation:** Rectangle overlap alone does not prove intercepted taps. At sampled overlap points in Smaki, Dekoracje, pricing, and ordering, `elementFromPoint()` reached the CTA child/link rather than the hint. No intercepted CTA tap was confirmed at current 412 x 742. The original 360px finding established geometric overlap, not equivalent hit-test evidence.
+  **Why:** Closely packed 32px controls demand precise repeated clicks or taps while comparing typography. Larger targets reduce accidental adjustments; this improves an internal tool rather than fixing public-page content.
 
-Example at 360 x 611:
+- [ ] **Font-preview workbench after control changes:** Check both comparison sets with alternate font families and **200% heading/body scales**. Keep every picker, adjustment button, and preview sample reachable.
 
-| Element | Horizontal Bounds | Vertical Bounds |
-| --- | --- | --- |
-| Hint button | x=155-199 | y=543-587 |
-| "Mam pytanie o smaki" CTA | x=16-199, approximately | y=505-555, approximately |
+  **Why:** Different font metrics and large scale settings can reveal overflow that the default family and size do not. The workbench remains useful only if its controls and examples stay accessible at the extremes it is meant to preview.
 
-The overlap is approximately 44 x 12px. Similar rectangle intersections were found in pricing and ordering states; the 360px investigation also found one in decorations.
+## 360 x 611 - Small Mobile
 
-At current 412px, the hint is x=181-225, y=674-718. For example, the Smaki CTA at its endpoint is approximately x=24-207, y=635-686; the CTA was topmost at the sampled intersection point. On the final section the hint is hidden and inert.
+### High Priority
 
-The current hint predicate checks whether the last item ends within the viewport, but does not check the hint's own occupied rectangle. No corresponding CTA conflict was verified at the four wider viewports.
+- [ ] **Home, Oferta, O mnie - labels beside the left-edge dots:** Move or suppress the opaque labels that appear when a dot is hovered or keyboard-focused. They cover paragraphs, testimonial text, or action links. Preserve the buttons' accessible names.
 
-- [ ] **Optional clearance improvement:** Separate the hint and CTA rectangles through visibility or placement changes rather than shrinking either target. This is precautionary at current 412px, not a confirmed CTA tap-blocking fix.
-- [x] **412px verification:** Check every tall Oferta section and all eight expanded flavor states at their native endpoints after transitions settle; sample actual CTA/hint overlap hit targets.
-- [ ] **Other-size verification:** Before treating this as a cross-viewport functional bug, inspect hit targets and painted content at 360 x 611 and additional relevant heights.
+  **Why:** These labels hide the very content a visitor is reading or trying to select. Moving their painted surface out of the text column restores readability during hover and keyboard navigation without removing screen-reader identification.
 
-Source: `src/home/snapNavigator.ts`, especially `isLastItemFullyVisible()` and `updateHint()`; `src/components/stack-fade/ScrollHintArrow.astro`.
+- [ ] **Header - hamburger menu:** Increase the three-line menu button's clickable area from approximately **40 x 32px to at least 44 x 44px**, without enlarging the icon unnecessarily.
 
-### Section-Dot Hover and Focus Labels
+  **Why:** The short 32px target makes the main navigation entry point less forgiving to tap on a small phone. Extra hit-area padding improves access while retaining the current icon and compact header appearance.
 
-Affected viewports: **360 x 611, 412 x 742, and a smaller instance at 768 x 1024**.
+- [ ] **Slide-out navigation - page links:** Give each link inside the right-hand menu drawer a full-row clickable area at least **44px high**, rather than a text-sized target.
 
-Opaque labels extend over paragraphs, testimonial content, or CTA areas when hovered or keyboard-focused. At tablet minimum, focused labels can mask part of the Home hero CTA.
+  **Why:** Text-sized links require aiming directly at the letters and waste the surrounding row space. Full-row targets are easier to hit and reduce accidental selection of a neighboring page.
 
-The painted dot marks themselves stay clear of the text. Their larger transparent button bounds must not be mistaken for painted text obstruction. Labels use `pointer-events: none`, so their problem is visual masking rather than click interception.
+### Medium Priority
 
-The repeated 412px audit confirmed actual text-range intersections, not just transparent wrapper overlap: the "Strona glowna" label masks Story prose, and other labels mask Home CTAs/testimonials and Oferta list, panel, and ordering text.
+- [ ] **Optional - Home opening headline:** Increase the handwritten "Wymarzony tort..." heading from **28px to 30px** (+7%). Preserve its three-line composition and the space above the two links below the introduction.
 
-- [ ] **Fix:** Relocate or suppress visual dot labels where they obscure content on narrow screens, while preserving accessible button names.
-- [ ] **Fix:** Avoid focused dot labels masking the Home hero CTA at 768 x 1024.
-- [x] **412px verification:** Inspect hover and keyboard-focus states after opacity transitions finish; confirm masking against rendered glyph ranges and screenshots.
+  **Why:** The small handwritten title could have slightly stronger presence and be easier to distinguish from the body copy. A 2px increase uses available space conservatively without requiring a new line; this is visual hierarchy polish, not a legibility defect.
 
-Source: `src/components/section-nav/SectionDots.astro`, especially `.section-dot-label` and its hover/focus rules.
+- [ ] **Optional - Kontakt opening headline:** Increase "Porozmawiajmy..." above the contact channels from **34px to 36px** (+6%).
 
-### Interactive Target Sizes
+  **Why:** A modest increase gives the invitation to make contact more prominence above the denser channel and form content. The page can accommodate the small height increase through normal scrolling.
 
-The project specifies a 44px minimum touch-target guideline. Several controls are smaller, particularly on the narrow viewports. This is a project-guideline/usability finding, not a blanket claim that every control violates an accessibility standard.
+- [ ] **Phone browser behavior:** Check Safari/iOS, expanded/collapsed browser bars, and bottom safe-area insets. On Kontakt, focus the message fields and ensure the on-screen keyboard does not prevent reaching the rest of the form.
 
-- [ ] **Improve:** Increase section-dot hit areas from 20 x 20px toward the 44px guideline through a non-overlapping rail layout; do not simply expand invisible targets over selectable text.
-- [ ] **Improve:** Increase the mobile hamburger target from approximately 40 x 32px to at least 44 x 44px.
-- [ ] **Improve:** Increase mobile header social targets from 32 x 32px to at least 44 x 44px.
-- [ ] **Improve:** Increase the mobile header CTA target from 32px high to at least 44px high.
-- [ ] **Improve:** Give mobile drawer links full-row targets with at least 44px height instead of text-sized hit areas.
-- [ ] **Improve:** Increase Home carousel arrow targets from 40 x 40px to at least 44 x 44px.
-- [ ] **Optional internal-tool improvement:** Increase fonts-preview tabs and stepper/arrow targets from 36px/32px toward 44px using reflow rather than wider overflowing rows.
+  **Why:** Browser chrome and the keyboard can substantially reduce this already short viewport. Desktop emulation alone cannot establish whether fixed controls and the final form fields remain usable in those conditions.
 
-Source: `src/config/responsive.ts` (`LAYOUT_METRICS.minTouchTargetPx`), `src/components/Navigation.astro`, `src/components/section-nav/SectionDots.astro`, `src/pages/index.astro`, and `src/pages/fonts-preview.astro`.
+### Low Priority
 
-## Priority 2: Viewport-Specific Enlargement Opportunities
+- [ ] **Oferta - bottom scroll hint beside action buttons:** At the bottom of the flavors, decorations, pricing, and ordering sections, check whether the centered down-chevron target interferes with the nearby action link. If necessary, move or hide the hint to separate their hit areas; verify actual tap targets rather than relying on rectangle overlap alone.
 
-These are useful candidates, not maximum possible sizes or mandatory changes.
+  **Why:** The hint and action-link rectangles overlap near the end of these sections, creating a potential ambiguity between continuing and making an inquiry. Actual hit testing distinguishes a genuine interaction problem from harmless box overlap before any layout change is made.
 
-**Measured** means a browser sizing trial used the real fonts. **Estimate** means available geometry supports the idea but the proposed size is not fully validated. Most trials isolate one change; combined changes need another pass.
+- [ ] **Optional - Oferta cake-size panels:** In the portions/pricing section, increase the stacked table/diagram panels' internal padding from **16px to 20px** for more breathing room. Preserve readable table columns and native page scrolling.
 
-### 360 x 611: Small Mobile
+  **Why:** More inset space would separate dense portion information from panel borders and make each group easier to scan. The trade-off is a longer section and less inner width, so it is worthwhile only if the table still reads comfortably.
 
-- [ ] **Optional, measured:** Increase the Home hero title from **28px to 30px** (+7%). It retains three lines; CTA-group bottom moves from approximately 374px to 380px and section height stays 611px.
-- [ ] **Optional, measured:** Increase the Kontakt title from **34px to 36px** (+6%). Its heading grows approximately 4px and contact scroll content grows approximately 5px without horizontal overflow.
-- [ ] **Optional panel refinement:** Increase cake-size-guide panel padding from **16px to 20px**. A stronger 24px trial remained contained, but the guide already requires scrolling, so extra padding is an aesthetic trade-off.
+- [ ] **Optional - font-preview set tabs:** On `/fonts-preview`, increase the "Zestaw 1" and "Zestaw 2" tab targets from **36px to at least 44px high**, reflowing the toolbar as needed.
 
-Body copy is already 16px. No general body enlargement is recommended at this short viewport.
+  **Why:** These tabs are the main way to switch comparison sets on a narrow screen. Taller targets make switching more forgiving to touch without enlarging the tab text.
 
-### 412 x 742: Mobile (Repeat Complete)
+## 412 x 742 - Mobile
 
-These are replacement measurements from the fresh production preview with actual loaded fonts and current mobile styles. The column is **358px wide at x=24-382**, after 24px side padding and the snap layout's 6px stable scrollbar gutter.
+### High Priority
 
-| Current Section / State | Natural Section Height | Native Window Endpoint |
-| --- | --- | --- |
-| Home: all five sections, each checked | 742px each | 0px |
-| Oferta: Smaki, default state | 872px | 130px |
-| Oferta: Smaki, each of all eight expanded flavors | 1,166px | 424px |
-| Oferta: Dekoracje | 796px | 54px |
-| Oferta: Porcje i cennik | 1,107px | 365px |
-| Oferta: Jak zamowic | 804px | 62px |
-| Oferta: Dodatkowa oferta | 742px | 0px |
-| O mnie: intro and contact, each checked | 742px each | 0px |
+- [ ] **Home and Oferta - labels beside the left-edge dots:** Move or suppress opaque hover/focus labels so they cannot cover Story paragraphs, testimonial quotes, action-link text, decoration lists, cake-size headings, or ordering steps. Preserve the dot buttons' accessible names.
 
-All tall sections reached their actual native scroll endpoints without horizontal overflow or inaccessible content. The narrower mobile column makes Dekoracje scrollable where the previous small-mobile result fit the viewport.
+  **Why:** The opaque labels visibly mask words and link text during hover or keyboard focus. Keeping them outside the content area lets visitors read the current section while choosing another, rather than forcing a choice between navigation and readability.
 
-| Normal Subpage | Inner Content / Scrollport Height | Actual Inner Scroll Endpoint |
-| --- | --- | --- |
-| Kontakt | 1,536px / 670px | 866px |
-| Galeria | 2,076px / 670px | 1,406px |
-| Fonts preview | 2,565px / 670px | 1,895px |
+- [ ] **Header - hamburger menu:** Increase the three-line menu button's clickable area from approximately **40 x 32px to at least 44 x 44px**.
 
-The repeat covered Kontakt's intro, channels, details, unloaded map surface, and form, including its open flavor dropdown and longest selected flavor. It also covered the gallery preview controls, mobile drawer/footer, and all five font-preview samples and controls in both comparison sets. Font controls remained reachable; no full-page horizontal overflow was found.
+  **Why:** The current menu target is only 32px tall, so a near miss can fail to open the site's main navigation. A larger hit area improves touch accuracy without needing to enlarge the three-line graphic.
 
-- [ ] **Optional, measured:** Increase Home editorial titles from **28px to 30-31px** (+7-11%). A combined 30.8px-title/17.6px-body trial was checked across all five Home sections; every section stayed 742px high with no horizontal overflow.
-- [ ] **Optional, measured:** Increase Home editorial body text from **16px to approximately 17px** (+6%). In the combined trial the Hero CTA group ended around y=406; the longest Story paragraph ended around y=409. Keep this limited to Home editorial copy, not utility text.
-- [ ] **Optional, measured:** Increase the O mnie intro title from **34px to 36-37px** (+6-9%). A combined 36.7px-title/17px-body trial stayed within the 742px section.
-- [ ] **Optional, measured:** Increase O mnie intro body copy from **16px to 17px** (+6%), retaining the already-18px lead. The combined trial moved the final paragraph bottom from approximately y=513 to y=589 without overflow.
-- [ ] **Optional, measured panel refinement:** Increase the cake-size-guide group width from approximately **279px to 300-320px** (+7-15%). Both trials preserved its approximately 634px height and the pricing section's scroll range. The 320px trial spans x=24-344 inside the 358px content column; this is a composition choice, not a clipping fix.
+- [ ] **Slide-out navigation - page links:** Give each page link in the right-hand drawer a full-row target at least **44px high**.
 
-The current mobile cake guide uses 20px portion numbers, 16px portion labels, and 18px diameter values; the old small-mobile numeric reductions no longer apply at 412px. No broader enlargement is justified for dense Oferta copy, Kontakt, the gallery, or the font workbench merely because whitespace exists.
+  **Why:** A full row offers a more forgiving destination than the link text alone. It makes one-handed navigation easier and reduces accidental taps between adjacent links.
 
-**Tier separation:** 360px and 412px now use different responsive tiers. These mobile candidates are revalidated, but their budgets still do not override the independent 360 x 611 small-mobile constraints.
+### Medium Priority
 
-- [x] **Candidate verification:** Recheck Home, O mnie intro, and cake-guide enlargement candidates using the actual mobile column, restoring every in-memory trial afterward. No proposed size change has been implemented.
-- [ ] **Implementation safeguard:** Preserve the independent 360 x 611 constraints and recheck affected viewports if mobile candidates are implemented through shared styles.
+- [ ] **Optional - all five Home section headings:** Increase the handwritten headings above the hero, story, mini-gallery, customer reviews, and final contact section from **28px to 30-31px** (+7-11%).
 
-#### Focused 411/412px Boundary Check
+  **Why:** The 28px titles could make better use of the available height and establish a clearer heading/body hierarchy. A small, consistent increase gives all five sections more presence without requiring extra section scrolling at this viewport.
 
-Both widths used a 742px height. This was a focused Home/Oferta/Kontakt check, not a full 411px investigation.
+- [ ] **Optional - Home paragraph text:** Increase editorial paragraphs beneath those headings from **16px to approximately 17px** (+6%). Apply this to the section copy, not navigation labels, buttons, or testimonial metadata.
 
-| Observed Behavior | 411px | 412px |
-| --- | --- | --- |
-| Current tier | `small-mobile` | `mobile` |
-| `width < 412px` media match | true | false |
-| `width >= 412px` media match | false | true |
-| Layout inline padding | 16px | 24px |
-| Home text-column width | 373px | 358px |
-| Home title size | 28px | 28px |
-| Header CTA inline padding | 12px | 16px |
-| Header CTA size, approximately | 70 x 32px | 78 x 32px |
+  **Why:** Slightly larger prose can be more comfortable to read, particularly in the longer Story section. There is enough vertical room for the targeted increase alongside larger headings; restricting it to prose avoids crowding compact controls.
 
-- [x] **Boundary verification:** Confirm the new 411/412px tier transition, served CSS rules, media matches, computed padding, and key Home/Oferta/Kontakt layout reachability without introducing horizontal overflow.
-
-### 768 x 1024: Tablet Minimum
+- [ ] **Optional - O mnie opening headline:** Increase "Jestem Magda." and its greeting from **34px to 36-37px** (+6-9%).
 
-- [ ] **Optional, measured:** Increase Home hero/story titles from **40px to 44px** (+10%). The hero retains three lines, Story retains two, and neither section gains scrolling.
-- [ ] **Optional, measured:** Increase Home hero body text from **16px to 17px** (+6%).
-- [ ] **Optional, measured:** Increase Oferta section titles from **34px to 38px** (+12%); flavor and ordering states were trialled without section growth.
-- [ ] **Optional, measured:** Increase the O mnie intro title from **34px to 38px** (+12%).
-- [ ] **Optional, measured:** Increase the Kontakt title from **34px to 38px** (+12%). The normal page scroll content grows approximately 9px and remains reachable.
-- [ ] **Optional, measured panel improvement:** Increase the Kontakt map surface from **214px to 260px high** (+21%). Scroll content grows by 46px, with no reachability loss.
-
-The gallery grid, flavor controls, and cake-guide panels already use their available width effectively. No general enlargement is recommended for those elements at tablet minimum.
-
-### 1024 x 768: Laptop
-
-- [ ] **Optional, measured:** Increase the Home hero title from **51.2px to 56px** (+9%). With the real font, it retains three lines; CTA bottom moves approximately 462px to 477px and the section stays 768px high.
-- [ ] **Optional, measured:** Increase Home hero body text from **16px to 18px** (+12.5%). The isolated trial remains contained.
-- [ ] **Optional, measured:** Increase Oferta section titles from approximately **44px to 48px** (+9%). The Smaki trial adds approximately 4px to its already scrollable section.
-- [ ] **Optional, measured:** Increase the O mnie intro title from approximately **44px to 48px** (+9%).
-- [ ] **Optional, measured:** Increase the Kontakt title from approximately **44px to 48px** (+9%). The normal page scroll range grows approximately 8px.
-- [ ] **Optional, estimate:** Explore increasing the flavor card from **544px to 576px wide** (+6%). Geometry allows it, but this remains a lower-priority aesthetic candidate rather than a demonstrated readability fix.
-
-The longer Story copy was not signed off for a global 18px body change merely because the Hero trial fits.
-
-### 1280 x 720: Desktop
-
-- [ ] **Optional, measured:** Increase the Home hero title from **64px to 68px** (+6%).
-- [ ] **Optional, measured:** Increase Home hero body text from **16px to 17px** (+6%). The combined 68px-title/17px-body trial retains three title lines, keeps the section at 720px, and leaves approximately 128px before the hint.
-- [ ] **Optional, measured:** Increase Oferta section titles from approximately **55px to 60px** (+9%); the directly trialled Smaki section grows approximately 5px.
-- [ ] **Optional, measured:** Increase the O mnie intro title from approximately **55px to 60px** (+9%), retaining two lines and the existing section height.
-
-Wider flavor and pricing panels were tried, but did not improve wrapping or section height. Their enlargement is not a priority at this short desktop viewport.
-
-### 1536 x 864: Large Desktop
-
-- [ ] **Optional, measured across all five sections:** Increase all Home titles from **64px to 72px** (+12.5%). Every heading retains its line count and every section stays 864px high.
-- [ ] **Optional, measured:** Increase Oferta, O mnie, and Kontakt large titles from **56px to 64px** (+14%). The long Smaki section remains intentionally scrollable; other snap sections stay contained.
-- [ ] **Optional, measured:** Increase selected editorial body text from **16px to 17px** (+6%). Trials covered Home Story, Oferta flavor intro, O mnie intro, and Kontakt.
-- [ ] **Optional alternative, measured:** Consider **18px** for selected Home editorial copy if stronger readability is desired; this is an alternative to the 17px treatment, not a blanket utility-text increase.
-- [ ] **Optional, measured panel refinement:** Increase the Oferta flavor card from **544px to 608px wide** (+12%). The trial preserves card height, layer layout, and section height.
-- [ ] **Optional, measured panel refinement:** Increase the cake-size-guide group from approximately **607px to 680px wide** (+12%). The trial preserves its approximately 347px height.
-- [ ] **Optional, geometry estimate:** Explore increasing the Home text-content cap from **560px to 576px** (+3%) to use the remaining inner-column width; preserve readable prose measures and recheck wrapping.
-
-The portrait and gallery-preview image are vertically constrained, so they are not enlargement candidates. The hero video is currently disabled; no recommendation depends on re-enabling it.
-
-## Section Coverage and Reachability
-
-The 412 x 742 column now records the repeated mobile-tier investigation. The other five columns retain their original, unaffected results.
-
-**Fit** means a viewport-height snap section or viewport-contained dialog. **Scroll** means a taller section/page with verified scroll reachability, not inaccessible clipping. A scroll range can include bottom padding rather than hidden text.
-
-| Section / Area | 360 x 611 | 412 x 742 | 768 x 1024 | 1024 x 768 | 1280 x 720 | 1536 x 864 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Home: hero | Fit | Fit | Fit | Fit | Fit | Fit |
-| Home: story | Fit | Fit | Fit | Fit | Fit | Fit |
-| Home: gallery | Fit | Fit | Fit | Fit | Fit | Fit |
-| Home: testimonials | Fit | Fit | Fit | Fit | Fit | Fit |
-| Home: contact | Fit | Fit | Fit | Fit | Fit | Fit |
-| Oferta: Smaki, including expanded/selected flavor states | Scroll | Scroll | Fit | Scroll | Scroll | Scroll |
-| Oferta: Dekoracje | Scroll | Scroll | Fit | Scroll | Scroll | Fit |
-| Oferta: Porcje i cennik | Scroll | Scroll | Fit | Scroll | Scroll | Fit |
-| Oferta: Jak zamowic | Scroll | Scroll | Fit | Fit | Scroll | Fit |
-| Oferta: Dodatkowa oferta | Fit | Fit | Fit | Fit | Fit | Fit |
-| O mnie: intro | Scroll | Fit | Fit | Fit | Fit | Fit |
-| O mnie: contact | Fit | Fit | Fit | Fit | Fit | Fit |
-| Kontakt: intro, channels, details, map, form | Scroll | Scroll | Scroll | Scroll | Scroll | Scroll |
-| Galeria: main gallery | Scroll | Scroll | Scroll | Scroll | Scroll | Scroll |
-| Galeria: preview dialog and controls | Fit | Fit | Fit | Fit | Fit | Fit |
-| Fonts preview: all five samples, both comparison sets | Scroll | Scroll | Scroll | Scroll | Scroll | Scroll |
-
-Navigation, mobile drawers where applicable, footer docks, flavor dropdowns, section dots, and scroll hints were also inspected. Overlay exceptions are recorded separately rather than treated as section-size failures.
-
-### Important Interpretations
-
-- Oferta pricing is approximately **1,105px tall at 360px and 1,107px at current 412px**. Its native scrolling is preferable to shrinking already compact information to force a single-screen layout.
-- Tall snap sections expose native **window** scrolling. Regular subpages expose the intended `.scroll-container` scrolling.
-- Partial carousel cards, adjacent offscreen slides, gallery masks, and intentional image crops are not defects.
-- At 360 x 611, the O mnie intro hint enters the last paragraph's rectangular box, but a follow-up character-box check found no text glyph boxes intersecting it. At current 412px the paragraph and hint are clear of each other. Neither observation establishes painted-text obstruction.
-- Current 412px Oferta hint/CTA rectangles overlap, but sampled hit targets reach the CTA/link. Geometric overlap is a clearance consideration, not proof of intercepted taps. Opaque dot-label masking remains the confirmed interaction-state visual issue.
-- At 768px and 1024px, some fonts-preview toolbar controls start outside their group's visible area, but are reachable through that group's own horizontal scrolling. They are not permanently clipped.
-- No additional size increase is recommended for elements not identified above solely because surrounding whitespace exists.
-
-## Priority 3: Additional Validation and Internal-Tool Improvements
-
-- [x] **Coverage classification:** Document 412 x 742 as current `mobile` and replace its superseded small-mobile results with the accepted fresh-preview measurements.
-- [x] **Mobile boundary validation:** Complete the focused 411/412px browser inspection. Existing automated boundary cases were not run; this check used one-off browser measurements rather than the test runner.
-- [ ] **Additional mobile coverage:** Inspect an ordinary mobile width such as 480px; this was not part of the repeated 412px audit or focused 411px check.
-- [ ] **Breakpoint transitions:** Inspect 767/768/769px and 1023/1024px to catch abrupt navigation, column, and typography changes.
-- [ ] **Accessibility:** Check 200% zoom and increased text size, especially navigation, long flavor names, pricing tables, and fixed overlays.
-- [ ] **Motion preference:** Audit the separate reduced-motion static-flow layout; normal-motion results are not proof for that layout.
-- [ ] **Mobile browser behavior:** Check Safari/iOS, dynamic browser bars, safe-area insets, and the on-screen keyboard on Kontakt.
-- [ ] **Combined changes:** Recheck combined heading/body/panel increases, longest copy, all relevant flavor states, and short viewport heights before changing shared tokens.
-- [ ] **Shared Home styles:** Recheck all five Home sections when generalizing a Hero-only or Hero/Story typography trial.
-- [ ] **Internal-tool ergonomics:** Consider stacking fonts-preview controls at tablet/laptop widths or improving the affordance for their existing horizontal scrolling.
-- [ ] **Internal-tool extremes:** After any fonts-preview reflow, check alternate font families and the available 200% title/body scale states.
-
-## Implementation Constraints and Reference Files
-
-- Rendered-size recommendations may require changes to clamp minimums or fluid values, not only maximums.
-- Pixel breakpoint thresholds remain centralized in `TIER_MIN_WIDTH_PX`; responsive CSS uses the project's custom-media tokens.
-- Snap sections retain natural height and edge-gated window scrolling. No recommendation calls for a fixed height that clips excess content.
-- Current typography and visual direction follow `DESIGN.md`, which specifies Kaushan Script and Source Sans 3.
-
-| Area | Reference |
-| --- | --- |
-| Design system | `DESIGN.md` |
-| Responsive tiers and layout metrics | `src/config/responsive.ts` |
-| Typography tokens and clamps | `src/styles/global.css` |
-| Snap scrolling architecture | `docs/architecture/word-based-scroll-animation-system.md` |
-| Hint visibility and snap navigation | `src/home/snapNavigator.ts` |
-| Hint geometry | `src/components/stack-fade/ScrollHintArrow.astro` |
-| Dot targets and labels | `src/components/section-nav/SectionDots.astro` |
-| Navigation and drawer | `src/components/Navigation.astro` |
-| Flavor panel | `src/components/offer/FlavorSelector.astro` |
-| Cake guide panels | `src/components/offer/CakeSizeGuide.astro` |
-| Contact map surface | `src/components/contact/ContactMap.astro` |
-| Internal font workbench | `src/pages/fonts-preview.astro` |
-
-## Suggested Work Order
-
-1. Resolve opaque dot-label masking; treat hint/CTA separation as a precaution pending any additional confirmed functional conflict.
-2. Improve interactive target sizing without introducing new overlap.
-3. Apply selected tablet and large-desktop typography increases.
-4. Evaluate optional panel refinements and smaller-screen typography separately.
-5. Complete the remaining validation checklist, especially additional mobile widths, accessibility modes, and combined-change checks.
+  **Why:** The personal introduction is the main visual entry point of this page. A modest increase strengthens that emphasis against the portrait background while leaving room for the biography beneath it.
+
+- [ ] **Optional - O mnie introduction paragraphs:** Increase the regular biography paragraphs below the greeting from **16px to 17px** (+6%). Retain the introductory lead at 18px.
+
+  **Why:** The biography is sustained reading rather than compact interface text, so the extra size can improve reading comfort. Keeping the lead larger preserves its emphasis, and the proposed increase still leaves separation from the bottom scroll hint.
+
+- [ ] **Phone browser behavior:** Check Safari/iOS, dynamic browser bars, bottom safe-area insets, and the Kontakt form with the on-screen keyboard open.
+
+  **Why:** A fixed CSS viewport does not capture changes caused by browser bars, device insets, or the keyboard. This check protects the bottom hint, drawer, and form controls from becoming covered during real phone use.
+
+- [ ] **After mobile-only size changes:** Recheck the independent 360 x 611 layout if any shared styles or tokens are affected.
+
+  **Why:** The shorter 360px layout has less room and uses a different responsive tier. A shared rule could unintentionally apply the more generous 412px sizing there and create wrapping or overlay problems.
+
+### Low Priority
+
+- [ ] **Optional - Oferta cake-size guide:** In the portions/pricing section, widen the stacked portion-table and tier-diagram panel group from approximately **279px to 300-320px** (+7-15%). Keep the group within the 358px content column.
+
+  **Why:** The guide occupies less width than the surrounding content, so a wider group could feel better balanced and give its table and diagram more horizontal space. This is a composition choice: it does not make the section shorter or solve inaccessible content.
+
+- [ ] **Optional - Oferta scroll-hint clearance:** At the bottom of the flavors, decorations, pricing, and ordering sections, separate the centered down-chevron target from the nearby action link by changing hint placement or visibility. Treat this as clearance polish rather than a proven tap-blocking defect.
+
+  **Why:** Separating these neighboring actions would make their intended tap regions clearer and reduce sensitivity to future text reflow. The benefit is preventative clarity, not recovery of an action currently known to be blocked.
+
+- [ ] **Optional - font-preview set tabs:** Increase the "Zestaw 1" and "Zestaw 2" targets from **36px to at least 44px high**, reflowing the toolbar as needed.
+
+  **Why:** The compact tabs require more precise touch input than the project's target-size guideline recommends. Extra height makes repeated comparison-set switching easier without changing the preview typography.
+
+- [ ] **Additional mobile width:** Inspect the same header, section text, flavor panels, pricing guide, and contact form at approximately **480px wide** before treating these changes as suitable for the full mobile tier.
+
+  **Why:** A layout that works at the bottom of the mobile tier can still change line breaks or alignment at a wider phone width. This additional sample reduces the risk of optimizing only for 412px.
+
+## 768 x 1024 - Tablet Minimum
+
+### High Priority
+
+- [ ] **Home opening section - dot labels over the first action link:** Reposition the hover/keyboard-focus labels from the left-edge dot rail so they cannot cover the "Sprawdz oferte" link below the hero paragraph.
+
+  **Why:** The expanded label can hide part of the main offer link exactly when someone is navigating by keyboard or pointer. Repositioning it keeps the action's wording readable without removing section navigation.
+
+### Medium Priority
+
+- [ ] **Optional - Home hero and story headings:** Increase "Wymarzony tort..." in the opening section and "Sztuka, ..." in the next section from **40px to 44px** (+10%). Preserve their respective three-line and two-line compositions.
+
+  **Why:** These display headings could have more presence within the tablet layout's available space. The increase strengthens the editorial hierarchy while retaining the current line counts, rather than spending room on an extra line.
+
+- [ ] **Optional - Home hero paragraph:** Increase the paragraph beginning "Artystyczne torty..." beneath the opening headline from **16px to 17px** (+6%).
+
+  **Why:** The introduction remains at a compact body size despite the larger tablet canvas. A small increase improves its reading scale and balances the larger headline without requiring a denser section.
+
+- [ ] **Optional - Oferta section headings:** Increase the large handwritten headings above flavors, decorations, portions/pricing, ordering instructions, and the additional offer from **34px to 38px** (+12%). Apply this to section headings, not flavor names, table labels, or step titles.
+
+  **Why:** The main section headings are still the same size as smaller-screen titles and could be more distinct from the information-heavy panels below. Increasing only the section level makes the page easier to scan without inflating dense tables or controls.
+
+- [ ] **Optional - O mnie opening headline:** Increase the greeting and "Jestem Magda." from **34px to 38px** (+12%).
+
+  **Why:** The tablet layout gives the personal introduction more space than its 34px heading uses. The larger greeting adds emphasis relative to the biography and portrait without requiring a taller section.
+
+- [ ] **Optional - Kontakt opening headline:** Increase "Porozmawiajmy..." above the contact channels from **34px to 38px** (+12%).
+
+  **Why:** This makes the page's invitation more prominent before the visitor encounters channel choices and form details. The small added height is handled by the normal page scroll rather than competing with fixed-height content.
+
+### Low Priority
+
+- [ ] **Optional - Kontakt location panel:** Increase the map surface containing the Google-map load button from **214px to 260px high** (+21%). Keep the form and footer reachable through the page's existing scroll container.
+
+  **Why:** At 214px the location surface is relatively shallow; more height would give the location area greater visual presence and room for the map once loaded. The trade-off is 46px more scrolling, not a correction to missing information.
+
+- [ ] **Optional - font-preview toolbar:** On `/fonts-preview`, stack the font picker and size/weight controls within each comparison column, or make horizontal scrolling more obvious, so the last controls are easier to discover.
+
+  **Why:** Some controls begin outside the visible row, and the need to scroll that row may not be obvious. Reflow or a clearer scroll affordance makes available adjustments discoverable without shrinking their targets.
+
+- [ ] **Tablet-boundary check after changes:** Inspect **767px, 768px, and 769px** widths. Check the header's menu switch, Home split columns, Oferta flavor selector, and cake-size guide for abrupt wrapping or overflow.
+
+  **Why:** Several layout rules switch at 768px, so a small width change can produce a large structural change. Checking both sides catches discontinuities that an exact-768px screenshot alone can miss.
+
+## 1024 x 768 - Laptop
+
+### Medium Priority
+
+- [ ] **Optional - Home opening headline:** Increase "Wymarzony tort..." from **51.2px to 56px** (+9%). Preserve its three-line composition in the left text column.
+
+  **Why:** The left column has room for a stronger headline without another line. The increase gives the opening message more weight against the adjacent imagery while keeping the short laptop viewport usable.
+
+- [ ] **Optional - Home opening paragraph:** Increase "Artystyczne torty..." beneath the hero headline from **16px to 18px** (+12.5%). Recheck the longer Story paragraph before extending this size to other Home sections.
+
+  **Why:** Larger introductory prose can be more comfortable to read at laptop viewing distance, and the short hero copy has room for it. Longer sections may add substantially more lines, which is why this is not a blanket body-text recommendation.
+
+- [ ] **Optional - Oferta section headings:** Increase the large handwritten headings above the five offer sections from approximately **44px to 48px** (+9%). Preserve native scrolling in the taller flavor and pricing sections.
+
+  **Why:** A stronger section-title scale would separate the main topics more clearly from the detailed offer content. The height cost is small relative to the already scrollable sections, so information need not be compressed to accommodate it.
+
+- [ ] **Optional - O mnie opening headline:** Increase the greeting and "Jestem Magda." from approximately **44px to 48px** (+9%).
+
+  **Why:** The greeting can carry more of the page's visual hierarchy at this width. A modest increase emphasizes the person behind the business while retaining space for the biography rather than enlarging the portrait.
+
+- [ ] **Optional - Kontakt opening headline:** Increase "Porozmawiajmy..." above the contact channels from approximately **44px to 48px** (+9%).
+
+  **Why:** A larger invitation creates a clearer entry point above the many smaller contact options. It adds only a small amount of normal page scrolling, making this a low-cost hierarchy adjustment.
+
+### Low Priority
+
+- [ ] **Optional, estimate - Oferta selected-flavor card:** In the flavors section, trial widening the cake-layer illustration and description card to the right of the flavor list from **544px to 576px** (+6%). Verify all eight selections, including the longest flavor names, before adopting it.
+
+  **Why:** Available horizontal room suggests the selected flavor could have slightly more visual presence and space for its illustration and labels. This is an aesthetic estimate, not a demonstrated wrapping or readability improvement; the trial should establish whether it actually looks better.
+
+- [ ] **Optional - font-preview toolbar:** Stack or reflow the font picker and size/weight controls within each comparison column so the final plus button is visible without an extra horizontal gesture.
+
+  **Why:** A trailing control can start outside its row's visible area even though it is scroll-reachable. Making it immediately visible reduces hidden functionality and extra gestures during frequent font comparisons.
+
+- [ ] **Laptop-boundary check after changes:** Inspect **1023px and 1024px** widths. Check header spacing, Home text/media columns, Oferta panels, and the Kontakt columns for abrupt wrapping or overflow.
+
+  **Why:** The laptop tier starts at 1024px, where column and type rules can change together. Checking both sides protects nearby devices from a layout jump that the single laptop sample cannot reveal.
+
+## 1280 x 720 - Desktop
+
+### Medium Priority
+
+- [ ] **Optional - Home opening headline:** Increase "Wymarzony tort..." from **64px to 68px** (+6%). Preserve its three-line composition in the left text column.
+
+  **Why:** A small increase gives the main message stronger presence on the wider desktop canvas. Keeping the same line count is important at this relatively short height, where a much larger jump would spend useful vertical space.
+
+- [ ] **Optional - Home opening paragraph:** Increase "Artystyczne torty..." beneath the hero headline from **16px to 17px** (+6%). Keep the two action links clear of the bottom-centered scroll hint.
+
+  **Why:** The extra pixel can improve reading comfort without the height cost of a larger body-size jump. It also balances the enlarged title while preserving separation between the action links and scroll cue.
+
+- [ ] **Optional - Oferta section headings:** Increase the large handwritten headings above the five offer sections from approximately **55px to 60px** (+9%). Keep taller sections naturally scrollable.
+
+  **Why:** The larger titles would give each offer topic more emphasis relative to the dense lists and panels below. The change adds little height compared with shrinking or restructuring the content, making it an optional hierarchy improvement.
+
+- [ ] **Optional - O mnie opening headline:** Increase the greeting and "Jestem Magda." from approximately **55px to 60px** (+9%), preserving the two-line composition.
+
+  **Why:** This strengthens the personal introduction against the large portrait background. Retaining two lines adds emphasis without consuming enough extra height to require a different section layout.
+
+## 1536 x 864 - Large Desktop
+
+### Medium Priority
+
+- [ ] **Optional - all five Home section headings:** Increase the handwritten headings above the opening hero, story, mini-gallery, customer reviews, and final contact section from **64px to 72px** (+12.5%). Preserve their existing line breaks.
+
+  **Why:** The current 64px cap stops the titles growing even as the canvas becomes substantially larger. A 72px scale makes better use of that space and restores display-heading prominence without adding lines.
+
+- [ ] **Optional - Oferta section headings:** Increase the large handwritten headings above flavors, decorations, portions/pricing, ordering instructions, and the additional offer from **56px to 64px** (+14%). Do not apply this size to flavor names, panel labels, or step titles.
+
+  **Why:** The main offer topics can look comparatively restrained beside wide panels on a large desktop. Enlarging the top heading level improves hierarchy and topic recognition without making the detailed information bulkier.
+
+- [ ] **Optional - O mnie section headings:** Increase both the opening greeting/"Jestem Magda." heading and the later "Tort dopasowany do Ciebie." heading from **56px to 64px** (+14%).
+
+  **Why:** Both sections have room for a stronger title scale, which would balance the portrait-led composition and keep the later contact invitation equally prominent. Matching their scale also avoids emphasizing only the opening section.
+
+- [ ] **Optional - Kontakt opening headline:** Increase "Porozmawiajmy..." above the contact channels from **56px to 64px** (+14%).
+
+  **Why:** On the large canvas, a stronger headline gives the contact invitation appropriate weight before the visitor scans smaller channel and form labels. The benefit is clearer visual hierarchy, not recovery of clipped text.
+
+- [ ] **Optional - editorial paragraph text:** Increase Home Story copy, the Oferta flavors introduction, O mnie biography paragraphs, and the Kontakt introduction from **16px to 17px** (+6%). For selected Home copy, consider **18px instead** if a stronger reading scale is preferred; keep navigation, buttons, and compact labels separate.
+
+  **Why:** Body copy remains at the same 16px size used on much smaller screens. A selective increase can improve comfortable desktop reading and balance larger headings; keeping utility text separate avoids unnecessary control growth.
+
+### Low Priority
+
+- [ ] **Optional - Oferta selected-flavor card:** Widen the cake-layer illustration and description card to the right of the flavor list from **544px to 608px** (+12%). Preserve the layer-map proportions and readable labels across all eight selections.
+
+  **Why:** A wider card would give the main flavor illustration more presence and reduce unused surrounding width. This is composition polish: it does not promise shorter text, less scrolling, or a fix to inaccessible information.
+
+- [ ] **Optional - Oferta cake-size guide:** Widen the combined portion-table and tier-diagram panel group in the pricing section from approximately **607px to 680px** (+12%).
+
+  **Why:** The guide could occupy a more balanced share of the large content area instead of remaining comparatively narrow. The benefit is visual scale and spacing, not a demonstrated reduction in panel height or wrapping.
+
+- [ ] **Optional, estimate - Home text-column content width:** Trial increasing the inner content cap for the left-hand Home headings and paragraphs from **560px to 576px** (+3%). Preserve readable paragraph line lengths and recheck title wrapping after combining this with larger type.
+
+  **Why:** The current cap leaves a little usable width inside the text column. The extra width may help balance larger type or reduce an awkward line break, but that benefit is unproven and longer lines can hurt readability, so this remains a trial rather than an automatic improvement.
