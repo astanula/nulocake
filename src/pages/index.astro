@@ -6,9 +6,15 @@ import Footer from '../components/Footer.astro';
 import SectionDots from '../components/section-nav/SectionDots.astro';
 import ScrollHintArrow from '../components/stack-fade/ScrollHintArrow.astro';
 import { homeGalleryImages } from '../config/homeGallery';
+import { LAYOUT_METRICS } from '../config/responsive';
 import { withBase } from '../utils/withBase';
 
 const sectionLabels = ['Strona główna', 'O nas', 'Galeria', 'Opinie klientów', 'Kontakt'];
+const homeLayoutStyles = [
+  `--home-split-columns: ${LAYOUT_METRICS.homeSplitColumns}`,
+  `--home-content-max-width: ${LAYOUT_METRICS.homeSplitTextMaxPx.desktop}px`,
+  `--home-content-max-width-tablet: ${LAYOUT_METRICS.homeSplitTextMaxPx.tablet}px`,
+].join('; ');
 ---
 
 <Layout title="Nulo Cake — Artystyczne Torty Na Zamówienie" description="Wymarzony tort na Twoją wyjątkową okazję. Artystyczne torty na zamówienie tworzone z pasją. Jadalne dzieła sztuki, które dopełnią Twoją uroczystość.">
@@ -21,7 +27,7 @@ const sectionLabels = ['Strona główna', 'O nas', 'Galeria', 'Opinie klientów'
   <main id="hero-scroll-container" class="hero-container" tabindex="-1">
     <SectionDots labels={sectionLabels} class="home-dots" />
     <ScrollHintArrow class="home-hint" />
-    <div class="hero-sticky-wrapper">
+    <div class="hero-sticky-wrapper" style={homeLayoutStyles}>
       <!-- ── LEFT: Scrolling Text Sections ──────── -->
       <div class="hero-text-col">
         <!-- Section 1: Hero / Above the Fold -->
@@ -226,6 +232,43 @@ const sectionLabels = ['Strona główna', 'O nas', 'Galeria', 'Opinie klientów'
     position: relative;
     width: 100%;
     --home-footer-h: 0px;
+    --home-section-title-top-spacing-large-desktop: max(7rem, 18vh);
+    --home-section-title-top-spacing-desktop: max(7rem, 18vh);
+    --home-section-title-top-spacing-laptop: max(7rem, 18vh);
+    --home-section-title-top-spacing-tablet: max(7rem, 18vh);
+    --home-section-title-top-spacing-mobile: max(6rem, 15vh);
+    --home-section-title-top-spacing-small-mobile: max(6rem, 15vh);
+    --home-section-title-top-spacing: var(--home-section-title-top-spacing-large-desktop);
+  }
+
+  @media (--below-large-desktop) {
+    .hero-container {
+      --home-section-title-top-spacing: var(--home-section-title-top-spacing-desktop);
+    }
+  }
+
+  @media (--below-desktop) {
+    .hero-container {
+      --home-section-title-top-spacing: var(--home-section-title-top-spacing-laptop);
+    }
+  }
+
+  @media (--below-laptop) {
+    .hero-container {
+      --home-section-title-top-spacing: var(--home-section-title-top-spacing-tablet);
+    }
+  }
+
+  @media (--below-tablet) {
+    .hero-container {
+      --home-section-title-top-spacing: var(--home-section-title-top-spacing-mobile);
+    }
+  }
+
+  @media (--below-mobile) {
+    .hero-container {
+      --home-section-title-top-spacing: var(--home-section-title-top-spacing-small-mobile);
+    }
   }
 
   .hero-container .home-dots {
@@ -249,7 +292,7 @@ const sectionLabels = ['Strona główna', 'O nas', 'Galeria', 'Opinie klientów'
   .hero-sticky-wrapper {
     min-height: 100dvh;
     display: grid;
-    grid-template-columns: 3fr 2fr;
+    grid-template-columns: var(--home-split-columns);
     max-width: var(--layout-max-width);
     margin: 0 auto;
   }
@@ -272,7 +315,7 @@ const sectionLabels = ['Strona główna', 'O nas', 'Galeria', 'Opinie klientów'
     flex-direction: column;
     justify-content: flex-start;
     align-items: flex-start;
-    padding: max(7rem, 18vh) var(--layout-inline-padding) 4rem;
+    padding: var(--home-section-title-top-spacing) var(--layout-inline-padding) 4rem;
     pointer-events: none;
     visibility: hidden;
     outline: none;
@@ -327,7 +370,7 @@ const sectionLabels = ['Strona główna', 'O nas', 'Galeria', 'Opinie klientów'
   }
 
   .hero-section-inner {
-    max-width: 560px;
+    max-width: var(--home-content-max-width);
     width: 100%;
   }
 
@@ -572,13 +615,13 @@ const sectionLabels = ['Strona główna', 'O nas', 'Galeria', 'Opinie klientów'
      ═══════════════════════════════════════════ */
   @media (--tablet-only) {
     .hero-section {
-      padding: 3rem var(--layout-inline-padding);
+      padding-bottom: 3rem;
     }
     .hero-section--last {
       padding-bottom: calc(3rem + var(--home-footer-h));
     }
     .hero-section-inner {
-      max-width: 420px;
+      max-width: var(--home-content-max-width-tablet);
     }
     .hero-video {
       width: 90%;
@@ -627,7 +670,7 @@ const sectionLabels = ['Strona główna', 'O nas', 'Galeria', 'Opinie klientów'
     }
 
     .hero-section {
-      padding: max(6rem, 15vh) var(--layout-inline-padding) 3rem;
+      padding-bottom: 3rem;
       justify-content: flex-start;
       align-items: center;
     }

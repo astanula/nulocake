@@ -143,7 +143,7 @@ const sectionLabels = ['Cześć! Jestem Magda.', 'Tort dopasowany do Ciebie.'];
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    padding: calc(4.5rem + var(--subpage-top-offset)) 2rem 4.5rem 4rem;
+    padding: calc(4.5rem + var(--subpage-top-offset)) var(--layout-inline-padding) 4.5rem;
     outline: none;
   }
 
@@ -234,10 +234,6 @@ const sectionLabels = ['Cześć! Jestem Magda.', 'Tort dopasowany do Ciebie.'];
   }
 
   @media (--below-laptop) {
-    .about-section {
-      padding-inline: 2.5rem 1.5rem;
-    }
-
     .about-media-wrapper {
       padding-inline: 1.5rem;
     }
@@ -279,10 +275,6 @@ const sectionLabels = ['Cześć! Jestem Magda.', 'Tort dopasowany do Ciebie.'];
     .about-text-col {
       grid-column: 1;
       grid-row: 1;
-    }
-
-    .about-section {
-      padding-inline: 2.25rem 1.5rem;
     }
 
     .contact-actions a {

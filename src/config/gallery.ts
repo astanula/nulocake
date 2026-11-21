@@ -23,15 +23,6 @@ export const GALLERY_COLUMNS_BY_TIER: Record<ViewportTierId, number> = {
   'large-desktop': 4,
 };
 
-export const GALLERY_PADDING_BY_TIER: Record<ViewportTierId, string> = {
-  'small-mobile': '1.5rem',
-  mobile: '1.5rem',
-  tablet: '12rem',
-  laptop: '12rem',
-  desktop: '12rem',
-  'large-desktop': '12rem',
-};
-
 export const GALLERY_IMAGE_SIZES =
   `${CUSTOM_MEDIA['--below-tablet']} 50vw, ${CUSTOM_MEDIA['--below-laptop']} 33vw, 25vw`;
 

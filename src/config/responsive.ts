@@ -91,11 +91,13 @@ export const CUSTOM_MEDIA = {
 
 export type CustomMediaToken = keyof typeof CUSTOM_MEDIA;
 
+const HOME_SPLIT_TEXT_DEFAULT_MAX_PX = 560;
+
 const HOME_SPLIT_TEXT_MAX_PX = {
   tablet: 420,
-  laptop: 560,
-  desktop: 560,
-  'large-desktop': 560,
+  laptop: HOME_SPLIT_TEXT_DEFAULT_MAX_PX,
+  desktop: HOME_SPLIT_TEXT_DEFAULT_MAX_PX,
+  'large-desktop': HOME_SPLIT_TEXT_DEFAULT_MAX_PX,
 } as const;
 
 const HOME_SPLIT_MEDIA_MAX_PX = {
@@ -106,6 +108,7 @@ const HOME_SPLIT_MEDIA_MAX_PX = {
 } as const;
 
 export const LAYOUT_METRICS = {
+  homeSplitColumns: '8fr 7fr',
   homeSplitTextMaxPx: HOME_SPLIT_TEXT_MAX_PX,
   homeSplitMediaMaxPx: HOME_SPLIT_MEDIA_MAX_PX,
   mobileDrawerMaxWidthPx: {

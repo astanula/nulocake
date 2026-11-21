@@ -151,3 +151,133 @@ test('keeps Navigation and gallery CSS and JavaScript tier boundaries aligned', 
     );
   }
 });
+
+test('sizes the home split layout across desktop, tablet, and mobile', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto(testConfig.routes.landing);
+  await waitForHydration(page);
+
+  const wrapper = page.locator('.hero-sticky-wrapper');
+  const textColumn = page.locator('.hero-text-col');
+  const mediaColumn = page.locator('.hero-video-col');
+  const hero = page.locator('#section-hero');
+  const content = hero.locator('.hero-section-inner');
+
+  const desktop = await Promise.all([
+    wrapper.boundingBox(),
+    textColumn.boundingBox(),
+    mediaColumn.boundingBox(),
+    hero.boundingBox(),
+    content.boundingBox(),
+    page.locator('.nav-inner').boundingBox(),
+  ]);
+  const [desktopWrapper, desktopText, desktopMedia, desktopHero, desktopContent, desktopNav] = desktop;
+  expect(desktopWrapper).not.toBeNull();
+  expect(desktopText).not.toBeNull();
+  expect(desktopMedia).not.toBeNull();
+  expect(desktopHero).not.toBeNull();
+  expect(desktopContent).not.toBeNull();
+  expect(desktopNav).not.toBeNull();
+  expect(desktopWrapper!.width).toBeCloseTo(1200, 1);
+  expect(desktopText!.width).toBeCloseTo(640, 1);
+  expect(desktopMedia!.width).toBeCloseTo(560, 1);
+  expect(desktopContent!.width).toBeCloseTo(560, 1);
+  expect(desktopHero!.x + desktopHero!.width - desktopContent!.x - desktopContent!.width).toBeCloseTo(48, 1);
+  expect(desktopNav!.width).toBeCloseTo(1200, 1);
+
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await expect(content).toHaveCSS('max-width', '420px');
+  const tabletWrapper = await wrapper.boundingBox();
+  const tabletText = await textColumn.boundingBox();
+  expect(tabletWrapper).not.toBeNull();
+  expect(tabletText).not.toBeNull();
+  expect(tabletText!.width).toBeCloseTo(tabletWrapper!.width * 8 / 15, 1);
+
+  await page.setViewportSize({ width: 600, height: 900 });
+  await expect(content).toHaveCSS('max-width', '560px');
+  const mobileWrapper = await wrapper.boundingBox();
+  const mobileText = await textColumn.boundingBox();
+  expect(mobileWrapper).not.toBeNull();
+  expect(mobileText).not.toBeNull();
+  expect(mobileText!.width).toBeCloseTo(mobileWrapper!.width, 1);
+});
+
+const pageLayoutCases = [
+  { route: testConfig.routes.landing, container: '.hero-sticky-wrapper' },
+  { route: testConfig.routes.oferta, container: '.oferta-container' },
+  { route: testConfig.routes.galeria, container: '.gallery-container' },
+  { route: testConfig.routes.oMnie, container: '.about-split' },
+  { route: testConfig.routes.kontakt, container: '.contact-page' },
+  { route: `${testConfig.basePath}/fonts-preview`, container: '.comparison' },
+];
+
+for (const { route, container } of pageLayoutCases) {
+  test(`shares the layout width on ${route}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.goto(route);
+    await waitForHydration(page);
+
+    const elements = [
+      page.locator(container).first(),
+      page.locator('.nav-inner'),
+      page.locator('.footer-inner'),
+    ];
+
+    for (const element of elements) {
+      await expect(element).toHaveCSS('max-width', '1200px');
+    }
+
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty('--layout-max-width', '1000px');
+    });
+    for (const element of elements) {
+      await expect(element).toHaveCSS('max-width', '1000px');
+    }
+  });
+}
+
+const pagePaddingCases = [
+  { route: testConfig.routes.landing, content: '.hero-section' },
+  { route: testConfig.routes.oferta, content: '.oferta-section' },
+  { route: testConfig.routes.galeria, content: '.gallery-container' },
+  { route: testConfig.routes.oMnie, content: '.about-section' },
+  { route: testConfig.routes.kontakt, content: '.contact-page' },
+  { route: `${testConfig.basePath}/fonts-preview`, content: '.font-controls, .preview-text' },
+];
+
+for (const { route, content } of pagePaddingCases) {
+  test(`shares responsive horizontal padding on ${route}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(route);
+    await waitForHydration(page);
+
+    const elements = page.locator(`${content}, .nav-inner, .footer`);
+    expect(await elements.count()).toBeGreaterThan(2);
+    const cases = [
+      { width: TIER_MIN_WIDTH_PX.mobile - 1, padding: '16px' },
+      { width: TIER_MIN_WIDTH_PX.mobile, padding: '24px' },
+      { width: TIER_MIN_WIDTH_PX.tablet - 1, padding: '24px' },
+      { width: TIER_MIN_WIDTH_PX.tablet, padding: '32px' },
+      { width: TIER_MIN_WIDTH_PX.laptop, padding: '32px' },
+      { width: TIER_MIN_WIDTH_PX.largeDesktop, padding: '32px' },
+    ];
+
+    for (const { width, padding } of cases) {
+      await page.setViewportSize({ width, height: VIEWPORT_HEIGHT });
+      for (const element of await elements.all()) {
+        await expect(element).toHaveCSS('padding-left', padding);
+        await expect(element).toHaveCSS('padding-right', padding);
+      }
+    }
+
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty('--layout-inline-padding', '19px');
+    });
+    for (const element of await elements.all()) {
+      await expect(element).toHaveCSS('padding-left', '19px');
+      await expect(element).toHaveCSS('padding-right', '19px');
+    }
+  });
+}

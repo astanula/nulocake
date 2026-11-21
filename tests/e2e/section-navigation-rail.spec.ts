@@ -154,6 +154,9 @@ test('hint focus moves to a tall destination section', async ({ page }) => {
   await waitForHydration(page);
   await expect(page.locator('html')).toHaveClass(/home-snap-active/);
   await page.evaluate(() => document.fonts.ready);
+  await page.addStyleTag({
+    content: '#section-story .section-cta-group { margin-top: 100vh !important; }',
+  });
   const hint = page.locator('[data-scroll-hint]');
   const distance = await page.locator('#section-hero .section-cta-group').evaluate(
     (el) => el.getBoundingClientRect().bottom - window.innerHeight,
@@ -161,9 +164,14 @@ test('hint focus moves to a tall destination section', async ({ page }) => {
   await scrollToDeterministicPosition(page, Math.ceil(distance) + 1);
   await expect(hint).not.toHaveClass(/is-hidden/);
   await hint.focus();
+  await expect(hint).toBeFocused();
   await hint.evaluate((el) => (el as HTMLElement).click());
   await expect(page.locator('#section-story')).toHaveClass(/is-active/);
   await expect(page.locator('#section-story')).toBeFocused();
+  const destinationDistance = await page.locator('#section-story .section-cta-group').evaluate(
+    (el) => el.getBoundingClientRect().bottom - window.innerHeight,
+  );
+  expect(destinationDistance).toBeGreaterThan(0.5);
   await expect(hint).toHaveClass(/is-hidden/);
   await expect(hint).toHaveJSProperty('inert', true);
 });
