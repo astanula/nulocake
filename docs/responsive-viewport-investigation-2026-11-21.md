@@ -4,55 +4,15 @@ Work through Common first, then the relevant screen-size group. Within each grou
 
 ## Common - All Screen Sizes
 
-### High Priority
-
-- [ ] **Header - social buttons and order link:** Give the Instagram/Facebook icon buttons and the visible "Zamow" link at the top of the page at least a **44 x 44px clickable area**. Adjust the shared normal/compact navigation sizing tokens without making the header overflow.
-
-  **Why:** The current 32px compact and 36px standard controls require more precise aiming than the project's 44px target guideline. Larger hit areas make these important links easier to tap, especially one-handed or with limited dexterity, without requiring larger icons.
-
-- [ ] **Home, Oferta, O mnie - left-edge section dots:** Increase each dot button's clickable area to at least **44 x 44px**, while keeping the visible dot small. Rework the rail spacing or position so enlarged targets do not cover selectable text or nearby links.
-
-  **Why:** Small dot targets are easy to miss or confuse with an adjacent section. More generous, separated targets make direct section navigation more reliable; keeping the painted dots small preserves the discreet visual treatment.
-
-- [ ] **Home - gallery and customer-review carousel arrows:** Increase the previous/next arrow buttons beside the small cake gallery and testimonial cards from **40 x 40px to at least 44 x 44px**.
-
-  **Why:** The current arrows fall slightly below the project's target-size guideline. The modest increase adds aiming tolerance when repeatedly browsing cakes or reviews, with little additional visual or layout cost.
-
 ### Medium Priority
 
-- [ ] **All pages - zoom and enlarged text:** Check navigation, long flavor names, pricing tables, form fields, and fixed overlays at **200% zoom** and with increased browser/system text size. Correct any clipping, unreadable wrapping, or covered controls.
-
-  **Why:** Enlarged text can wrap or overflow differently even when the default layout fits. This check protects access for readers who need larger text; it is preventative validation, not a claim that these states are currently broken.
-
-- [ ] **Home, Oferta, O mnie - reduced-motion layout:** Check every section with reduced motion enabled. Ensure headings, text, panels, links, and the footer remain reachable in the static scrolling layout.
+- [x] **Home, Oferta, O mnie - reduced-motion layout:** Check every section with reduced motion enabled. Ensure headings, text, panels, links, and the footer remain reachable in the static scrolling layout.
 
   **Why:** Reduced motion uses a different, static page flow, so normal-motion fit does not establish its reachability. Checking it protects visitors who avoid motion from hidden content or navigation that depends on an animation.
-
-- [ ] **After shared typography or panel changes:** Recheck all six target sizes with the final heading/body/panel changes combined. Include all five Home sections, the longest Story paragraph, all flavor selections, and final-section footers. Preserve native scrolling for sections taller than the viewport; use the central responsive tokens rather than new ad-hoc breakpoints.
-
-  **Why:** Changes that fit individually can add lines or height when combined, and shared tokens affect more than the section being edited. This catches regressions in longer content and keeps breakpoint behavior consistent across pages.
-
-### Low Priority
-
-- [ ] **Optional - font-preview workbench controls:** On `/fonts-preview`, enlarge the previous/next font arrows and size/weight minus/plus buttons from **32 x 32px to at least 44 x 44px**. Reflow their rows rather than forcing wider overflow.
-
-  **Why:** Closely packed 32px controls demand precise repeated clicks or taps while comparing typography. Larger targets reduce accidental adjustments; this improves an internal tool rather than fixing public-page content.
-
-- [ ] **Font-preview workbench after control changes:** Check both comparison sets with alternate font families and **200% heading/body scales**. Keep every picker, adjustment button, and preview sample reachable.
-
-  **Why:** Different font metrics and large scale settings can reveal overflow that the default family and size do not. The workbench remains useful only if its controls and examples stay accessible at the extremes it is meant to preview.
 
 ## 360 x 611 - Small Mobile
 
 ### High Priority
-
-- [ ] **Home, Oferta, O mnie - labels beside the left-edge dots:** Move or suppress the opaque labels that appear when a dot is hovered or keyboard-focused. They cover paragraphs, testimonial text, or action links. Preserve the buttons' accessible names.
-
-  **Why:** These labels hide the very content a visitor is reading or trying to select. Moving their painted surface out of the text column restores readability during hover and keyboard navigation without removing screen-reader identification.
-
-- [ ] **Header - hamburger menu:** Increase the three-line menu button's clickable area from approximately **40 x 32px to at least 44 x 44px**, without enlarging the icon unnecessarily.
-
-  **Why:** The short 32px target makes the main navigation entry point less forgiving to tap on a small phone. Extra hit-area padding improves access while retaining the current icon and compact header appearance.
 
 - [ ] **Slide-out navigation - page links:** Give each link inside the right-hand menu drawer a full-row clickable area at least **44px high**, rather than a text-sized target.
 
@@ -68,35 +28,15 @@ Work through Common first, then the relevant screen-size group. Within each grou
 
   **Why:** A modest increase gives the invitation to make contact more prominence above the denser channel and form content. The page can accommodate the small height increase through normal scrolling.
 
-- [ ] **Phone browser behavior:** Check Safari/iOS, expanded/collapsed browser bars, and bottom safe-area insets. On Kontakt, focus the message fields and ensure the on-screen keyboard does not prevent reaching the rest of the form.
-
-  **Why:** Browser chrome and the keyboard can substantially reduce this already short viewport. Desktop emulation alone cannot establish whether fixed controls and the final form fields remain usable in those conditions.
-
 ### Low Priority
 
 - [ ] **Oferta - bottom scroll hint beside action buttons:** At the bottom of the flavors, decorations, pricing, and ordering sections, check whether the centered down-chevron target interferes with the nearby action link. If necessary, move or hide the hint to separate their hit areas; verify actual tap targets rather than relying on rectangle overlap alone.
 
   **Why:** The hint and action-link rectangles overlap near the end of these sections, creating a potential ambiguity between continuing and making an inquiry. Actual hit testing distinguishes a genuine interaction problem from harmless box overlap before any layout change is made.
 
-- [ ] **Optional - Oferta cake-size panels:** In the portions/pricing section, increase the stacked table/diagram panels' internal padding from **16px to 20px** for more breathing room. Preserve readable table columns and native page scrolling.
-
-  **Why:** More inset space would separate dense portion information from panel borders and make each group easier to scan. The trade-off is a longer section and less inner width, so it is worthwhile only if the table still reads comfortably.
-
-- [ ] **Optional - font-preview set tabs:** On `/fonts-preview`, increase the "Zestaw 1" and "Zestaw 2" tab targets from **36px to at least 44px high**, reflowing the toolbar as needed.
-
-  **Why:** These tabs are the main way to switch comparison sets on a narrow screen. Taller targets make switching more forgiving to touch without enlarging the tab text.
-
 ## 412 x 742 - Mobile
 
 ### High Priority
-
-- [ ] **Home and Oferta - labels beside the left-edge dots:** Move or suppress opaque hover/focus labels so they cannot cover Story paragraphs, testimonial quotes, action-link text, decoration lists, cake-size headings, or ordering steps. Preserve the dot buttons' accessible names.
-
-  **Why:** The opaque labels visibly mask words and link text during hover or keyboard focus. Keeping them outside the content area lets visitors read the current section while choosing another, rather than forcing a choice between navigation and readability.
-
-- [ ] **Header - hamburger menu:** Increase the three-line menu button's clickable area from approximately **40 x 32px to at least 44 x 44px**.
-
-  **Why:** The current menu target is only 32px tall, so a near miss can fail to open the site's main navigation. A larger hit area improves touch accuracy without needing to enlarge the three-line graphic.
 
 - [ ] **Slide-out navigation - page links:** Give each page link in the right-hand drawer a full-row target at least **44px high**.
 
@@ -120,14 +60,6 @@ Work through Common first, then the relevant screen-size group. Within each grou
 
   **Why:** The biography is sustained reading rather than compact interface text, so the extra size can improve reading comfort. Keeping the lead larger preserves its emphasis, and the proposed increase still leaves separation from the bottom scroll hint.
 
-- [ ] **Phone browser behavior:** Check Safari/iOS, dynamic browser bars, bottom safe-area insets, and the Kontakt form with the on-screen keyboard open.
-
-  **Why:** A fixed CSS viewport does not capture changes caused by browser bars, device insets, or the keyboard. This check protects the bottom hint, drawer, and form controls from becoming covered during real phone use.
-
-- [ ] **After mobile-only size changes:** Recheck the independent 360 x 611 layout if any shared styles or tokens are affected.
-
-  **Why:** The shorter 360px layout has less room and uses a different responsive tier. A shared rule could unintentionally apply the more generous 412px sizing there and create wrapping or overlay problems.
-
 ### Low Priority
 
 - [ ] **Optional - Oferta cake-size guide:** In the portions/pricing section, widen the stacked portion-table and tier-diagram panel group from approximately **279px to 300-320px** (+7-15%). Keep the group within the 358px content column.
@@ -138,21 +70,7 @@ Work through Common first, then the relevant screen-size group. Within each grou
 
   **Why:** Separating these neighboring actions would make their intended tap regions clearer and reduce sensitivity to future text reflow. The benefit is preventative clarity, not recovery of an action currently known to be blocked.
 
-- [ ] **Optional - font-preview set tabs:** Increase the "Zestaw 1" and "Zestaw 2" targets from **36px to at least 44px high**, reflowing the toolbar as needed.
-
-  **Why:** The compact tabs require more precise touch input than the project's target-size guideline recommends. Extra height makes repeated comparison-set switching easier without changing the preview typography.
-
-- [ ] **Additional mobile width:** Inspect the same header, section text, flavor panels, pricing guide, and contact form at approximately **480px wide** before treating these changes as suitable for the full mobile tier.
-
-  **Why:** A layout that works at the bottom of the mobile tier can still change line breaks or alignment at a wider phone width. This additional sample reduces the risk of optimizing only for 412px.
-
 ## 768 x 1024 - Tablet Minimum
-
-### High Priority
-
-- [ ] **Home opening section - dot labels over the first action link:** Reposition the hover/keyboard-focus labels from the left-edge dot rail so they cannot cover the "Sprawdz oferte" link below the hero paragraph.
-
-  **Why:** The expanded label can hide part of the main offer link exactly when someone is navigating by keyboard or pointer. Repositioning it keeps the action's wording readable without removing section navigation.
 
 ### Medium Priority
 
@@ -181,14 +99,6 @@ Work through Common first, then the relevant screen-size group. Within each grou
 - [ ] **Optional - Kontakt location panel:** Increase the map surface containing the Google-map load button from **214px to 260px high** (+21%). Keep the form and footer reachable through the page's existing scroll container.
 
   **Why:** At 214px the location surface is relatively shallow; more height would give the location area greater visual presence and room for the map once loaded. The trade-off is 46px more scrolling, not a correction to missing information.
-
-- [ ] **Optional - font-preview toolbar:** On `/fonts-preview`, stack the font picker and size/weight controls within each comparison column, or make horizontal scrolling more obvious, so the last controls are easier to discover.
-
-  **Why:** Some controls begin outside the visible row, and the need to scroll that row may not be obvious. Reflow or a clearer scroll affordance makes available adjustments discoverable without shrinking their targets.
-
-- [ ] **Tablet-boundary check after changes:** Inspect **767px, 768px, and 769px** widths. Check the header's menu switch, Home split columns, Oferta flavor selector, and cake-size guide for abrupt wrapping or overflow.
-
-  **Why:** Several layout rules switch at 768px, so a small width change can produce a large structural change. Checking both sides catches discontinuities that an exact-768px screenshot alone can miss.
 
 ## 1024 x 768 - Laptop
 
@@ -219,14 +129,6 @@ Work through Common first, then the relevant screen-size group. Within each grou
 - [ ] **Optional, estimate - Oferta selected-flavor card:** In the flavors section, trial widening the cake-layer illustration and description card to the right of the flavor list from **544px to 576px** (+6%). Verify all eight selections, including the longest flavor names, before adopting it.
 
   **Why:** Available horizontal room suggests the selected flavor could have slightly more visual presence and space for its illustration and labels. This is an aesthetic estimate, not a demonstrated wrapping or readability improvement; the trial should establish whether it actually looks better.
-
-- [ ] **Optional - font-preview toolbar:** Stack or reflow the font picker and size/weight controls within each comparison column so the final plus button is visible without an extra horizontal gesture.
-
-  **Why:** A trailing control can start outside its row's visible area even though it is scroll-reachable. Making it immediately visible reduces hidden functionality and extra gestures during frequent font comparisons.
-
-- [ ] **Laptop-boundary check after changes:** Inspect **1023px and 1024px** widths. Check header spacing, Home text/media columns, Oferta panels, and the Kontakt columns for abrupt wrapping or overflow.
-
-  **Why:** The laptop tier starts at 1024px, where column and type rules can change together. Checking both sides protects nearby devices from a layout jump that the single laptop sample cannot reveal.
 
 ## 1280 x 720 - Desktop
 
