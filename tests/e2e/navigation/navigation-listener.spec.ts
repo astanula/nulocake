@@ -140,13 +140,73 @@ test.describe('Navigation', () => {
     await toggle.click();
     await expect(navLinks).toHaveClass(/open/);
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(navLinks).toHaveCSS('right', '0px');
+    await expect(page.locator('html')).toHaveClass(/nav-menu-open/);
+    await expect.poll(() => navLinks.evaluate((element) => getComputedStyle(element).transform))
+      .toBe('matrix(1, 0, 0, 1, 0, 0)');
 
-    // The drawer covers the backdrop's center; click its exposed left edge.
-    await backdrop.click({ position: { x: 10, y: viewport.height / 2 } });
+    const nav = page.locator('#main-nav');
+    await expect(nav).toHaveCSS('background-color', 'rgb(19, 19, 19)');
+    await expect(navLinks).toHaveCSS('background-color', 'rgb(19, 19, 19)');
+    await expect(backdrop).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.75)');
+
+    const navBox = await nav.boundingBox();
+    const menuBox = await navLinks.boundingBox();
+    expect(navBox).not.toBeNull();
+    expect(menuBox).not.toBeNull();
+    expect(menuBox!.x).toBeCloseTo(0, 0);
+    expect(menuBox!.width).toBeCloseTo(viewport.width, 0);
+    expect(menuBox!.y).toBeCloseTo(navBox!.y + navBox!.height, 0);
+    expect(menuBox!.height).toBeLessThan(viewport.height - navBox!.height);
+
+    const rows = await navLinks.locator('a').evaluateAll((anchors) =>
+      anchors.map((anchor) => {
+        const { x, width, height } = anchor.getBoundingClientRect();
+        const style = getComputedStyle(anchor);
+        return {
+          x,
+          width,
+          height,
+          paddingLeft: style.paddingLeft,
+          alignment: style.justifyContent,
+        };
+      }),
+    );
+    expect(rows).toHaveLength(5);
+    for (const row of rows) {
+      expect(row.x).toBeCloseTo(0, 0);
+      expect(row.width).toBeCloseTo(viewport.width, 0);
+      expect(row.height).toBeGreaterThanOrEqual(44);
+      expect(row.paddingLeft).toBe('32px');
+      expect(row.alignment).toBe('flex-start');
+    }
+
+    const menuItems = navLinks.locator('li');
+    const dividers = await menuItems.evaluateAll((items) => items.map((item) => {
+      const style = getComputedStyle(item, '::before');
+      return {
+        width: parseFloat(style.borderTopWidth),
+        borderStyle: style.borderTopStyle,
+        left: style.left,
+        right: style.right,
+      };
+    }));
+    expect(dividers[0].width).toBe(0);
+    for (const divider of dividers.slice(1)) {
+      expect(divider.width).toBeGreaterThan(0);
+      expect(divider.borderStyle).toBe('solid');
+      expect(divider.left).toBe('32px');
+      expect(divider.right).toBe('32px');
+    }
+
+    await nav.evaluate((element) => element.classList.add('scrolled'));
+    await expect(nav).toHaveCSS('background-color', 'rgb(19, 19, 19)');
+
+    await backdrop.click({ position: { x: 10, y: viewport.height - 10 } });
     await expect(navLinks).not.toHaveClass(/open/);
     await expect(backdrop).not.toHaveClass(/open/);
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(navLinks).toHaveAttribute('inert', '');
+    await expect(page.locator('html')).not.toHaveClass(/nav-menu-open/);
   });
 
   test('mobile menu uses a single close toggle with keyboard access', async ({ page }) => {
@@ -179,6 +239,99 @@ test.describe('Navigation', () => {
     await expect(navLinks).toHaveClass(/open/);
     await toggle.click();
     await expect(navLinks).not.toHaveClass(/open/);
+  });
+
+  test('mobile menu navigates from the edge of a full-width row', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await navigateAndHydrate(page, testConfig.routes.oferta);
+
+    await page.locator('#nav-toggle').click();
+    const navLinks = page.locator('#nav-links');
+    await expect(navLinks).toHaveCSS('transition-duration', '0s');
+    await page.locator(navLinkSelector('galeria')).click({ position: { x: 5, y: 22 } });
+
+    await page.waitForURL(`**${testConfig.routes.galeria}`);
+    await waitForHydration(page);
+    await expect(page.locator('html')).not.toHaveClass(/nav-menu-open/);
+    await expect(page.locator('#nav-links')).toHaveAttribute('inert', '');
+  });
+
+  test('mobile menu keeps the page locked while an overflowing menu can scroll', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 230 });
+    await navigateAndHydrate(page, testConfig.routes.oferta);
+    await expect(page.locator('html')).toHaveClass(/home-snap-active/);
+
+    await page.locator('#nav-toggle').click();
+    const navLinks = page.locator('#nav-links');
+    await expect.poll(() => navLinks.evaluate((element) => getComputedStyle(element).transform))
+      .toBe('matrix(1, 0, 0, 1, 0, 0)');
+    await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
+
+    const scrollState = await navLinks.evaluate((element) => {
+      const menu = element as HTMLElement;
+      let reachedWindow = false;
+      const observeWheel = () => { reachedWindow = true; };
+      window.addEventListener('wheel', observeWheel);
+      const wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 100 });
+      menu.dispatchEvent(wheel);
+      window.removeEventListener('wheel', observeWheel);
+      menu.scrollTop = menu.scrollHeight;
+      return {
+        clientHeight: menu.clientHeight,
+        scrollHeight: menu.scrollHeight,
+        scrollTop: menu.scrollTop,
+        wheelPrevented: wheel.defaultPrevented,
+        reachedWindow,
+      };
+    });
+    expect(scrollState.scrollHeight).toBeGreaterThan(scrollState.clientHeight);
+    expect(scrollState.scrollTop).toBeGreaterThan(0);
+    expect(scrollState.wheelPrevented).toBe(false);
+    expect(scrollState.reachedWindow).toBe(false);
+
+    const menuBox = await navLinks.boundingBox();
+    expect(menuBox!.y + menuBox!.height).toBeLessThanOrEqual(230);
+    await page.locator('#nav-toggle').click();
+    await expect(page.locator('html')).not.toHaveClass(/nav-menu-open/);
+  });
+
+  test('mobile menu unlocks subpage scrolling and resets when resized to tablet', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await navigateAndHydrate(page, testConfig.routes.galeria);
+
+    const toggle = page.locator('#nav-toggle');
+    const navLinks = page.locator('#nav-links');
+    const scrollContainer = page.locator('.scroll-container');
+    await toggle.click();
+    await expect(scrollContainer).toHaveCSS('overflow-y', 'hidden');
+
+    await page.setViewportSize({ width: 768, height: 667 });
+    await expect(page.locator('html')).not.toHaveClass(/nav-menu-open/);
+    await expect(navLinks).not.toHaveClass(/open/);
+    await expect(navLinks).not.toHaveAttribute('inert', '');
+    const desktopDividerWidth = await navLinks.locator('li').nth(1)
+      .evaluate((item) => getComputedStyle(item, '::before').borderTopWidth);
+    expect(desktopDividerWidth).toBe('0px');
+    await expect(scrollContainer).toHaveCSS('overflow-y', 'auto');
+  });
+
+  test('resizing from desktop preserves immediate mobile link navigation', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await navigateAndHydrate(page, testConfig.routes.oferta);
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.locator('#nav-toggle').click();
+
+    const preventedByNav = await page.locator(navLinkSelector('galeria')).evaluate((link) => {
+      let prevented = false;
+      link.addEventListener('click', (event) => {
+        prevented = event.defaultPrevented;
+        event.preventDefault();
+      }, { once: true });
+      (link as HTMLAnchorElement).click();
+      return prevented;
+    });
+    expect(preventedByNav).toBe(false);
   });
 
   test('order CTA is absent on Kontakt and returns after client navigation', async ({ page }) => {

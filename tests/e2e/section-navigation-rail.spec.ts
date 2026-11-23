@@ -200,13 +200,18 @@ test('oferta responds to mobile accordion expansion without a scroll event', asy
   await waitForHydration(page);
   await expect(page.locator('html')).toHaveClass(/home-snap-active/);
   await page.evaluate(() => document.fonts.ready);
-  await page.addStyleTag({ content: 'html { overflow-anchor: none; }' });
 
   const hint = page.locator('[data-scroll-hint]');
   const cta = page.locator('.oferta-section').first().locator('.section-cta-group');
-  const distance = await cta.evaluate((el) => el.getBoundingClientRect().bottom - window.innerHeight);
-  await scrollToDeterministicPosition(page, Math.max(0, Math.ceil(distance) + 1));
-  await expect(hint).not.toHaveClass(/is-hidden/);
+  await expect(async () => {
+    await page.evaluate(() => { document.documentElement.style.overflowAnchor = 'none'; });
+    const target = await cta.evaluate((el) =>
+      Math.max(0, Math.ceil(window.scrollY + el.getBoundingClientRect().bottom - window.innerHeight) + 1),
+    );
+    await scrollToDeterministicPosition(page, target);
+    expect(await cta.evaluate((el) => el.getBoundingClientRect().bottom - window.innerHeight)).toBeLessThanOrEqual(0.5);
+    expect(await hint.evaluate((el) => el.classList.contains('is-hidden'))).toBe(false);
+  }).toPass({ timeout: 10000 });
   const scrollY = await page.evaluate(() => window.scrollY);
 
   await page.locator('.flavor-accordion-item summary').first().evaluate((el) => (el as HTMLElement).click());

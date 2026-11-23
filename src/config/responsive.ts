@@ -111,14 +111,6 @@ export const LAYOUT_METRICS = {
   homeSplitColumns: '8fr 7fr',
   homeSplitTextMaxPx: HOME_SPLIT_TEXT_MAX_PX,
   homeSplitMediaMaxPx: HOME_SPLIT_MEDIA_MAX_PX,
-  mobileDrawerMaxWidthPx: {
-    'small-mobile': 320,
-    mobile: 320,
-  },
-  mobileDrawerWidthPct: {
-    'small-mobile': 75,
-    mobile: 75,
-  },
   minTouchTargetPx: 44,
   dynamicViewportUnit: '100dvh',
   safeAreaBottomExpr: 'env(safe-area-inset-bottom)',

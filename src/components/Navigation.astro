@@ -36,23 +36,25 @@ const SOCIAL_LINKS = [
       <span class="hamburger-line"></span>
     </button>
 
-    <ul id="nav-links" class="nav-links">
-      <div id="nav-limelight" class="limelight" aria-hidden="true">
-        <div class="limelight-glow"></div>
-      </div>
-      <li>
-        <a href={withBase('')} class:list={['nav-link nav-link--icon', { 'nav-link--active': isRouteActive(path, '') }]} aria-label="Strona główna" aria-current={isRouteActive(path, '') ? 'page' : undefined}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path>
-            <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-          </svg>
-        </a>
-      </li>
-      <li><a href={withBase('oferta')} class:list={['nav-link', { 'nav-link--active': isRouteActive(path, 'oferta') }]} aria-current={isRouteActive(path, 'oferta') ? 'page' : undefined}>Oferta</a></li>
-      <li><a href={withBase('galeria')} class:list={['nav-link', { 'nav-link--active': isRouteActive(path, 'galeria') }]} aria-current={isRouteActive(path, 'galeria') ? 'page' : undefined}>Galeria</a></li>
-      <li><a href={withBase('o-mnie')} class:list={['nav-link', { 'nav-link--active': isRouteActive(path, 'o-mnie') }]} aria-current={isRouteActive(path, 'o-mnie') ? 'page' : undefined}>O mnie</a></li>
-      <li><a href={withBase('kontakt')} class:list={['nav-link', { 'nav-link--active': isRouteActive(path, 'kontakt') }]} aria-current={isRouteActive(path, 'kontakt') ? 'page' : undefined}>Kontakt</a></li>
-    </ul>
+    <div class="nav-menu-viewport">
+      <ul id="nav-links" class="nav-links">
+        <div id="nav-limelight" class="limelight" aria-hidden="true">
+          <div class="limelight-glow"></div>
+        </div>
+        <li>
+          <a href={withBase('')} class:list={['nav-link nav-link--icon', { 'nav-link--active': isRouteActive(path, '') }]} aria-label="Strona główna" aria-current={isRouteActive(path, '') ? 'page' : undefined}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path>
+              <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            </svg>
+          </a>
+        </li>
+        <li><a href={withBase('oferta')} class:list={['nav-link', { 'nav-link--active': isRouteActive(path, 'oferta') }]} aria-current={isRouteActive(path, 'oferta') ? 'page' : undefined}>Oferta</a></li>
+        <li><a href={withBase('galeria')} class:list={['nav-link', { 'nav-link--active': isRouteActive(path, 'galeria') }]} aria-current={isRouteActive(path, 'galeria') ? 'page' : undefined}>Galeria</a></li>
+        <li><a href={withBase('o-mnie')} class:list={['nav-link', { 'nav-link--active': isRouteActive(path, 'o-mnie') }]} aria-current={isRouteActive(path, 'o-mnie') ? 'page' : undefined}>O mnie</a></li>
+        <li><a href={withBase('kontakt')} class:list={['nav-link', { 'nav-link--active': isRouteActive(path, 'kontakt') }]} aria-current={isRouteActive(path, 'kontakt') ? 'page' : undefined}>Kontakt</a></li>
+      </ul>
+    </div>
 
     <div class="nav-actions">
       {SOCIAL_LINKS.map((social) => (
@@ -86,6 +88,9 @@ const SOCIAL_LINKS = [
 
 <style>
   .nav {
+    --mobile-menu-padding: 1.5rem;
+    --mobile-menu-inline-inset: 2rem;
+
     position: fixed;
     top: 0;
     left: 0;
@@ -165,6 +170,11 @@ const SOCIAL_LINKS = [
 
   .nav-hamburger.active .hamburger-line:nth-child(3) {
     transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .nav-menu-viewport {
+    display: flex;
+    flex: 1;
   }
 
   .nav-links {
@@ -283,10 +293,11 @@ const SOCIAL_LINKS = [
   .nav-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.75);
     z-index: 30;
     opacity: 0;
     pointer-events: none;
+    touch-action: pinch-zoom;
     transition: opacity 0.3s;
   }
   .nav-backdrop.open {
@@ -295,6 +306,10 @@ const SOCIAL_LINKS = [
   }
 
   @media (--below-tablet) {
+    :global(html.nav-menu-open) .nav {
+      background: var(--color-background);
+    }
+
     .nav-inner {
       gap: 0.5rem;
     }
@@ -322,31 +337,73 @@ const SOCIAL_LINKS = [
       order: 2;
     }
 
-    .nav-links {
-      position: fixed;
-      top: 0;
-      right: -100%;
-      width: 75%;
-      max-width: 320px;
-      height: 100dvh;
+    .nav-menu-viewport {
+      display: block;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      height: calc(100dvh - 100%);
       z-index: 45;
-      flex-direction: column;
-      justify-content: center;
-      gap: 2rem;
-      background: rgba(14, 14, 14, 0.95);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      padding: 2rem;
-      transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: clip;
+      pointer-events: none;
+    }
+
+    .nav-links {
+      display: block;
+      width: 100%;
+      max-height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--color-background);
+      padding: var(--mobile-menu-padding) 0;
+      transform: translateY(-100%);
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.6s var(--ease-standard), visibility 0s linear 0.6s;
     }
 
     .nav-links.open {
-      right: 0;
+      transform: translateY(0);
+      visibility: visible;
+      pointer-events: auto;
+      transition: transform 0.6s var(--ease-standard), visibility 0s;
+    }
+
+    .nav-links > li + li {
+      position: relative;
+    }
+
+    .nav-links > li + li::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      inset-inline: var(--mobile-menu-inline-inset);
+      border-top: var(--divider-border);
+      pointer-events: none;
     }
 
     .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: 100%;
+      min-height: 44px;
+      padding: 1rem var(--mobile-menu-inline-inset);
       font-size: 1rem;
     }
+
+    .nav-link:focus-visible {
+      outline-offset: -4px;
+    }
+  }
+
+  :global(html.nav-menu-open) {
+    overflow: hidden;
+  }
+
+  :global(html.nav-menu-open .scroll-container) {
+    overflow-y: hidden;
   }
 
   @media (--below-mobile) {
@@ -356,6 +413,11 @@ const SOCIAL_LINKS = [
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .nav,
+    .hamburger-line,
+    .nav-links,
+    .nav-links.open,
+    .nav-backdrop,
     .nav-social-btn,
     .nav-cta {
       transition: none;
@@ -407,24 +469,32 @@ const SOCIAL_LINKS = [
     toggle?.setAttribute('aria-expanded', 'true');
     toggle?.setAttribute('aria-label', 'Zamknij menu');
     toggle?.classList.add('active');
+    if (links) links.inert = false;
     links?.classList.add('open');
     backdrop?.classList.add('open');
+    document.documentElement.classList.add('nav-menu-open');
     toggle?.focus();
   }
 
-  function closeMenu() {
+  function closeMenu(restoreFocus = true) {
+    const wasOpen = links?.classList.contains('open');
     toggle?.setAttribute('aria-expanded', 'false');
     toggle?.setAttribute('aria-label', 'Otwórz menu');
     toggle?.classList.remove('active');
     links?.classList.remove('open');
+    if (links) links.inert = window.matchMedia(CUSTOM_MEDIA['--below-tablet']).matches;
     backdrop?.classList.remove('open');
-    toggle?.focus();
+    document.documentElement.classList.remove('nav-menu-open');
+    if (restoreFocus && wasOpen && window.matchMedia(CUSTOM_MEDIA['--below-tablet']).matches) {
+      toggle?.focus();
+    }
   }
 
   function initNav() {
     toggle = document.getElementById('nav-toggle');
     links = document.getElementById('nav-links');
     backdrop = document.getElementById('nav-backdrop');
+    if (links) links.inert = window.matchMedia(CUSTOM_MEDIA['--below-tablet']).matches;
 
     if (!isInitialized) {
       window.addEventListener('scroll', onScroll, { passive: true });
@@ -432,7 +502,10 @@ const SOCIAL_LINKS = [
       window.addEventListener('resize', () => {
         const limelight = document.getElementById('nav-limelight');
         const activeLink = document.querySelector<HTMLElement>('.nav-link--active');
-        if (window.matchMedia(CUSTOM_MEDIA['--from-tablet']).matches && limelight) {
+        const isDesktopNav = window.matchMedia(CUSTOM_MEDIA['--from-tablet']).matches;
+        if (isDesktopNav && links?.classList.contains('open')) closeMenu(false);
+        if (links) links.inert = !isDesktopNav && !links.classList.contains('open');
+        if (isDesktopNav && limelight) {
           clearTimeout(resizeTimer);
           resizeTimer = setTimeout(() => {
             if (activeLink) {
@@ -448,7 +521,7 @@ const SOCIAL_LINKS = [
         if (!currentLinks?.classList.contains('open')) return;
         const currentToggle = document.getElementById('nav-toggle');
         if (!currentToggle) return;
-        // The shared open/close toggle sits outside the drawer.
+        // The shared open/close toggle sits outside the dropdown.
         const focusable = [currentToggle, ...currentLinks.querySelectorAll<HTMLElement>('a, button')];
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
@@ -464,6 +537,8 @@ const SOCIAL_LINKS = [
         }
       });
 
+      document.addEventListener('astro:before-swap', () => closeMenu(false));
+
       isInitialized = true;
     }
 
@@ -477,7 +552,14 @@ const SOCIAL_LINKS = [
       }
     });
 
-    backdrop?.addEventListener('click', closeMenu);
+    backdrop?.addEventListener('click', () => closeMenu());
+
+    // Let an overflowing menu scroll without triggering the snap-page input lock.
+    const isolateMenuScroll = (event: Event) => {
+      if (links?.classList.contains('open')) event.stopPropagation();
+    };
+    links?.addEventListener('wheel', isolateMenuScroll, { passive: true });
+    links?.addEventListener('touchmove', isolateMenuScroll, { passive: true });
 
     onScroll();
 
@@ -521,6 +603,7 @@ const SOCIAL_LINKS = [
       // Attach click listeners to nav links with navigation guard
       document.querySelectorAll<HTMLAnchorElement>('.nav-link').forEach((link) => {
         link.addEventListener('click', (e) => {
+          if (window.matchMedia(CUSTOM_MEDIA['--below-tablet']).matches) return;
           e.preventDefault();
           closeMenu();
           const linkEl = e.currentTarget as HTMLAnchorElement | null;
@@ -536,6 +619,7 @@ const SOCIAL_LINKS = [
       const logoLink = document.querySelector<HTMLAnchorElement>('.nav-logo');
       if (logoLink) {
         logoLink.addEventListener('click', (e) => {
+          if (window.matchMedia(CUSTOM_MEDIA['--below-tablet']).matches) return;
           const homeLink = document.querySelector<HTMLElement>('.nav-link--icon');
           if (homeLink && !homeLink.classList.contains('nav-link--active')) {
             e.preventDefault();

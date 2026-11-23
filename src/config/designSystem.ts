@@ -44,7 +44,7 @@ export const COLOR_TOKEN_GROUPS: readonly ColorTokenGroup[] = [
         tokenName: 'surface-container-lowest',
         cssVar: '--color-surface-container-lowest',
         needsKeyline: true,
-        usage: 'Gallery thumbnail wells, custom scrollbar track, mobile navigation drawer base',
+        usage: 'Gallery thumbnail wells, custom scrollbar track, mobile navigation dropdown base',
       },
       {
         tokenName: 'background',
@@ -369,7 +369,7 @@ export const MATERIALITY_RULES: readonly MaterialityRule[] = [
     id: 'glass',
     title: 'Backdrop Glassmorphism',
     cssVars: ['--glass-bg', '--glass-blur'],
-    description: 'Scrolled sticky navigation bar, mobile drawer, and floating overlays',
+    description: 'Scrolled sticky navigation bar, mobile dropdown, and floating overlays',
   },
   {
     id: 'ghost-border',
@@ -418,7 +418,7 @@ function splitHighlight(tier: 'tablet' | 'laptop' | 'desktop' | 'large-desktop')
 
 function mobileHighlights(tier: 'mobile' | 'small-mobile'): readonly string[] {
   return [
-    `Single-column stack; off-canvas glass drawer (${LAYOUT_METRICS.mobileDrawerWidthPct[tier]}% width, max ${LAYOUT_METRICS.mobileDrawerMaxWidthPx[tier]}px)`,
+    'Single-column stack; full-width glass dropdown below the navigation bar',
     'Flavor Selector switches from master-detail radio grid to native <details> accordion',
     galleryHighlight(tier),
     `Viewport stability via ${LAYOUT_METRICS.dynamicViewportUnit} + iOS ${LAYOUT_METRICS.safeAreaBottomExpr}`,

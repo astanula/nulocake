@@ -14,7 +14,7 @@ Work through Common first, then the relevant screen-size group. Within each grou
 
 ### High Priority
 
-- [ ] **Slide-out navigation - page links:** Give each link inside the right-hand menu drawer a full-row clickable area at least **44px high**, rather than a text-sized target.
+- [x] **Slide-out navigation - page links:** Give each link inside the right-hand menu drawer a full-row clickable area at least **44px high**, rather than a text-sized target.
 
   **Why:** Text-sized links require aiming directly at the letters and waste the surrounding row space. Full-row targets are easier to hit and reduce accidental selection of a neighboring page.
 
@@ -38,7 +38,7 @@ Work through Common first, then the relevant screen-size group. Within each grou
 
 ### High Priority
 
-- [ ] **Slide-out navigation - page links:** Give each page link in the right-hand drawer a full-row target at least **44px high**.
+- [x] **Slide-out navigation - page links:** Give each page link in the right-hand drawer a full-row target at least **44px high**.
 
   **Why:** A full row offers a more forgiving destination than the link text alone. It makes one-handed navigation easier and reduces accidental taps between adjacent links.
 

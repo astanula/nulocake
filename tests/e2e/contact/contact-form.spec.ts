@@ -467,13 +467,25 @@ test.describe('Contact enquiry form', () => {
     await expect(submit).toHaveCSS('background-color', 'rgb(235, 101, 235)');
     await page.locator('[data-image-input]').setInputFiles('src/assets/gallery/1-1.jpeg');
     await expect(page.locator('[data-image-list]')).toContainText('1-1.jpeg');
+    await page.evaluate(() => document.fonts.ready);
 
-    const imageBox = await image.boundingBox();
-    const submitBox = await submit.boundingBox();
-    expect(imageBox).not.toBeNull();
-    expect(submitBox).not.toBeNull();
-    expect(Math.abs((imageBox!.y + imageBox!.height / 2) - (submitBox!.y + submitBox!.height / 2))).toBeLessThan(1);
-    expect(submitBox!.x).toBeGreaterThan(imageBox!.x + imageBox!.width);
+    await expect(async () => {
+      const geometry = await image.evaluate((button) => {
+        const form = button.closest('form')!;
+        const imageBox = button.getBoundingClientRect();
+        const submitBox = form.querySelector<HTMLButtonElement>('.email-submit')!.getBoundingClientRect();
+        return {
+          photo: form.querySelector('[data-image-list]')!.textContent,
+          imageCenter: imageBox.y + imageBox.height / 2,
+          imageRight: imageBox.right,
+          submitCenter: submitBox.y + submitBox.height / 2,
+          submitLeft: submitBox.left,
+        };
+      });
+      expect(geometry.photo).toContain('1-1.jpeg');
+      expect(Math.abs(geometry.imageCenter - geometry.submitCenter)).toBeLessThan(1);
+      expect(geometry.submitLeft).toBeGreaterThan(geometry.imageRight);
+    }).toPass({ timeout: 5000 });
   });
 
   test('image and submit actions fit on small screens', async ({ page }) => {
