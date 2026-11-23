@@ -193,24 +193,24 @@ body {
    ────────────────────────────────────────────── */
 :root {
   /* Home */
-  --title-home-large-desktop-min: 2.5rem;
-  --title-home-large-desktop-fluid: 5vw;
-  --title-home-large-desktop-max: 4rem;
-  --title-home-desktop-min: 2.5rem;
-  --title-home-desktop-fluid: 5vw;
-  --title-home-desktop-max: 4rem;
-  --title-home-laptop-min: 2.5rem;
-  --title-home-laptop-fluid: 5vw;
-  --title-home-laptop-max: 4rem;
-  --title-home-tablet-min: 2.5rem;
-  --title-home-tablet-fluid: 5vw;
-  --title-home-tablet-max: 4rem;
-  --title-home-mobile-min: 1.75rem;
-  --title-home-mobile-fluid: 6vw;
-  --title-home-mobile-max: 2.5rem;
-  --title-home-small-mobile-min: 1.75rem;
-  --title-home-small-mobile-fluid: 6vw;
-  --title-home-small-mobile-max: 2.5rem;
+  --title-home-large-desktop-min: 2.82rem;
+  --title-home-large-desktop-fluid: 5.63vw;
+  --title-home-large-desktop-max: 4.5rem;
+  --title-home-desktop-min: 2.66rem;
+  --title-home-desktop-fluid: 5.31vw;
+  --title-home-desktop-max: 4.25rem;
+  --title-home-laptop-min: 2.73rem;
+  --title-home-laptop-fluid: 5.47vw;
+  --title-home-laptop-max: 4.38rem;
+  --title-home-tablet-min: 2.75rem;
+  --title-home-tablet-fluid: 5.5vw;
+  --title-home-tablet-max: 4.4rem;
+  --title-home-mobile-min: 2.37rem;
+  --title-home-mobile-fluid: 8.13vw;
+  --title-home-mobile-max: 3.39rem;
+  --title-home-small-mobile-min: 2.37rem;
+  --title-home-small-mobile-fluid: 8.13vw;
+  --title-home-small-mobile-max: 3.39rem;
 
   /* Subpages — large titles */
   --title-lg-large-desktop-min: 2.125rem;

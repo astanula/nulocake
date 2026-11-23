@@ -20,7 +20,7 @@ Work through Common first, then the relevant screen-size group. Within each grou
 
 ### Medium Priority
 
-- [ ] **Optional - Home opening headline:** Increase the handwritten "Wymarzony tort..." heading from **28px to 30px** (+7%). Preserve its three-line composition and the space above the two links below the introduction.
+- [x] **Optional - Home opening headline:** Increase the handwritten "Wymarzony tort..." heading from **28px to 30px** (+7%). Preserve its three-line composition and the space above the two links below the introduction.
 
   **Why:** The small handwritten title could have slightly stronger presence and be easier to distinguish from the body copy. A 2px increase uses available space conservatively without requiring a new line; this is visual hierarchy polish, not a legibility defect.
 
@@ -44,7 +44,7 @@ Work through Common first, then the relevant screen-size group. Within each grou
 
 ### Medium Priority
 
-- [ ] **Optional - all five Home section headings:** Increase the handwritten headings above the hero, story, mini-gallery, customer reviews, and final contact section from **28px to 30-31px** (+7-11%).
+- [x] **Optional - all five Home section headings:** Increase the handwritten headings above the hero, story, mini-gallery, customer reviews, and final contact section from **28px to 30-31px** (+7-11%).
 
   **Why:** The 28px titles could make better use of the available height and establish a clearer heading/body hierarchy. A small, consistent increase gives all five sections more presence without requiring extra section scrolling at this viewport.
 
@@ -74,7 +74,7 @@ Work through Common first, then the relevant screen-size group. Within each grou
 
 ### Medium Priority
 
-- [ ] **Optional - Home hero and story headings:** Increase "Wymarzony tort..." in the opening section and "Sztuka, ..." in the next section from **40px to 44px** (+10%). Preserve their respective three-line and two-line compositions.
+- [x] **Optional - Home hero and story headings:** Increase "Wymarzony tort..." in the opening section and "Sztuka, ..." in the next section from **40px to 44px** (+10%). Preserve their respective three-line and two-line compositions.
 
   **Why:** These display headings could have more presence within the tablet layout's available space. The increase strengthens the editorial hierarchy while retaining the current line counts, rather than spending room on an extra line.
 
@@ -104,7 +104,7 @@ Work through Common first, then the relevant screen-size group. Within each grou
 
 ### Medium Priority
 
-- [ ] **Optional - Home opening headline:** Increase "Wymarzony tort..." from **51.2px to 56px** (+9%). Preserve its three-line composition in the left text column.
+- [x] **Optional - Home opening headline:** Increase "Wymarzony tort..." from **51.2px to 56px** (+9%). Preserve its three-line composition in the left text column.
 
   **Why:** The left column has room for a stronger headline without another line. The increase gives the opening message more weight against the adjacent imagery while keeping the short laptop viewport usable.
 
@@ -134,7 +134,7 @@ Work through Common first, then the relevant screen-size group. Within each grou
 
 ### Medium Priority
 
-- [ ] **Optional - Home opening headline:** Increase "Wymarzony tort..." from **64px to 68px** (+6%). Preserve its three-line composition in the left text column.
+- [x] **Optional - Home opening headline:** Increase "Wymarzony tort..." from **64px to 68px** (+6%). Preserve its three-line composition in the left text column.
 
   **Why:** A small increase gives the main message stronger presence on the wider desktop canvas. Keeping the same line count is important at this relatively short height, where a much larger jump would spend useful vertical space.
 
@@ -154,7 +154,7 @@ Work through Common first, then the relevant screen-size group. Within each grou
 
 ### Medium Priority
 
-- [ ] **Optional - all five Home section headings:** Increase the handwritten headings above the opening hero, story, mini-gallery, customer reviews, and final contact section from **64px to 72px** (+12.5%). Preserve their existing line breaks.
+- [x] **Optional - all five Home section headings:** Increase the handwritten headings above the opening hero, story, mini-gallery, customer reviews, and final contact section from **64px to 72px** (+12.5%). Preserve their existing line breaks.
 
   **Why:** The current 64px cap stops the titles growing even as the canvas becomes substantially larger. A 72px scale makes better use of that space and restores display-heading prominence without adding lines.
 
