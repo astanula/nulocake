@@ -64,13 +64,23 @@ test('hydrates Design System clamp formulas and reports every viewport tier boun
 
   const sectionClamps = page.locator('[data-ds-section-clamp]');
   await expect(sectionClamps).toHaveCount(3);
-  await expect(sectionClamps.nth(0)).toHaveText(
-    /^large-desktop–tablet: clamp\(.+\) · mobile–small-mobile: clamp\(.+\)$/,
-  );
-  await expect(sectionClamps.nth(1)).toHaveText(/^All tiers: clamp\(.+\)$/);
-  await expect(sectionClamps.nth(2)).toHaveText(/^All tiers: clamp\(.+\)$/);
+  const tierOrder = [...VIEWPORT_TIER_ORDER].reverse();
+  const tierLabel = `(?:${VIEWPORT_TIER_ORDER.join('|')})`;
+  const clampSegment = `(?:All tiers|${tierLabel}(?:–${tierLabel})?): clamp\\(\\S[^,]*, \\S[^,]*, \\S[^)]*\\)`;
+  const hydratedClampPattern = new RegExp(`^${clampSegment}(?: · ${clampSegment})*$`);
   for (let i = 0; i < 3; i++) {
+    await expect(sectionClamps.nth(i)).toHaveText(hydratedClampPattern);
     await expect(sectionClamps.nth(i)).not.toContainText('var(');
+
+    const coveredTiers = (await sectionClamps.nth(i).innerText())
+      .split(' · ')
+      .flatMap((group) => {
+        const label = group.split(':')[0];
+        if (label === 'All tiers') return tierOrder;
+        const [start, end = start] = label.split('–') as ViewportTierId[];
+        return tierOrder.slice(tierOrder.indexOf(start), tierOrder.indexOf(end) + 1);
+      });
+    expect(coveredTiers).toEqual(tierOrder);
   }
 
   const viewportPill = page.locator('[data-ds-viewport]');
@@ -89,6 +99,41 @@ test('hydrates Design System clamp formulas and reports every viewport tier boun
     await expect(activeTierRows).toHaveCount(1);
     await expect(activeTierRows).toHaveAttribute('data-ds-tier', tier);
   }
+});
+
+test('groups identical section title formulas only across adjacent tiers', async ({ page }) => {
+  await page.goto(testConfig.routes.kontakt);
+  await waitForHydration(page);
+
+  await page.evaluate(() => {
+    const homeSizes = {
+      'large-desktop': 1,
+      desktop: 2,
+      laptop: 2,
+      tablet: 1,
+      mobile: 3,
+      'small-mobile': 3,
+    };
+    for (const [tier, size] of Object.entries(homeSizes)) {
+      const style = document.documentElement.style;
+      style.setProperty(`--title-home-${tier}-min`, `${size}rem`);
+      style.setProperty(`--title-home-${tier}-fluid`, `${size}vw`);
+      style.setProperty(`--title-home-${tier}-max`, `${size}.5rem`);
+      style.setProperty(`--title-lg-${tier}-min`, '4rem');
+      style.setProperty(`--title-lg-${tier}-fluid`, '4vw');
+      style.setProperty(`--title-lg-${tier}-max`, '4.5rem');
+    }
+  });
+
+  await page.locator('[data-ds-trigger]').click();
+  const sectionClamps = page.locator('[data-ds-section-clamp]');
+  await expect(sectionClamps.nth(0)).toHaveText(
+    'large-desktop: clamp(1rem, 1vw, 1.5rem) · ' +
+    'desktop–laptop: clamp(2rem, 2vw, 2.5rem) · ' +
+    'tablet: clamp(1rem, 1vw, 1.5rem) · ' +
+    'mobile–small-mobile: clamp(3rem, 3vw, 3.5rem)',
+  );
+  await expect(sectionClamps.nth(1)).toHaveText('All tiers: clamp(4rem, 4vw, 4.5rem)');
 });
 
 test('keeps Navigation and gallery CSS and JavaScript tier boundaries aligned', async ({
