@@ -280,9 +280,9 @@ body {
       + var(--section-dot-size)
   );
 
-  --sm-scroll-hint-width: 10px;
-  --md-scroll-hint-width: 16px;
-  --lg-scroll-hint-width: 16px;
+  --sm-scroll-hint-width: 11px;
+  --md-scroll-hint-width: 24px;
+  --lg-scroll-hint-width: 24px;
   --scroll-hint-width: var(--lg-scroll-hint-width);
   --scroll-hint-bottom: 1.5rem;
 

@@ -1,8 +1,8 @@
 ---
 /**
  * Animated "scroll down" hint for section navigation.
- * Page controllers wire `[data-scroll-hint]` and toggle its visibility.
- * Sizing follows the global scroll-hint width token.
+ * Page controllers wire `[data-scroll-hint]` and toggle visibility and left alignment.
+ * Position and sizing follow the global scroll-hint and section-dot tokens.
  */
 interface Props {
   label?: string;
@@ -22,16 +22,22 @@ const { label = 'Następna sekcja', class: className, ...rest } = Astro.props;
 >
   <span class="scroll-hint-track" aria-hidden="true">
     <span class="scroll-hint-chevron"></span>
-    <span class="scroll-hint-chevron scroll-hint-chevron--delayed"></span>
+    <span class="scroll-hint-chevron scroll-hint-chevron--second"></span>
+    <span class="scroll-hint-chevron scroll-hint-chevron--third"></span>
   </span>
 </button>
 
 <style>
   .scroll-hint {
-    --hint-travel: calc(var(--scroll-hint-width) * 1.325825);
+    /* Only the lower half of each rotated square draws the chevron. */
+    --hint-gap: calc(var(--scroll-hint-width) * 0.88088);
+    --hint-travel: calc((var(--scroll-hint-width) * 0.5 + var(--hint-gap)) * 1.5);
     --hint-track-height: calc(var(--scroll-hint-width) + 2 * var(--hint-travel));
     --hint-target-height: max(44px, var(--hint-track-height));
-    position: relative;
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--scroll-hint-bottom) + env(safe-area-inset-bottom));
+    z-index: 5;
     display: block;
     width: max(44px, var(--scroll-hint-width));
     height: var(--hint-target-height);
@@ -42,6 +48,7 @@ const { label = 'Następna sekcja', class: className, ...rest } = Astro.props;
     border-radius: 0.25rem;
     cursor: pointer;
     outline: none;
+    transform: translateX(-50%);
     -webkit-tap-highlight-color: transparent;
     transition: opacity 0.3s, color 0.2s, box-shadow 0.2s;
   }
@@ -80,18 +87,45 @@ const { label = 'Następna sekcja', class: className, ...rest } = Astro.props;
     border: calc(var(--scroll-hint-width) * 0.176777) solid;
     border-color: transparent currentColor currentColor transparent;
     opacity: 0;
-    animation: scroll-hint-slide 2s linear infinite;
+    animation:
+      scroll-hint-slide 3s linear infinite,
+      scroll-hint-color 6s steps(1) infinite;
   }
 
-  .scroll-hint-chevron--delayed {
-    animation-delay: -1s;
+  .scroll-hint-chevron--second {
+    animation-delay: -1s, -4s;
+  }
+
+  .scroll-hint-chevron--third {
+    animation-delay: -2s, -2s;
   }
 
   @keyframes scroll-hint-slide {
-    0%   { opacity: 0; transform: translate(-50%, calc(-50% - var(--hint-travel))) rotate(45deg); }
-    20%  { opacity: 1; transform: translate(-50%, calc(-50% - var(--hint-travel) * 0.6)) rotate(45deg); }
-    80%  { opacity: 1; transform: translate(-50%, calc(-50% + var(--hint-travel) * 0.6)) rotate(45deg); }
-    100% { opacity: 0; transform: translate(-50%, calc(-50% + var(--hint-travel))) rotate(45deg); }
+    0%       { opacity: 0; transform: translate(-50%, calc(-50% - var(--hint-travel))) rotate(45deg); }
+    13.333%  { opacity: 1; transform: translate(-50%, calc(-50% - var(--hint-travel) * 0.733333)) rotate(45deg); }
+    86.667%  { opacity: 1; transform: translate(-50%, calc(-50% + var(--hint-travel) * 0.733333)) rotate(45deg); }
+    100%     { opacity: 0; transform: translate(-50%, calc(-50% + var(--hint-travel))) rotate(45deg); }
+  }
+
+  /* Alternate colors on each pass so the sequence stays alternating with three chevrons. */
+  @keyframes scroll-hint-color {
+    0%, 100% { color: inherit; }
+    50% { color: var(--color-primary); }
+  }
+
+  .scroll-hint.is-left-aligned {
+    left: 0;
+    transform: none;
+  }
+
+  .scroll-hint.is-left-aligned .scroll-hint-chevron {
+    left: calc(var(--section-dots-offset) + var(--section-dot-mark-size) * var(--section-dot-active-scale) / 2);
+  }
+
+  @media (--below-tablet) {
+    .scroll-hint {
+      --hint-gap: calc(var(--scroll-hint-width) * 0.66066);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -101,7 +135,8 @@ const { label = 'Następna sekcja', class: className, ...rest } = Astro.props;
       transform: translate(-50%, -50%) rotate(45deg);
     }
 
-    .scroll-hint-chevron--delayed {
+    .scroll-hint-chevron--second,
+    .scroll-hint-chevron--third {
       display: none;
     }
   }

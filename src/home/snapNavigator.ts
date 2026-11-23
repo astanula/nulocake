@@ -48,15 +48,15 @@ function getContentRoot(section: HTMLElement): HTMLElement {
   return section.querySelector<HTMLElement>(':scope > .hero-section-inner, :scope > .content-section-inner') ?? section;
 }
 
-function isLastItemFullyVisible(section: HTMLElement): boolean {
+function getLastItemRect(section: HTMLElement): DOMRect | null {
   const children = Array.from(getContentRoot(section).children) as HTMLElement[];
   for (let i = children.length - 1; i >= 0; i--) {
     const item = children[i];
     if (item.hidden || item.classList.contains('visually-hidden') || item.getClientRects().length === 0) continue;
     const rect = item.getBoundingClientRect();
-    return rect.height > 0 && rect.bottom <= window.innerHeight + SUBPIXEL_EPSILON_PX;
+    return rect.height > 0 ? rect : null;
   }
-  return false;
+  return null;
 }
 
 export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline): () => void {
@@ -123,7 +123,15 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
   }
 
   const updateHint = () => {
-    if (!transition) setHint(current !== last && isLastItemFullyVisible(sections[current]));
+    if (!hint || transition) return;
+    const section = sections[current];
+    const lastItem = getLastItemRect(section);
+    const sectionFits = section.getBoundingClientRect().height <= window.innerHeight + SUBPIXEL_EPSILON_PX;
+    const contentFits = !!lastItem && lastItem.bottom <= window.innerHeight + SUBPIXEL_EPSILON_PX;
+    // Keep the entire touch target below content, not just the moving chevrons.
+    const fitsBelowContent = !!lastItem && lastItem.bottom <= hint.getBoundingClientRect().top + SUBPIXEL_EPSILON_PX;
+    hint.classList.toggle('is-left-aligned', !sectionFits || !fitsBelowContent);
+    setHint(current !== last && contentFits);
   };
 
   // ── Transition ─────────────────────────────────────
@@ -347,10 +355,17 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
     : null;
   if (dock) footerObserver?.observe(dock);
   const hintObserver = hint ? new ResizeObserver(updateHint) : null;
+  // Padding and borders can change placement without changing the content box.
+  const hintBorderObserver = hint ? new ResizeObserver(updateHint) : null;
+  const observeHintGeometry = (element: HTMLElement) => {
+    hintObserver?.observe(element);
+    hintBorderObserver?.observe(element, { box: 'border-box' });
+  };
+  if (hint) observeHintGeometry(hint);
   sections.forEach((section) => {
-    hintObserver?.observe(section);
+    observeHintGeometry(section);
     const content = getContentRoot(section);
-    if (content !== section) hintObserver?.observe(content);
+    if (content !== section) observeHintGeometry(content);
   });
 
   // ── Initial state ──────────────────────────────────
@@ -373,7 +388,9 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
     controller.abort();
     footerObserver?.disconnect();
     hintObserver?.disconnect();
+    hintBorderObserver?.disconnect();
     setHint(false);
+    hint?.classList.remove('is-left-aligned');
     setDots(0);
     document.documentElement.classList.remove(PAGE_LOCK_CLASS);
     if (dock) {
