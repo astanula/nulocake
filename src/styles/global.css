@@ -274,6 +274,11 @@ body {
   --section-dot-size: 1.5rem;
   --section-dot-mark-size: 8px;
   --section-dot-active-scale: 1.35;
+  --section-dots-content-padding: max(
+    var(--layout-inline-padding),
+    var(--section-dots-offset) + var(--section-dot-mark-size) * (var(--section-dot-active-scale) - 1) / 2
+      + var(--section-dot-size)
+  );
 
   --sm-scroll-hint-width: 10px;
   --md-scroll-hint-width: 16px;

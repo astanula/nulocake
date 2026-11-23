@@ -283,6 +283,12 @@ const sectionLabels = ['Cześć! Jestem Magda.', 'Tort dopasowany do Ciebie.'];
     }
   }
 
+  @media (--below-tablet) and (prefers-reduced-motion: no-preference) {
+    .about-section {
+      padding-inline-start: var(--section-dots-content-padding);
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .about-section:not(.is-active) {
       display: none;

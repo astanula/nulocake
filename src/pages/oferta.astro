@@ -487,6 +487,12 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Jak zamówić',
       padding-bottom: calc(3.5rem + var(--home-footer-h));
     }
   }
+
+  @media (--below-tablet) and (prefers-reduced-motion: no-preference) {
+    .oferta-section {
+      padding-inline-start: var(--section-dots-content-padding);
+    }
+  }
 </style>
 
 <script>

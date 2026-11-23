@@ -679,6 +679,12 @@ const homeLayoutStyles = [
       padding-bottom: calc(3rem + var(--home-footer-h));
     }
   }
+
+  @media (--below-tablet) and (prefers-reduced-motion: no-preference) {
+    .hero-section {
+      padding-inline-start: var(--section-dots-content-padding);
+    }
+  }
 </style>
 
 <script>
