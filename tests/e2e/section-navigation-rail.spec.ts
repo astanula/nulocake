@@ -45,18 +45,27 @@ for (const { name, route, section } of pages) {
         const target = await hint.boundingBox();
         const arrow = await chevron.boundingBox();
         const dots = await page.locator('.section-dots').boundingBox();
+        const dotTarget = await page.locator('[data-section-dot]').first().boundingBox();
         const sectionBox = await activeSection.boundingBox();
         const item = await lastItem.boundingBox();
+        const padding = await activeSection.evaluate((el) => {
+          const style = getComputedStyle(el);
+          return {
+            start: parseFloat(style.paddingInlineStart),
+            end: parseFloat(style.paddingInlineEnd),
+          };
+        });
         const marks = await page.locator('.section-dot-mark').evaluateAll((elements) =>
           elements.map((el) => {
             const rect = el.getBoundingClientRect();
             return rect.x + rect.width / 2;
           }),
         );
-        if (!main || !target || !arrow || !dots || !sectionBox || !item) {
+        if (!main || !target || !arrow || !dots || !dotTarget || !sectionBox || !item) {
           throw new Error('Missing navigation or section geometry');
         }
 
+        expect(padding.start, tier.name).toBeCloseTo(Math.max(padding.end, dotTarget.x + dotTarget.width), 1);
         const shouldCenter = sectionBox.height <= 900.5 && item.y + item.height <= target.y + 0.5;
         expect(await hint.evaluate((el) => el.classList.contains('is-left-aligned')), tier.name).toBe(!shouldCenter);
         if (shouldCenter) {
@@ -98,6 +107,17 @@ for (const { name, route, section } of pages) {
     await expect(chevrons).toHaveCount(3);
     await expect(chevrons.nth(1)).toHaveCSS('display', 'none');
     await expect(chevrons.nth(2)).toHaveCSS('display', 'none');
+    for (const tier of tiers) {
+      await page.setViewportSize({ width: tier.width, height: 900 });
+      const padding = await page.locator(section).first().evaluate((el) => {
+        const style = getComputedStyle(el);
+        return {
+          start: parseFloat(style.paddingInlineStart),
+          end: parseFloat(style.paddingInlineEnd),
+        };
+      });
+      expect(padding.start, tier.name).toBeCloseTo(padding.end, 1);
+    }
   });
 }
 
