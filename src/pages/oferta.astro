@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import seasonalOffer from '../assets/oferta-swiateczna.png';
 import Layout from '../layouts/Layout.astro';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
@@ -6,9 +8,10 @@ import SectionDots from '../components/section-nav/SectionDots.astro';
 import ScrollHintArrow from '../components/stack-fade/ScrollHintArrow.astro';
 import CakeSizeGuide from '../components/offer/CakeSizeGuide.astro';
 import FlavorSelector from '../components/offer/FlavorSelector.astro';
+import { CUSTOM_MEDIA } from '../config/responsive';
 import { withBase } from '../utils/withBase';
 
-const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Jak zamówić', 'Dodatkowa oferta'];
+const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa oferta', 'Jak zamówić'];
 ---
 
 <Layout title="Oferta — Nulo Cake" description="Poznaj ofertę artystycznych tortów na zamówienie. Składniki, dekoracje, cennik i sposób zamawiania.">
@@ -108,8 +111,33 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Jak zamówić',
       </div>
     </section>
 
-    <!-- Sekcja 4: Jak zamówić wymarzony tort? -->
-    <section class="oferta-section" aria-label={sectionLabels[3]} tabindex="-1">
+    <!-- Sekcja 4: Coś więcej niż torty? -->
+    <section class="oferta-section oferta-section--seasonal" aria-label={sectionLabels[3]} tabindex="-1">
+      <div class="content-section-inner seasonal-offer">
+        <h2 class="display-lg section-title-lg section-heading">
+          <span class="word">Coś</span> <span class="word section-heading-accent">więcej</span> <span class="word">niż</span> <span class="word">torty?</span>
+        </h2>
+        <div class="seasonal-offer-media blur-in">
+          <Image
+            src={seasonalOffer}
+            alt="Oferta świąteczna Nulo Cake: box trzech ciast i ciasta na zamówienie. Zamówienia do 15 grudnia, odbiór 23 grudnia w Krzyszkowicach 756."
+            widths={[320, 480, 640, 800, 1080]}
+            sizes={`${CUSTOM_MEDIA['--below-tablet']} 100vw, min(80vw, 64dvh)`}
+            width={1080}
+            height={1350}
+            quality={90}
+            loading="eager"
+            class="seasonal-offer-image"
+          />
+        </div>
+        <div class="section-cta-group blur-in">
+          <a href={withBase('kontakt')} class="btn btn-cta btn-primary btn-scale">Zapytaj o dodatkową ofertę</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sekcja 5: Jak zamówić wymarzony tort? -->
+    <section class="oferta-section oferta-section--last" aria-label={sectionLabels[4]} tabindex="-1">
       <div class="content-section-inner">
         <h2 class="display-lg section-title-lg section-heading">
           <span class="word section-heading-accent">Jak</span> <span class="word section-heading-accent">zamówić</span> <span class="word">wymarzony</span> <span class="word">tort?</span>
@@ -139,24 +167,6 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Jak zamówić',
         </ol>
         <div class="section-cta-group blur-in">
           <a href={withBase('kontakt')} class="btn btn-cta btn-primary btn-scale">Zamów lub zadaj pytanie</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Sekcja 5: Coś więcej niż torty? -->
-    <section class="oferta-section oferta-section--last" aria-label={sectionLabels[4]} tabindex="-1">
-      <div class="content-section-inner">
-        <h2 class="display-lg section-title-lg section-heading">
-          <span class="word">Coś</span> <span class="word section-heading-accent">więcej</span> <span class="word">niż</span> <span class="word">torty?</span>
-        </h2>
-        <p class="body-lg section-body blur-in">Opis co oprócz tortów jest w ofercie</p>
-        <ul class="section-body body-lg blur-in">
-          <li>Babeczki</li>
-          <li>Zestawy prezentowe: Bento cake + babeczki</li>
-          <li>Zapytaj jeśli potrzebujesz czegoś innego.</li>
-        </ul>
-        <div class="section-cta-group blur-in">
-          <a href={withBase('kontakt')} class="btn btn-cta btn-primary btn-scale">Zapytaj o dodatkową ofertę</a>
         </div>
       </div>
     </section>
@@ -206,6 +216,52 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Jak zamówić',
 
   .oferta-section--last {
     padding-bottom: calc(4.5rem + var(--home-footer-h));
+  }
+
+  .oferta-section.oferta-section--seasonal {
+    --seasonal-top-space: clamp(4.5rem, 14dvh, calc(4.5rem + var(--subpage-top-offset)));
+    --seasonal-bottom-space: clamp(0.75rem, 4dvh, 2rem);
+    padding-block: var(--seasonal-top-space) calc(var(--seasonal-bottom-space) + var(--home-footer-h));
+  }
+
+  .seasonal-offer {
+    --seasonal-gap: clamp(0.5rem, 2dvh, 1.5rem);
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--seasonal-gap);
+    height: calc(100dvh - var(--seasonal-top-space) - var(--seasonal-bottom-space) - var(--home-footer-h));
+  }
+
+  /* Keep the 80% image budget, but put all unused space after the CTA. */
+  .seasonal-offer::after {
+    content: '';
+    flex: 1 1 0;
+    margin-top: calc(-1 * var(--seasonal-gap));
+  }
+
+  .seasonal-offer .section-heading,
+  .seasonal-offer .section-cta-group {
+    flex: none;
+    margin: 0;
+  }
+
+  .seasonal-offer-media {
+    flex: 4 1 0;
+    width: 80%;
+    /* At 4:5, an image 80% of the column width is one column width tall. */
+    max-height: 100cqw;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .seasonal-offer-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: left top;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -465,6 +521,24 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Jak zamówić',
   }
 
   @media (--below-tablet) {
+    .seasonal-offer {
+      height: auto;
+    }
+
+    .seasonal-offer::after {
+      content: none;
+    }
+
+    .seasonal-offer-media {
+      flex: none;
+      width: 100%;
+      max-height: none;
+    }
+
+    .seasonal-offer-image {
+      height: auto;
+    }
+
     .steps-list {
       --step-panel-padding: 0.75rem;
     }
