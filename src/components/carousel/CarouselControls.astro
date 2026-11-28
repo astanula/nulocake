@@ -1,0 +1,137 @@
+---
+interface Props {
+  labels: string[];
+  ariaLabel: string;
+  prevLabel: string;
+  nextLabel: string;
+  controls?: string;
+  prevDisabled?: boolean;
+  class?: string;
+}
+
+const { labels, ariaLabel, prevLabel, nextLabel, controls, prevDisabled = false, class: className } = Astro.props;
+---
+
+<div class:list={['carousel-controls', className]} role="group" aria-label={ariaLabel}>
+  <button type="button" class="carousel-btn" aria-label={prevLabel} aria-controls={controls} aria-disabled={prevDisabled ? 'true' : undefined} data-carousel-prev>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 3L5 8l5 5"/>
+    </svg>
+  </button>
+  <ul class="carousel-dots">
+    {labels.map((label, i) => (
+      <li>
+        <button type="button" class="carousel-dot" data-carousel-dot={i} aria-label={label} aria-controls={controls} aria-current={i === 0 ? 'true' : undefined}>
+          <span class="carousel-dot-mark" aria-hidden="true"></span>
+        </button>
+      </li>
+    ))}
+  </ul>
+  <button type="button" class="carousel-btn" aria-label={nextLabel} aria-controls={controls} data-carousel-next>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 3l5 5-5 5"/>
+    </svg>
+  </button>
+</div>
+
+<style>
+  .carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .carousel-btn {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: var(--color-surface-container-low);
+    border: 1px solid var(--color-outline);
+    border-radius: 50%;
+    color: var(--color-on-surface);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  }
+
+  .carousel-btn:hover,
+  .carousel-btn:focus-visible {
+    background: var(--color-surface-container);
+    border-color: var(--color-primary);
+    outline: none;
+  }
+
+  .carousel-btn:active {
+    transform: scale(0.95);
+  }
+
+  .carousel-btn[aria-disabled='true'] {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .carousel-dots {
+    display: flex;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .carousel-dots li {
+    min-width: 0.75rem;
+  }
+
+  .carousel-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--section-dot-size);
+    max-width: 100%;
+    height: var(--section-dot-size);
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .carousel-dot-mark {
+    flex: 0 0 auto;
+    width: var(--section-dot-mark-size);
+    height: var(--section-dot-mark-size);
+    border-radius: 50%;
+    background: var(--color-outline);
+    opacity: 0.6;
+    transition: background 0.3s, opacity 0.3s, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s;
+  }
+
+  .carousel-dot:hover .carousel-dot-mark {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+
+  .carousel-dot[aria-current='true'] .carousel-dot-mark {
+    background: var(--color-primary);
+    opacity: 1;
+    transform: scale(var(--section-dot-active-scale));
+    box-shadow: 0 0 10px rgba(255, 170, 248, 0.5);
+  }
+
+  .carousel-dot:focus-visible .carousel-dot-mark {
+    box-shadow: 0 0 0 3px var(--color-background), 0 0 0 4px var(--color-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carousel-btn,
+    .carousel-dot-mark {
+      transition: none;
+    }
+  }
+</style>

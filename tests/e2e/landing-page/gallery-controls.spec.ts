@@ -1,6 +1,8 @@
 import { test, expect } from '../fixtures/base-fixture';
 import { testConfig, navLinkSelector } from '../test-config';
 import { waitForHydration } from '../helpers/hydration';
+import { expectControlsRowAbove } from '../helpers/carousel-controls';
+import { TIER_MIN_WIDTH_PX } from '../../../src/config/responsive';
 
 test.describe('Home gallery controls', () => {
   test('navigate the gallery and work after returning to Home', async ({ page }) => {
@@ -41,6 +43,9 @@ test.describe('Home gallery controls', () => {
 
     await track.evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }));
     await expect(next).toHaveAttribute('aria-disabled', 'true');
+    await expect(
+      page.locator('.gallery-carousel [data-carousel-dot]').filter({ visible: true }).last(),
+    ).toHaveAttribute('aria-current', 'true');
     await prev.focus();
     await page.keyboard.press('ArrowLeft');
     await expect(next).toHaveAttribute('aria-disabled', 'false');
@@ -69,5 +74,38 @@ test.describe('Home gallery controls', () => {
     await prev.click();
     await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBe(0);
     await expect(prev).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('shows one dot per arrow step in a centered row above the photos', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const dotCounts: number[] = [];
+
+    for (const width of [360, TIER_MIN_WIDTH_PX.tablet, TIER_MIN_WIDTH_PX.desktop]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(testConfig.routes.landing);
+      await waitForHydration(page);
+
+      const carousel = page.locator('.gallery-carousel');
+      const prev = page.getByRole('button', { name: 'Poprzednie zdjęcia' });
+      const next = page.getByRole('button', { name: 'Następne zdjęcia' });
+      const dots = carousel.locator('[data-carousel-dot]').filter({ visible: true });
+      await expect(next).toHaveAttribute('aria-disabled', 'false');
+      await expectControlsRowAbove(carousel, page.locator('#gallery-track'));
+
+      const count = await dots.count();
+      await expect(dots.first()).toHaveAttribute('aria-current', 'true');
+      for (let step = 1; step < count; step++) {
+        await next.click();
+        await expect(dots.nth(step)).toHaveAttribute('aria-current', 'true');
+      }
+      await expect(next).toHaveAttribute('aria-disabled', 'true');
+
+      await dots.first().click();
+      await expect(dots.first()).toHaveAttribute('aria-current', 'true');
+      await expect(prev).toHaveAttribute('aria-disabled', 'true');
+      dotCounts.push(count);
+    }
+
+    expect(dotCounts[0]).toBeGreaterThan(dotCounts[2]);
   });
 });

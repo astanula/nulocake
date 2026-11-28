@@ -5,12 +5,15 @@ import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
 import SectionDots from '../components/section-nav/SectionDots.astro';
 import ScrollHintArrow from '../components/stack-fade/ScrollHintArrow.astro';
+import CarouselControls from '../components/carousel/CarouselControls.astro';
 import { homeGalleryImages } from '../config/homeGallery';
 import { homeTestimonials } from '../config/homeTestimonials';
 import { LAYOUT_METRICS } from '../config/responsive';
 import { withBase } from '../utils/withBase';
 
 const sectionLabels = ['Strona główna', 'O nas', 'Galeria', 'Opinie klientów', 'Kontakt'];
+const galleryStopLabels = homeGalleryImages.map((_, i) => `Pozycja ${i + 1} z ${homeGalleryImages.length}`);
+const testimonialLabels = homeTestimonials.map((_, i) => `Opinia ${i + 1} z ${homeTestimonials.length}`);
 const homeLayoutStyles = [
   `--home-split-columns: ${LAYOUT_METRICS.homeSplitColumns}`,
   `--home-content-max-width: ${LAYOUT_METRICS.homeSplitTextMaxPx.desktop}px`,
@@ -78,6 +81,14 @@ const homeLayoutStyles = [
               <span class="word accent-italic">dzieła</span> <span class="word">sztuki</span>
             </h2>
             <div class="gallery-carousel blur-in">
+              <CarouselControls
+                ariaLabel="Nawigacja galerii"
+                prevLabel="Poprzednie zdjęcia"
+                nextLabel="Następne zdjęcia"
+                labels={galleryStopLabels}
+                controls="gallery-track"
+                prevDisabled
+              />
               <div class="gallery-track" id="gallery-track">
                 {homeGalleryImages.map((img) => (
                   <div class="gallery-item">
@@ -85,16 +96,6 @@ const homeLayoutStyles = [
                   </div>
                 ))}
               </div>
-              <button type="button" class="carousel-btn carousel-prev" aria-label="Poprzednie zdjęcia" aria-controls="gallery-track" aria-disabled="true" data-gallery-prev>
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M10 3L5 8l5 5"/>
-                </svg>
-              </button>
-              <button type="button" class="carousel-btn carousel-next" aria-label="Następne zdjęcia" aria-controls="gallery-track" data-gallery-next>
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M6 3l5 5-5 5"/>
-                </svg>
-              </button>
             </div>
             <div class="section-cta-group blur-in">
               <a href={withBase('galeria')} class="btn btn-cta btn-secondary btn-scale" id="cta-full-galeria">Pełna Galeria</a>
@@ -110,33 +111,32 @@ const homeLayoutStyles = [
               <span class="word">moi</span> <span class="word accent-italic">klienci?</span>
             </h2>
             <div class="testimonials-carousel blur-in" id="testimonials-carousel" aria-live="polite">
-              <div class="carousel-track">
-                {homeTestimonials.map((testimonial) => (
-                  <blockquote class="testimonial-card carousel-slide panel">
-                    <div class="testimonial-stars" aria-hidden="true">
-                      {Array.from({ length: 5 }, () => (
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--color-primary)">
-                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                        </svg>
-                      ))}
-                    </div>
-                    <p class="testimonial-text">"{testimonial.text}"</p>
-                    <footer class="testimonial-author">
-                      <span class="testimonial-name">{testimonial.name}</span>
-                    </footer>
-                  </blockquote>
-                ))}
+              <CarouselControls
+                ariaLabel="Nawigacja opinii"
+                prevLabel="Poprzednia opinia"
+                nextLabel="Następna opinia"
+                labels={testimonialLabels}
+                controls="testimonials-track"
+              />
+              <div class="testimonials-viewport">
+                <div class="carousel-track" id="testimonials-track">
+                  {homeTestimonials.map((testimonial) => (
+                    <blockquote class="testimonial-card carousel-slide panel">
+                      <div class="testimonial-stars" aria-hidden="true">
+                        {Array.from({ length: 5 }, () => (
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--color-primary)">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                          </svg>
+                        ))}
+                      </div>
+                      <p class="testimonial-text">"{testimonial.text}"</p>
+                      <footer class="testimonial-author">
+                        <span class="testimonial-name">{testimonial.name}</span>
+                      </footer>
+                    </blockquote>
+                  ))}
+                </div>
               </div>
-              <button class="carousel-btn carousel-prev" aria-label="Poprzednia opinia" id="carousel-prev">
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M10 3L5 8l5 5"/>
-                </svg>
-              </button>
-              <button class="carousel-btn carousel-next" aria-label="Następna opinia" id="carousel-next">
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M6 3l5 5-5 5"/>
-                </svg>
-              </button>
             </div>
           </div>
         </section>
@@ -424,7 +424,6 @@ const homeLayoutStyles = [
 
   /* ── Gallery Carousel ──────────────────────── */
   .gallery-carousel {
-    position: relative;
     margin-top: 1.5rem;
   }
 
@@ -469,10 +468,9 @@ const homeLayoutStyles = [
 
   /* ── Testimonials Carousel ─────────────────── */
   .testimonials-carousel {
-    position: relative;
     overflow: hidden;
     margin-top: 1.5rem;
-    padding: 1rem 10% 1.5rem;
+    padding: 0 10% 1.5rem;
   }
 
   .carousel-track {
@@ -482,7 +480,7 @@ const homeLayoutStyles = [
   }
 
   .carousel-slide {
-    flex: 0 0 calc(80% - 1rem);
+    flex: 0 0 calc((80% - 1rem) * 1.15);
     padding: 0 0.5rem;
     box-sizing: border-box;
   }
@@ -493,51 +491,19 @@ const homeLayoutStyles = [
     margin: 0 1rem 0 0;
   }
 
-  .carousel-btn {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 3;
-    background: var(--color-surface-container-low);
-    border: 1px solid var(--color-outline);
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: var(--color-on-surface);
-    transition: background 0.2s, border-color 0.2s, transform 0.2s;
-    padding: 0;
-  }
+  @media (--below-laptop) {
+    .testimonials-carousel {
+      overflow: visible;
+      padding-inline: 0;
+    }
 
-  .carousel-btn:hover,
-  .carousel-btn:focus-visible {
-    background: var(--color-surface-container);
-    border-color: var(--color-primary);
-    outline: none;
-  }
+    .testimonials-viewport {
+      overflow-x: clip;
+    }
 
-  .carousel-btn:active {
-    transform: translateY(-50%) scale(0.95);
-  }
-
-  .gallery-carousel .carousel-btn:not([aria-disabled="true"]) {
-    opacity: 0.8;
-  }
-
-  .carousel-btn[aria-disabled="true"] {
-    opacity: 0.4;
-    cursor: default;
-  }
-
-  .carousel-prev {
-    left: 0;
-  }
-
-  .carousel-next {
-    right: 0;
+    .carousel-slide {
+      flex-basis: 100%;
+    }
   }
 
   .testimonial-stars {
@@ -682,6 +648,7 @@ let testimonialsAutoPlayInterval: ReturnType<typeof setInterval> | null = null;
   let introTweens: gsap.core.Tween[] = [];
   let teardownSnap: (() => void) | null = null;
   let teardownGallery: (() => void) | null = null;
+  let teardownTestimonials: (() => void) | null = null;
 
   // `#hero-scroll-container` alone is not a home page signal (o-mnie.astro uses it too).
   const isHomePage = () => document.querySelector('.hero-section') !== null;
@@ -808,6 +775,8 @@ let testimonialsAutoPlayInterval: ReturnType<typeof setInterval> | null = null;
     stopHomeAnimation();
     teardownGallery?.();
     teardownGallery = initGalleryCarousel();
+    teardownTestimonials?.();
+    teardownTestimonials = initTestimonialsCarousel();
 
     if (motionQuery.matches) {
       showStaticHome();
@@ -852,12 +821,8 @@ let testimonialsAutoPlayInterval: ReturnType<typeof setInterval> | null = null;
       stopHomeAnimation();
       teardownGallery?.();
       teardownGallery = null;
-
-      // Clear testimonials auto-play interval
-      if (testimonialsAutoPlayInterval) {
-        clearInterval(testimonialsAutoPlayInterval);
-        testimonialsAutoPlayInterval = null;
-      }
+      teardownTestimonials?.();
+      teardownTestimonials = null;
     });
     window.homePageBeforeSwapListenerAdded = true;
   }
@@ -876,44 +841,71 @@ let testimonialsAutoPlayInterval: ReturnType<typeof setInterval> | null = null;
     window.motionQueryListenerAdded = true;
   }
 
+  function setActiveDot(dots: HTMLButtonElement[], index: number) {
+    dots.forEach((dot, i) => {
+      if (i === index) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
+  }
+
   function initGalleryCarousel(): () => void {
     const carousel = document.querySelector<HTMLElement>('.gallery-carousel');
     const track = carousel?.querySelector<HTMLElement>('.gallery-track');
-    const prevBtn = carousel?.querySelector<HTMLButtonElement>('[data-gallery-prev]');
-    const nextBtn = carousel?.querySelector<HTMLButtonElement>('[data-gallery-next]');
+    const prevBtn = carousel?.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const nextBtn = carousel?.querySelector<HTMLButtonElement>('[data-carousel-next]');
+    const dots = carousel ? Array.from(carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]')) : [];
     const items = track ? Array.from(track.querySelectorAll<HTMLElement>('.gallery-item')) : [];
     if (!carousel || !track || !prevBtn || !nextBtn || items.length === 0) return () => {};
 
     const controller = new AbortController();
     const { signal } = controller;
-    const updateButtons = () => {
+    let stops = [0];
+
+    const updateControls = () => {
       const maxScroll = track.scrollWidth - track.clientWidth;
       prevBtn.setAttribute('aria-disabled', String(track.scrollLeft <= 1));
       nextBtn.setAttribute('aria-disabled', String(maxScroll <= 1 || track.scrollLeft >= maxScroll - 1));
+      const distance = (stop: number) => Math.abs(stop - track.scrollLeft);
+      setActiveDot(dots, stops.reduce((best, stop, i) => (distance(stop) < distance(stops[best]) ? i : best), 0));
+    };
+
+    const updateStops = () => {
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      stops = [];
+      for (const item of items) {
+        const stop = Math.min(item.offsetLeft - items[0].offsetLeft, maxScroll);
+        if (stops.length === 0 || stop - stops[stops.length - 1] > 1) stops.push(stop);
+      }
+      dots.forEach((dot, i) => {
+        dot.parentElement?.toggleAttribute('hidden', i >= stops.length);
+        dot.setAttribute('aria-label', `Pozycja ${i + 1} z ${stops.length}`);
+      });
+      updateControls();
+    };
+
+    const scrollToStop = (index: number) => {
+      track.scrollTo({ left: stops[index], behavior: motionQuery.matches ? 'instant' : 'smooth' });
     };
 
     const move = (direction: -1 | 1) => {
-      const button = direction === -1 ? prevBtn : nextBtn;
-      if (button.getAttribute('aria-disabled') === 'true') return;
-      const positions = items.map((item) => item.offsetLeft - items[0].offsetLeft);
       const target = direction === 1
-        ? positions.find((position) => position > track.scrollLeft + 1)
-        : positions.findLast((position) => position < track.scrollLeft - 1);
-      if (target === undefined) return;
-      track.scrollTo({ left: target, behavior: motionQuery.matches ? 'instant' : 'smooth' });
+        ? stops.findIndex((stop) => stop > track.scrollLeft + 1)
+        : stops.findLastIndex((stop) => stop < track.scrollLeft - 1);
+      if (target !== -1) scrollToStop(target);
     };
 
     prevBtn.addEventListener('click', () => move(-1), { signal });
     nextBtn.addEventListener('click', () => move(1), { signal });
+    dots.forEach((dot, i) => dot.addEventListener('click', () => scrollToStop(i), { signal }));
     carousel.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       event.preventDefault();
       move(event.key === 'ArrowLeft' ? -1 : 1);
     }, { signal });
-    track.addEventListener('scroll', updateButtons, { passive: true, signal });
-    const observer = new ResizeObserver(updateButtons);
+    track.addEventListener('scroll', updateControls, { passive: true, signal });
+    const observer = new ResizeObserver(updateStops);
     observer.observe(track);
-    updateButtons();
+    updateStops();
 
     return () => {
       controller.abort();
@@ -925,41 +917,46 @@ let testimonialsAutoPlayInterval: ReturnType<typeof setInterval> | null = null;
      TESTIMONIALS CAROUSEL
      Auto-play every 10s, manual nav with arrows
      ═══════════════════════════════════════════ */
-  function initTestimonialsCarousel() {
+  function initTestimonialsCarousel(): () => void {
     const carousel = document.getElementById('testimonials-carousel');
-    if (!carousel) return;
+    if (!carousel) return () => {};
 
     const track = carousel.querySelector('.carousel-track') as HTMLElement | null;
-    const slides = carousel.querySelectorAll('.carousel-slide');
-    const prevBtn = document.getElementById('carousel-prev') as HTMLButtonElement | null;
-    const nextBtn = document.getElementById('carousel-next') as HTMLButtonElement | null;
+    const slides = carousel.querySelectorAll<HTMLElement>('.carousel-slide');
+    const prevBtn = carousel.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const nextBtn = carousel.querySelector<HTMLButtonElement>('[data-carousel-next]');
+    const dots = Array.from(carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]'));
 
-    if (!track || slides.length === 0) return;
+    if (!track || slides.length === 0) return () => {};
 
+    const controller = new AbortController();
+    const { signal } = controller;
     let currentIndex = 0;
     const AUTO_PLAY_DELAY = 10000;
 
     const updateCarousel = (animate: boolean = true) => {
-      const slideWidth = 80;
-      const offset = -(currentIndex * slideWidth);
+      const offset = slides[0].getBoundingClientRect().left - slides[currentIndex].getBoundingClientRect().left;
       if (animate) {
         track.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
       } else {
         track.style.transition = 'none';
       }
-      track.style.transform = `translateX(${offset}%)`;
+      track.style.transform = `translateX(${offset}px)`;
+      setActiveDot(dots, currentIndex);
     };
 
-    function goToPrev() {
-      currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+    function goTo(index: number) {
+      currentIndex = (index + slides.length) % slides.length;
       updateCarousel();
       resetAutoPlay();
     }
 
+    function goToPrev() {
+      goTo(currentIndex - 1);
+    }
+
     function goToNext() {
-      currentIndex = (currentIndex + 1) % slides.length;
-      updateCarousel();
-      resetAutoPlay();
+      goTo(currentIndex + 1);
     }
 
     function startAutoPlay() {
@@ -979,20 +976,21 @@ let testimonialsAutoPlayInterval: ReturnType<typeof setInterval> | null = null;
       startAutoPlay();
     }
 
-    if (prevBtn) prevBtn.addEventListener('click', goToPrev);
-    if (nextBtn) nextBtn.addEventListener('click', goToNext);
+    if (prevBtn) prevBtn.addEventListener('click', goToPrev, { signal });
+    if (nextBtn) nextBtn.addEventListener('click', goToNext, { signal });
+    dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i), { signal }));
 
-    carousel.addEventListener('mouseenter', stopAutoPlay);
-    carousel.addEventListener('mouseleave', startAutoPlay);
-    carousel.addEventListener('focusin', stopAutoPlay);
-    carousel.addEventListener('focusout', startAutoPlay);
+    carousel.addEventListener('mouseenter', stopAutoPlay, { signal });
+    carousel.addEventListener('mouseleave', startAutoPlay, { signal });
+    carousel.addEventListener('focusin', stopAutoPlay, { signal });
+    carousel.addEventListener('focusout', startAutoPlay, { signal });
 
     let touchStartX = 0;
     let touchEndX = 0;
 
     carousel.addEventListener('touchstart', (e) => {
       touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
+    }, { passive: true, signal });
 
     carousel.addEventListener('touchend', (e) => {
       touchEndX = e.changedTouches[0].screenX;
@@ -1004,16 +1002,23 @@ let testimonialsAutoPlayInterval: ReturnType<typeof setInterval> | null = null;
           goToPrev();
         }
       }
-    }, { passive: true });
+    }, { passive: true, signal });
 
     carousel.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') goToPrev();
       if (e.key === 'ArrowRight') goToNext();
-    });
+    }, { signal });
+
+    const observer = new ResizeObserver(() => updateCarousel(false));
+    observer.observe(carousel);
 
     updateCarousel(false);
     startAutoPlay();
-  }
 
-  initTestimonialsCarousel();
+    return () => {
+      stopAutoPlay();
+      controller.abort();
+      observer.disconnect();
+    };
+  }
 </script>
