@@ -17,8 +17,8 @@ A dark-mode-first aesthetic with vibrant, high-contrast pink accents.
 
 ## Typography
 A handwritten display face paired with a readable, modern sans-serif.
-- **Display Typeface:** `Kaushan Script` (available weight: 400; display styles request 400 and 600) — Used for massive headings, striking statements, and editorial impact.
-- **Body Typeface:** `Source Sans 3` (Weights: 400, 600) — Used for paragraph text, UI elements, labels, and buttons.
+- **Display Typeface:** `Kaushan Script` (`--font-family-display`, weight: 400) — Reserved for main page and section headings.
+- **Body Typeface:** `Source Sans 3` (`--font-family-body`, weights: 400, 600) — Used for smaller headings, paragraph text, UI elements, labels, buttons, and prices. Smaller headings retain their own font sizes, separate from body text.
 
 ## Layout & Composition
 - **Editorial Split-Screen:** Favor asymmetrical and split-screen layouts (e.g., text sections scrolling on one side, imagery/video pinned on the other).

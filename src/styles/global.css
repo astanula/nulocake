@@ -153,7 +153,7 @@ body {
 }
 
 .display-sm {
-  font-family: var(--font-family-display);
+  font-family: var(--font-family-body);
   font-weight: var(--type-display-sm-weight);
   font-size: var(--type-display-sm-size);
   line-height: var(--type-display-sm-leading);
@@ -308,6 +308,7 @@ body {
 }
 
 .section-title-sm {
+  font-family: var(--font-family-body);
   font-size: clamp(var(--title-sm-min), var(--title-sm-fluid), var(--title-sm-max));
 }
 
