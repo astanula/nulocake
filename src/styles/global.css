@@ -116,6 +116,7 @@ body {
   --btn-map-min-height: 44px;
   --btn-map-padding-y: 0.625rem;
   --btn-cta-icon-size: 1.5rem;
+  --btn-cta-min-scale: 0.7;
   --btn-specimen-padding-y: 0.5rem;
   --btn-specimen-compact-padding-y: 0.4375rem;
   --btn-specimen-channel-padding-x: 0.625rem;
@@ -562,6 +563,28 @@ body {
   .btn-scale:is(:hover, :active):not(:disabled) {
     transform: none;
   }
+}
+
+.section-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: stretch;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.section-cta-group[data-cta-fit] > .btn-cta {
+  font-size: calc(var(--btn-font-size) * var(--cta-fit-scale, 1));
+  padding: calc(var(--btn-padding-y) * var(--cta-fit-scale, 1)) calc(var(--btn-padding-x) * var(--cta-fit-scale, 1));
+}
+
+.section-cta-group[data-cta-fit='row'] {
+  flex-wrap: nowrap;
+}
+
+.section-cta-group[data-cta-fit='row'] > .btn-cta {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 /* ──────────────────────────────────────────────

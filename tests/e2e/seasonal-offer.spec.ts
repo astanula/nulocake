@@ -5,7 +5,7 @@ import { scrollToDeterministicPosition } from './helpers/scroll';
 import { testConfig } from './test-config';
 import { TIER_MIN_WIDTH_PX } from '../../src/config/responsive';
 
-test.use({ reducedMotion: 'no-preference' });
+test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
 async function expectOfferToFit(page: Page, fixedFooter = true) {
   const section = page.locator('.oferta-section--seasonal');
