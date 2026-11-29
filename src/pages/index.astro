@@ -397,14 +397,16 @@ const homeLayoutStyles = [
     width: 100%;
     height: 100%;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
+    padding: calc(var(--home-section-title-top-spacing) - 110px) 0 calc(4rem + 110px);
     overflow: hidden;
   }
 
   .hero-video {
-    width: 85%;
-    max-width: 560px;
+    width: auto;
+    max-width: min(85%, 560px);
+    max-height: 100%;
     height: auto;
     object-fit: contain;
     border-radius: 0.5rem;
@@ -548,8 +550,7 @@ const homeLayoutStyles = [
       max-width: var(--home-content-max-width-tablet);
     }
     .hero-video {
-      width: 90%;
-      max-width: 400px;
+      max-width: min(90%, 400px);
     }
   }
 
@@ -576,7 +577,7 @@ const homeLayoutStyles = [
 
     .hero-video-wrapper {
       height: 100%;
-      padding-top: 0;
+      padding: 0;
     }
 
     .hero-video {
