@@ -174,7 +174,7 @@ body {
   font-weight: var(--type-body-lg-weight);
   font-size: var(--type-body-lg-size);
   line-height: var(--type-body-lg-leading);
-  color: var(--color-on-surface-variant);
+  color: var(--color-on-surface);
   max-width: var(--prose-max-width);
 }
 
