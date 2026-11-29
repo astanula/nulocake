@@ -1,0 +1,50 @@
+Przejdź do treści Galeria Oferta Galeria O mnie Kontakt Zamów ✕ ‹ › © 2026 Nulo Cake • v2026.11.30 Design System
+Specification · Live Token Inspector Noir Patisserie — UI Architecture & Tokens Fonts preview Click token value to copy
+· Click outside or press Esc to dismiss 01 · Color Palette & Semantic Tokens (18) global.css (@theme) Canvas & Surface
+Elevation Tiers (9) surface-container-lowest Gallery thumbnail wells, custom scrollbar track, mobile navigation dropdown
+base background Primary matte-obsidian page canvas and global footer background surface-dim Recessed background plane
+and low-emphasis container wells surface Elevated cards (Cake Size Guide, About portrait frame, Google Map box, Chat
+handoff) surface-container-low Form text inputs, flavor dropdown list, testimonial cards, resting carousel buttons
+surface-container Interactive hover fill on circular carousel & gallery controls surface-bright High-priority elevated
+surface tier for stacked foreground layers surface-container-high Floating micro-overlays and SectionDots hover/focus
+tooltip pills surface-container-highest Custom scrollbar thumb and highest surface elevation accents Brand & Interactive
+Accents (4) primary Italic headline emphasis, secondary CTA label, checkmarks/icons, focus rings, nav limelight
+primary-container Primary CTA fill, ::selection highlight, keyboard skip-link on-primary High-contrast dark ink on pink
+Primary CTAs, ::selection text, and active badges glow Diffused radial ambient backlight behind hero media and map
+placeholder Content Ink, Keylines & Validation (5) on-surface Primary soft-white display headings, active navigation
+links, form input values on-surface-variant Editorial body prose, uppercase section eyebrows, resting nav links & social
+icons outline Input placeholders, inactive section dots, copyright metadata, resting icon-button borders outline-variant
+Resting keylines on secondary CTAs, form controls, cards, and ghost dividers error Invalid form control border/ring
+(aria-invalid) and inline field error messages 02 · Button Variants (6 Live Specimens) Primary CTA Primary Filled CTA
+.btn-primary Primary conversion actions across Hero, Offer sections, About, and Contact handoff Secondary Ghost
+Secondary Ghost CTA .btn-secondary Secondary navigation links, About story link, and contact handoff copy action Normal
+Button Normal Button .btn-normal Photo upload, direct channels, map loading, and navigation social links Order CTA
+Header Navigation CTA .nav-cta Persistent top-bar conversion action across desktop and mobile (hidden on /kontakt) Chat
+Channel Direct Channel Tile .channel-btn Direct messenger launchers on /kontakt (Messenger, WhatsApp, Instagram, SMS)
+Circular Icon Control .carousel-btn / .gp-arrow Directional controls for Testimonials carousel and Gallery lightbox
+navigation 03 · Typography & Fluid Type Scale Display Accent .display-lg Main page and section headings (paired with
+.accent-italic) Display Small .display-sm Secondary editorial headings and portfolio card titles Title Large .title-lg
+Subsection headers and structured card titles Body Editorial — Editorial copy .body-lg Long-form descriptions &
+storytelling copy capped for optimal line measure Label Uppercase .label-md All-caps luxury eyebrows, metadata tags, and
+form section kickers Responsive Section Title Clamps (:root) Home Section Title .section-title-home Subpage Title LG
+.section-title-lg Subpage Title SM .section-title-sm 04 · Materiality, Elevation & Motion Standards No-Line Gallery
+System lowest background dim surface low container bright high highest Backdrop Glassmorphism Scrolled sticky navigation
+bar, mobile dropdown, and floating overlays Ghost Keyline Rule Subtle hairlines replacing heavy 1px dividers across
+header and footer Architectural Corner Radii Independent button and panel corners, other UI controls, media, cards, and
+pills Focus Ring & Motion Curve AA-visible keyboard focus outline + standard cubic-bezier transition & reduced-motion
+support 05 · Responsive Design & Viewport Architecture Large Desktop Tier ≥1536px Home split layout (560px text / 560px
+media max measure)Horizontal top bar with GSAP limelight indicator & Header CTA4-column infinite gallery (shared
+--layout-inline-padding, 16px gap, 8px radius) Desktop Tier 1280–1535px Home split layout (560px text / 560px media max
+measure)Horizontal top bar with GSAP limelight indicator & Header CTA4-column infinite gallery (shared
+--layout-inline-padding, 16px gap, 8px radius) Laptop Tier 1024–1279px Home split layout (560px text / 560px media max
+measure)Horizontal top bar with GSAP limelight indicator & Header CTA4-column infinite gallery (shared
+--layout-inline-padding, 16px gap, 8px radius) Tablet Tier 768–1023px Home split layout (420px text / 400px media max
+measure)Compact 2-column split on Home3-column infinite gallery (shared --layout-inline-padding, 16px gap, 8px radius)
+Mobile Tier 412–767px Single-column stack; full-width glass dropdown below the navigation barFlavor Selector switches
+from master-detail radio grid to native <details> accordion2-column infinite gallery (shared --layout-inline-padding,
+16px gap, 8px radius)Viewport stability via 100dvh + iOS env(safe-area-inset-bottom)Touch optimization: min 44px hit
+targets, touch-action: manipulation, prefers-reduced-motion fallback Small Mobile Tier <412px Single-column stack;
+full-width glass dropdown below the navigation barFlavor Selector switches from master-detail radio grid to native
+<details> accordion2-column infinite gallery (shared --layout-inline-padding, 16px gap, 8px radius)Viewport stability
+via 100dvh + iOS env(safe-area-inset-bottom)Touch optimization: min 44px hit targets, touch-action: manipulation,
+prefers-reduced-motion fallback
