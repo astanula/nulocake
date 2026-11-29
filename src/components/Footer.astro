@@ -1,10 +1,12 @@
 ---
 import DesignSystemTooltip from './DesignSystemTooltip.astro';
+
+const buildVersion = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
 ---
 <footer class="footer">
   <div class="footer-inner">
     <p class="footer-copy">
-      <span class="footer-copy-trigger" data-ds-trigger>&copy; 2026 Nulo Cake</span>
+      <span class="footer-copy-trigger" data-ds-trigger>&copy; 2026 Nulo Cake &bull; v{buildVersion}</span>
     </p>
   </div>
   <DesignSystemTooltip />
