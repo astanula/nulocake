@@ -12,20 +12,22 @@ import { CONTACT_DETAILS, CONTACT_LINKS } from '../../config/contact';
         <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" />
         <circle cx="12" cy="10" r="2.5" />
       </svg>
-      <p>{CONTACT_DETAILS.address}</p>
       <button type="button" class="btn btn-normal map-load" aria-describedby="contact-map-note" data-map-load>
         Wczytaj map&#281; Google
       </button>
     </div>
   </div>
   <div class="map-caption">
-    <p id="contact-map-note">Mapa &#322;&#261;czy si&#281; z Google po klikni&#281;ciu.</p>
-    <a href={CONTACT_LINKS.directions} target="_blank" rel="noopener noreferrer">
-      <span>Wyznacz tras&#281;</span>
-      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-        <path d="M4 12 12 4M4 4h8v8" />
-      </svg>
-    </a>
+    <p class="map-address">{CONTACT_DETAILS.address}</p>
+    <div class="map-actions">
+      <p id="contact-map-note">Mapa &#322;&#261;czy si&#281; z Google po klikni&#281;ciu.</p>
+      <a href={CONTACT_LINKS.directions} target="_blank" rel="noopener noreferrer">
+        <span>Wyznacz tras&#281;</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M4 12 12 4M4 4h8v8" />
+        </svg>
+      </a>
+    </div>
   </div>
 </contact-location-map>
 
@@ -101,11 +103,6 @@ import { CONTACT_DETAILS, CONTACT_LINKS } from '../../config/contact';
     stroke-width: 1.5;
   }
 
-  .map-placeholder p {
-    font-size: 0.8125rem;
-    color: var(--color-on-surface-variant);
-  }
-
   .map-load {
     min-height: var(--btn-map-min-height);
     padding: var(--btn-map-padding-y) var(--btn-padding-x-medium);
@@ -124,13 +121,26 @@ import { CONTACT_DETAILS, CONTACT_LINKS } from '../../config/contact';
   .map-caption {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 0.5rem 1rem;
     margin-top: 0.3125rem;
     font-size: 0.6875rem;
     line-height: 1.7;
     color: var(--color-on-surface-variant);
+  }
+
+  .map-address {
+    font-size: 0.8125rem;
+    color: var(--color-on-surface);
+  }
+
+  .map-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 0.25rem 1rem;
   }
 
   .map-caption a {

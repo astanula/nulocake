@@ -4,9 +4,31 @@ import ContactChannels from '../components/contact/ContactChannels.astro';
 import ContactForm from '../components/contact/ContactForm.astro';
 import ContactMap from '../components/contact/ContactMap.astro';
 import { CONTACT_DETAILS, CONTACT_LINKS } from '../config/contact';
+
+const bakeryStructuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Bakery',
+  name: 'Nulo Cake',
+  telephone: CONTACT_DETAILS.phone,
+  email: CONTACT_DETAILS.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Krzyszkowice 756',
+    postalCode: '32-445',
+    addressLocality: 'Krzyszkowice',
+    addressCountry: 'PL',
+  },
+};
 ---
 
-<Layout title="Kontakt — Nulo Cake" description="Skontaktuj się z Nulo Cake. Zamów artystyczny tort na swoją wyjątkową okazję." isSubpage={true}>
+<Layout title="Kontakt — Nulo Cake" description="Skontaktuj się z Nulo Cake telefonicznie, mailowo lub przez formularz. Sprawdź adres i dojazd w Krzyszkowicach." isSubpage={true}>
+  <Fragment slot="head">
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(bakeryStructuredData).replace(/</g, '\\u003c')}
+      is:inline
+    ></script>
+  </Fragment>
   <main class="contact-page" data-contact-page>
     <div class="contact-column">
       <section class="contact-intro" aria-labelledby="contact-heading">
@@ -48,6 +70,9 @@ import { CONTACT_DETAILS, CONTACT_LINKS } from '../config/contact';
       </section>
 
       <section class="contact-map-section" aria-label="Lokalizacja">
+        <p class="contact-pickup-note">
+          Odbiór osobisty w Krzyszkowicach — godzina do ustalenia przy rezerwacji tortu.
+        </p>
         <ContactMap />
       </section>
     </div>
@@ -174,6 +199,13 @@ import { CONTACT_DETAILS, CONTACT_LINKS } from '../config/contact';
 
   .contact-map-section {
     min-width: 0;
+  }
+
+  .contact-pickup-note {
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: var(--color-on-surface-variant);
   }
 
   @media (--below-laptop) {

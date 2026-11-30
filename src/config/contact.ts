@@ -3,6 +3,7 @@ export const MESSAGE_FALLBACK = 'Chcę zapytać o tort.';
 export const CONTACT_DETAILS = {
   phone: '+48 500 268 600',
   email: 'kontakt@nulocake.pl',
+  locality: 'Krzyszkowice',
   address: '32-445 Krzyszkowice 756',
 } as const;
 
