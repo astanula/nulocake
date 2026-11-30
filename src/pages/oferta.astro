@@ -19,7 +19,6 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa ofert
 
   <main id="hero-scroll-container" class="oferta-container" tabindex="-1">
     <SectionDots labels={sectionLabels} class="oferta-dots" />
-    <ScrollHintArrow class="oferta-hint" />
 
     <!-- Sekcja 1: Co kryje się w środku? -->
     <section id="smaki" class="oferta-section is-active" aria-label={sectionLabels[0]} tabindex="-1">
@@ -171,6 +170,7 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa ofert
       </div>
     </section>
 
+    <ScrollHintArrow class="oferta-hint" />
     <div class="home-footer-dock" inert>
       <Footer />
     </div>
@@ -221,7 +221,8 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa ofert
   .oferta-section.oferta-section--seasonal {
     --seasonal-top-space: clamp(4.5rem, 14dvh, calc(4.5rem + var(--subpage-top-offset)));
     --seasonal-bottom-space: clamp(0.75rem, 4dvh, 2rem);
-    padding-block: var(--seasonal-top-space) calc(var(--seasonal-bottom-space) + var(--home-footer-h));
+    --seasonal-bottom-reserve: calc(var(--seasonal-bottom-space) + var(--home-footer-h));
+    padding-block: var(--seasonal-top-space) var(--seasonal-bottom-reserve);
   }
 
   .seasonal-offer {
@@ -231,7 +232,7 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa ofert
     flex-direction: column;
     align-items: flex-start;
     gap: var(--seasonal-gap);
-    height: calc(100dvh - var(--seasonal-top-space) - var(--seasonal-bottom-space) - var(--home-footer-h));
+    height: calc(100dvh - var(--seasonal-top-space) - var(--seasonal-bottom-reserve));
   }
 
   /* Keep the 80% image budget, but put all unused space after the CTA. */
@@ -550,6 +551,29 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa ofert
   @media (prefers-reduced-motion: no-preference) {
     .oferta-section {
       padding-inline-start: var(--section-dots-content-padding);
+    }
+
+    .oferta-section:not(.oferta-section--last) {
+      padding-bottom: var(--scroll-hint-clearance);
+    }
+
+    .oferta-section.oferta-section--seasonal {
+      --seasonal-bottom-reserve: max(
+        var(--scroll-hint-clearance), calc(var(--seasonal-bottom-space) + var(--home-footer-h))
+      );
+      padding-bottom: var(--seasonal-bottom-reserve);
+    }
+
+    @media (--from-tablet) {
+      .seasonal-offer {
+        min-height: min-content;
+      }
+
+      .seasonal-offer-media {
+        /* Let the section grow on short screens without budgeting the photo's intrinsic height. */
+        contain: size;
+        min-height: 4rem;
+      }
     }
   }
 </style>

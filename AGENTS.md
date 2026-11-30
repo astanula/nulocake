@@ -17,14 +17,14 @@ Always load and reference `DESIGN.md` for design-related tasks including:
 - Write CSS with `@media (--...)` tokens from `CUSTOM_MEDIA`. `src/build/responsiveMediaPlugin.ts` expands them, synchronizes Tailwind `@theme` `--breakpoint-*` tokens, and fails builds for raw `min-width`/`max-width`/`width` media rules and unknown `--*` tokens.
 - In JS and Astro templates, use `CUSTOM_MEDIA` with `window.matchMedia` or `<Image sizes>`, or use `getViewportTier()` for tier-based logic.
 
-## Snap Section Pages (`src/pages/index.astro`, `src/pages/oferta.astro`)
+## Snap Section Pages (`src/pages/index.astro`, `src/pages/oferta.astro`, `src/pages/o-mnie.astro`)
 
 Read `docs/architecture/word-based-scroll-animation-system.md` before changing section animations, timelines, or snap navigation.
 
 ### Shared Snap Navigation (`src/home/sectionTimeline.ts`, `src/home/snapNavigator.ts`)
 - **Time-driven master timeline**: `snapNavigator.ts` plays segments of the paused WU master timeline (`sectionTimeline.ts`) at `SNAP_MS_PER_WU` (`src/config/animation.ts`).
-- **Unified edge-gated `window` scroll**: While mounted (`html.home-snap-active`: `scrollbar-gutter: stable`, `overscroll-behavior-y: none`), inactive sections are `display: none` and `.is-active` flows naturally (`min-height: 100dvh; overflow: clip`, never inner `overflow-y: auto`). `<SectionDots />` stays fixed at the left edge; the fixed bottom `<ScrollHintArrow />` is centered only when the active section fits the viewport and its last text-column item ends above the hint's entire touch target; otherwise it aligns with the dots. It is shown only when the active text column's last rendered item ends within the viewport, outside transitions and the last section. Sections `≤ 100dvh` snap on the first gesture/key; taller sections scroll `window` natively to the edge first, then snap on the next settled gesture (`EDGE_GUARD_MS`, `EDGE_EPSILON_PX`) and reset `window.scrollTo(0, 0)` synchronously when `.is-active` switches.
-- **Layout integration**: `src/layouts/Layout.astro` gates `body.scroll-layout-active` on `.scroll-container` presence (`isSubpage={true}`). Snap pages (`index.astro`, `oferta.astro`) omit `isSubpage` and use fixed `<Navigation />` plus `.home-footer-dock`.
+- **Unified edge-gated `window` scroll**: While mounted (`html.home-snap-active`: `scrollbar-gutter: stable`, `overscroll-behavior-y: none`), inactive sections are `display: none` and `.is-active` flows naturally (`min-height: 100dvh; overflow: clip`, never an inner scroller). `<SectionDots />` stays fixed on the left. The active non-final section reserves the height of the gap, hit area, and safe-area-aware bottom inset for `<ScrollHintArrow />`, which is centered against the full page and scrolls with the section. Wheel and keys retain the settled edge gate (`EDGE_GUARD_MS`, `EDGE_EPSILON_PX`); touch can snap once in the same drag after `TOUCH_TRIGGER_PX` is exceeded at the edge, never from momentum alone. The window resets to the top when `.is-active` switches.
+- **Layout integration**: `src/layouts/Layout.astro` gates `body.scroll-layout-active` on `.scroll-container` presence (`isSubpage={true}`). Snap pages omit `isSubpage` and use fixed `<Navigation />` plus `.home-footer-dock`.
 
 ### Home (`src/pages/index.astro`)
 - **Phase 1 & session state**: First visit (`!window.hasSeenIntro`) plays time-based Phase 1 intro on section 0 (blocking input), then mounts snap navigation; subsequent visits skip Phase 1 and mount snap navigation directly.

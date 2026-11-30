@@ -2,6 +2,7 @@ import { test, expect } from './fixtures/base-fixture';
 import { waitForHydration } from './helpers/hydration';
 import { scrollToDeterministicPosition } from './helpers/scroll';
 import { testConfig, navLinkSelector } from './test-config';
+import { EDGE_GUARD_MS } from '../../src/config/animation';
 
 test('about navigates with the hint, dots, and keys while keeping the portrait visible', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -52,14 +53,16 @@ test('about scrolls tall sections natively before snapping at the edge', async (
 
   const intro = page.locator('.about-intro');
   const hint = page.locator('[data-scroll-hint]');
-  await expect(hint).toHaveClass(/is-hidden/);
+  await expect(hint).not.toBeInViewport();
+  await expect(hint).toHaveJSProperty('inert', false);
   await page.keyboard.press('PageDown');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await expect(intro).toHaveClass(/is-active/);
 
   const bottom = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
   await scrollToDeterministicPosition(page, bottom);
-  await expect(hint).not.toHaveClass(/is-hidden/);
+  await expect(hint).toBeInViewport({ ratio: 1 });
+  await page.waitForTimeout(EDGE_GUARD_MS + 50);
   await page.keyboard.press('PageDown');
   await expect(page.locator('.about-contact .contact-actions')).toHaveCSS('opacity', '1');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);

@@ -4,6 +4,7 @@ import { waitForHydration } from './helpers/hydration';
 import { scrollToDeterministicPosition } from './helpers/scroll';
 import { Section0Simulation } from './landing-page/section-0-simulation';
 import { TIER_MIN_WIDTH_PX } from '../../src/config/responsive';
+import { TOUCH_TRIGGER_PX } from '../../src/config/animation';
 
 const pages = [
   { name: 'home', route: testConfig.routes.landing, section: '.hero-section' },
@@ -23,7 +24,7 @@ const tiers = [
 ];
 
 for (const { name, route, section } of pages) {
-  test(`${name} positions the fixed hint and left dots at every viewport tier`, async ({ page }) => {
+  test(`${name} centers the section-bottom hint independently of the left dots at every tier`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(route);
     await waitForHydration(page);
@@ -40,8 +41,8 @@ for (const { name, route, section } of pages) {
 
     for (const tier of tiers) {
       await page.setViewportSize({ width: tier.width, height: 900 });
+      await scrollToDeterministicPosition(page, await activeSection.evaluate((el) => el.getBoundingClientRect().bottom + scrollY - innerHeight));
       await expect(async () => {
-        const main = await page.locator('main').boundingBox();
         const target = await hint.boundingBox();
         const arrow = await chevron.boundingBox();
         const dots = await page.locator('.section-dots').boundingBox();
@@ -61,21 +62,15 @@ for (const { name, route, section } of pages) {
             return rect.x + rect.width / 2;
           }),
         );
-        if (!main || !target || !arrow || !dots || !dotTarget || !sectionBox || !item) {
+        if (!target || !arrow || !dots || !dotTarget || !sectionBox || !item) {
           throw new Error('Missing navigation or section geometry');
         }
 
         expect(padding.start, tier.name).toBeCloseTo(Math.max(padding.end, dotTarget.x + dotTarget.width), 1);
-        const shouldCenter = sectionBox.height <= 900.5 && item.y + item.height <= target.y + 0.5;
-        expect(await hint.evaluate((el) => el.classList.contains('is-left-aligned')), tier.name).toBe(!shouldCenter);
-        if (shouldCenter) {
-          expect(target.x + target.width / 2, tier.name).toBeCloseTo(main.x + main.width / 2, 0);
-        } else {
-          expect(target.x, tier.name).toBeCloseTo(0, 0);
-          expect(arrow.x + arrow.width / 2, tier.name).toBeCloseTo(marks[0], 0);
-          expect(arrow.y, tier.name).toBeGreaterThan(dots.y + dots.height);
-        }
-        expect(target.y + target.height, tier.name).toBeCloseTo(900 - 24, 0);
+        const viewportCenter = await page.evaluate(() => window.innerWidth / 2);
+        expect(Math.abs(target.x + target.width / 2 - viewportCenter), tier.name).toBeLessThanOrEqual(1);
+        expect(Math.abs(target.y + target.height - (sectionBox.y + sectionBox.height - 24)), tier.name).toBeLessThanOrEqual(1);
+        expect(target.y - (item.y + item.height), tier.name).toBeGreaterThanOrEqual(23);
         expect(target.width, tier.name).toBeGreaterThanOrEqual(44);
         expect(target.height, tier.name).toBeGreaterThanOrEqual(44);
         expect(arrow.width, tier.name).toBeCloseTo(tier.arrowWidth, 0);
@@ -202,40 +197,33 @@ test('mobile hints center below content when there is enough room', async ({ pag
   await page.evaluate(() => document.fonts.ready);
   const hint = page.locator('[data-scroll-hint]');
   await expect(hint).not.toHaveClass(/is-hidden/);
-  await expect(hint).not.toHaveClass(/is-left-aligned/);
   const target = await hint.boundingBox();
-  const main = await page.locator('main').boundingBox();
   const lastItem = await page.locator('#section-hero .section-cta-group').boundingBox();
-  if (!target || !main || !lastItem) throw new Error('Missing mobile navigation geometry');
-  expect(target.x + target.width / 2).toBeCloseTo(main.x + main.width / 2, 0);
+  if (!target || !lastItem) throw new Error('Missing mobile navigation geometry');
+  expect(target.x + target.width / 2).toBeCloseTo(await page.evaluate(() => innerWidth / 2), 0);
   expect(target.y).toBeGreaterThanOrEqual(lastItem.y + lastItem.height);
 });
 
 for (const width of [375, 1280]) {
-  test(`a tall section's left-aligned hint advances on arrow click at ${width}px`, async ({ page }) => {
+  test(`a tall section's bottom hint advances on click at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto(testConfig.routes.landing);
     await waitForHydration(page);
     await expect(page.locator('html')).toHaveClass(/home-snap-active/);
     await page.evaluate(() => document.fonts.ready);
-    await page.locator('#section-hero').evaluate((el) => { (el as HTMLElement).style.paddingBottom = '100vh'; });
-    const distance = await page.locator('#section-hero .section-cta-group').evaluate(
-      (el) => Math.max(0, Math.ceil(el.getBoundingClientRect().bottom - window.innerHeight) + 1),
-    );
-    await scrollToDeterministicPosition(page, distance);
+    await page.addStyleTag({ content: '#section-hero .section-cta-group { margin-top: 100vh !important; }' });
 
     const hint = page.locator('[data-scroll-hint]');
     await expect(hint).not.toHaveClass(/is-hidden/);
-    await expect(hint).toHaveClass(/is-left-aligned/);
-    const target = await hint.boundingBox();
-    const mark = await page.locator('.section-dot-mark').first().boundingBox();
-    if (!target || !mark) throw new Error('Missing left navigation geometry');
-    await hint.click({ position: { x: mark.x + mark.width / 2 - target.x, y: target.height / 2 } });
+    await expect(hint).not.toBeInViewport();
+    await scrollToDeterministicPosition(page, await page.evaluate(() => document.documentElement.scrollHeight - innerHeight));
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await hint.click();
     await expect(page.locator('#section-story')).toHaveClass(/is-active/);
   });
 }
 
-test('hint placement responds to content clearance and hint size changes', async ({ page }) => {
+test('a section whose content just fits grows to include the hint', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(testConfig.routes.landing);
   await waitForHydration(page);
@@ -245,31 +233,16 @@ test('hint placement responds to content clearance and hint size changes', async
   const section = page.locator('#section-hero');
   const lastItem = section.locator('.section-cta-group');
 
-  for (const offset of [-16, 16, -16]) {
-    await lastItem.evaluate((item, clearance) => {
-      const section = item.closest<HTMLElement>('.hero-section')!;
-      const content = item.parentElement!;
-      section.style.paddingBlock = '0px';
-      content.style.paddingTop = '0px';
-      const targetTop = document.querySelector('[data-scroll-hint]')!.getBoundingClientRect().top;
-      content.style.paddingTop = `${targetTop + clearance - item.getBoundingClientRect().bottom}px`;
-    }, offset);
-    const sectionBox = await section.boundingBox();
-    const itemBox = await lastItem.boundingBox();
-    const hintBox = await hint.boundingBox();
-    if (!sectionBox || !itemBox || !hintBox) throw new Error('Missing section or hint geometry');
-    expect(itemBox.y + itemBox.height - hintBox.y).toBeCloseTo(offset, 0);
-    expect(sectionBox.height).toBeLessThanOrEqual(900.5);
-    expect(itemBox.y + itemBox.height).toBeLessThan(900);
-    await expect(hint).not.toHaveClass(/is-hidden/);
-    if (offset > 0) await expect(hint).toHaveClass(/is-left-aligned/);
-    else await expect(hint).not.toHaveClass(/is-left-aligned/);
-  }
-
-  await hint.evaluate((el) => { (el as HTMLElement).style.setProperty('--scroll-hint-width', '48px'); });
-  await expect(hint).toHaveClass(/is-left-aligned/);
-  await hint.evaluate((el) => { (el as HTMLElement).style.removeProperty('--scroll-hint-width'); });
-  await expect(hint).not.toHaveClass(/is-left-aligned/);
+  await lastItem.evaluate((item) => {
+    item.parentElement!.style.paddingTop = `${innerHeight - 8 - item.getBoundingClientRect().bottom}px`;
+  });
+  await expect(lastItem).toBeInViewport({ ratio: 1 });
+  await expect(hint).not.toBeInViewport();
+  const sectionBox = (await section.boundingBox())!;
+  const itemBox = (await lastItem.boundingBox())!;
+  const hintBox = (await hint.boundingBox())!;
+  expect(sectionBox.height).toBeGreaterThan(900);
+  expect(hintBox.y - itemBox.y - itemBox.height).toBeGreaterThanOrEqual(23);
 });
 
 test('home shows the hint immediately on a short section and advances on click', async ({ page }) => {
@@ -284,27 +257,13 @@ test('home shows the hint immediately on a short section and advances on click',
   await expect(page.locator('#section-story')).toHaveClass(/is-active/);
 });
 
-test('the hint advances without scrolling through trailing section padding', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(testConfig.routes.landing);
-  await waitForHydration(page);
-  await expect(page.locator('html')).toHaveClass(/home-snap-active/);
-  await page.locator('#section-hero').evaluate((el) => { (el as HTMLElement).style.paddingBottom = '40rem'; });
-  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeGreaterThan(0);
-  const hint = page.locator('[data-scroll-hint]');
-  await expect(hint).not.toHaveClass(/is-hidden/);
-  await expect(hint).toHaveClass(/is-left-aligned/);
-  await hint.click();
-  await expect(page.locator('#section-story')).toHaveClass(/is-active/);
-});
-
 test('the hint stays hidden during transitions and restores focus when the next hint is visible', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(testConfig.routes.landing);
   await waitForHydration(page);
   const hero = new Section0Simulation(page);
   await hero.waitForSnapReady();
-  await page.locator('#section-story').evaluate((el) => { (el as HTMLElement).style.paddingBottom = '100vh'; });
+  await page.setViewportSize({ width: 1280, height: 1400 });
   const transition = await hero.captureNextTransition();
   await hero.hint.focus();
   await hero.hint.evaluate((el) => (el as HTMLElement).click());
@@ -312,11 +271,10 @@ test('the hint stays hidden during transitions and restores focus when the next 
   await expect(hero.hint).toHaveJSProperty('inert', true);
   await hero.finishTransition(transition);
   await expect(hero.hint).not.toHaveClass(/is-hidden/);
-  await expect(hero.hint).toHaveClass(/is-left-aligned/);
   await expect(hero.hint).toBeFocused();
 });
 
-test('home gates the fixed hint on the last item while scrolling', async ({ page }) => {
+test('a tall section scrolls its hint naturally into view', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 320 });
   await page.goto(testConfig.routes.landing);
   await waitForHydration(page);
@@ -325,28 +283,24 @@ test('home gates the fixed hint on the last item while scrolling', async ({ page
 
   const hint = page.locator('[data-scroll-hint]');
   const cta = page.locator('#section-hero .section-cta-group');
-  await expect(hint).toHaveClass(/is-hidden/);
-  await expect(hint).toHaveClass(/is-left-aligned/);
-  await expect(hint).toHaveJSProperty('inert', true);
+  await expect(hint).not.toBeInViewport();
   const initial = await hint.boundingBox();
   const distance = await cta.evaluate((el) => el.getBoundingClientRect().bottom - window.innerHeight);
   expect(distance).toBeGreaterThan(10);
 
-  await scrollToDeterministicPosition(page, distance / 2);
-  await expect(hint).toHaveClass(/is-hidden/);
   await scrollToDeterministicPosition(page, Math.ceil(distance) + 1);
-  await expect(hint).not.toHaveClass(/is-hidden/);
-  await expect(hint).toHaveClass(/is-left-aligned/);
-  await expect(hint).toHaveJSProperty('inert', false);
+  await expect(hint).not.toBeInViewport();
+  const bottom = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  await scrollToDeterministicPosition(page, bottom);
+  await expect(hint).toBeInViewport({ ratio: 1 });
   const scrolled = await hint.boundingBox();
   const ctaBox = await cta.boundingBox();
   if (!initial || !scrolled || !ctaBox) throw new Error('Missing hint or CTA geometry');
-  expect(scrolled.y).toBeCloseTo(initial.y, 0);
-  expect(ctaBox.y + ctaBox.height).toBeGreaterThan(scrolled.y);
+  expect(scrolled.y).toBeCloseTo(initial.y - bottom, 0);
+  expect(scrolled.y - ctaBox.y - ctaBox.height).toBeGreaterThanOrEqual(23);
 
   await scrollToDeterministicPosition(page, 0);
-  await expect(hint).toHaveClass(/is-hidden/);
-  await expect(hint).toHaveJSProperty('inert', true);
+  await expect(hint).not.toBeInViewport();
 });
 
 test('hint focus moves to a tall destination section', async ({ page }) => {
@@ -359,10 +313,7 @@ test('hint focus moves to a tall destination section', async ({ page }) => {
     content: '#section-story .section-cta-group { margin-top: 100vh !important; }',
   });
   const hint = page.locator('[data-scroll-hint]');
-  const distance = await page.locator('#section-hero .section-cta-group').evaluate(
-    (el) => el.getBoundingClientRect().bottom - window.innerHeight,
-  );
-  await scrollToDeterministicPosition(page, Math.ceil(distance) + 1);
+  await scrollToDeterministicPosition(page, await page.evaluate(() => document.documentElement.scrollHeight - innerHeight));
   await expect(hint).not.toHaveClass(/is-hidden/);
   await hint.focus();
   await expect(hint).toBeFocused();
@@ -373,8 +324,8 @@ test('hint focus moves to a tall destination section', async ({ page }) => {
     (el) => el.getBoundingClientRect().bottom - window.innerHeight,
   );
   expect(destinationDistance).toBeGreaterThan(0.5);
-  await expect(hint).toHaveClass(/is-hidden/);
-  await expect(hint).toHaveJSProperty('inert', true);
+  await expect(hint).not.toBeInViewport();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
 test('the testimonials carousel is used as the last item when there is no CTA', async ({ page }) => {
@@ -390,9 +341,10 @@ test('the testimonials carousel is used as the last item when there is no CTA', 
   const distance = await carousel.evaluate((el) => el.getBoundingClientRect().bottom - window.innerHeight);
   expect(distance).toBeGreaterThan(0);
   const hint = page.locator('[data-scroll-hint]');
-  await expect(hint).toHaveClass(/is-hidden/);
-  await scrollToDeterministicPosition(page, Math.ceil(distance) + 1);
-  await expect(hint).not.toHaveClass(/is-hidden/);
+  await expect(hint).not.toBeInViewport();
+  await scrollToDeterministicPosition(page, await page.evaluate(() => document.documentElement.scrollHeight - innerHeight));
+  await expect(hint).toBeInViewport({ ratio: 1 });
+  expect((await hint.boundingBox())!.y - (await carousel.evaluate((el) => el.getBoundingClientRect().bottom))).toBeGreaterThanOrEqual(23);
 });
 
 test('oferta responds to mobile accordion expansion without a scroll event', async ({ page }) => {
@@ -403,25 +355,77 @@ test('oferta responds to mobile accordion expansion without a scroll event', asy
   await page.evaluate(() => document.fonts.ready);
 
   const hint = page.locator('[data-scroll-hint]');
-  const cta = page.locator('.oferta-section').first().locator('.section-cta-group');
-  await expect(async () => {
-    await page.evaluate(() => { document.documentElement.style.overflowAnchor = 'none'; });
-    const target = await cta.evaluate((el) =>
-      Math.max(0, Math.ceil(window.scrollY + el.getBoundingClientRect().bottom - window.innerHeight) + 1),
-    );
-    await scrollToDeterministicPosition(page, target);
-    expect(await cta.evaluate((el) => el.getBoundingClientRect().bottom - window.innerHeight)).toBeLessThanOrEqual(0.5);
-    expect(await hint.evaluate((el) => el.classList.contains('is-hidden'))).toBe(false);
-  }).toPass({ timeout: 10000 });
+  await page.evaluate(() => { document.documentElement.style.overflowAnchor = 'none'; });
+  await scrollToDeterministicPosition(page, await page.evaluate(() => document.documentElement.scrollHeight - innerHeight));
+  await expect(hint).toBeInViewport({ ratio: 1 });
   const scrollY = await page.evaluate(() => window.scrollY);
 
   await page.locator('.flavor-accordion-item summary').first().evaluate((el) => (el as HTMLElement).click());
   await expect(page.locator('.flavor-accordion-item').first()).toHaveAttribute('open', '');
   expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
-  await expect(hint).toHaveClass(/is-hidden/);
-  await expect(hint).toHaveJSProperty('inert', true);
-  const expandedDistance = await cta.evaluate((el) => el.getBoundingClientRect().bottom - window.innerHeight);
-  expect(expandedDistance).toBeGreaterThan(0);
-  await scrollToDeterministicPosition(page, scrollY + Math.ceil(expandedDistance) + 1);
-  await expect(hint).not.toHaveClass(/is-hidden/);
+  await expect(hint).not.toBeInViewport();
+  const newBottom = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  expect(newBottom).toBeGreaterThan(scrollY);
+  await scrollToDeterministicPosition(page, newBottom);
+  await expect(hint).toBeInViewport({ ratio: 1 });
+});
+
+test('touch snaps once per drag after the live edge threshold, not after release', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 600 });
+  await page.goto(testConfig.routes.landing);
+  await waitForHydration(page);
+  await expect(page.locator('html')).toHaveClass(/home-snap-active/);
+  await page.addStyleTag({
+    content: '#section-hero .section-cta-group, #section-story .section-cta-group { margin-top: 100vh !important; }',
+  });
+
+  // Synthetic touches exercise the gesture gate; deterministic scroll stands in for browser panning.
+  const sendTouch = (type: 'touchstart' | 'touchmove' | 'touchend', y: number) =>
+    page.evaluate(({ type, y }) => {
+      const target = document.querySelector('.hero-section.is-active')!;
+      const finger = new Touch({ identifier: 1, target, clientX: 100, clientY: y });
+      target.dispatchEvent(new TouchEvent(type, {
+        bubbles: true,
+        touches: type === 'touchend' ? [] : [finger],
+        changedTouches: [finger],
+      }));
+    }, { type, y });
+  const goToBottom = async () => {
+    const bottom = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    expect(bottom).toBeGreaterThan(0);
+    await scrollToDeterministicPosition(page, bottom);
+  };
+  const dots = page.locator('[data-section-dot]');
+
+  await sendTouch('touchstart', 450);
+  await sendTouch('touchmove', 300);
+  await sendTouch('touchend', 300);
+  await goToBottom();
+  await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
+
+  await scrollToDeterministicPosition(page, 0);
+  await sendTouch('touchstart', 450);
+  await sendTouch('touchmove', 300);
+  await goToBottom();
+  await sendTouch('touchmove', 300 - TOUCH_TRIGGER_PX);
+  await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
+  await sendTouch('touchmove', 300 - TOUCH_TRIGGER_PX + 1);
+  await sendTouch('touchmove', 300 - TOUCH_TRIGGER_PX - 1);
+  await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
+  await sendTouch('touchmove', 300 - 2 * TOUCH_TRIGGER_PX);
+  await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('[data-scroll-hint]')).toHaveJSProperty('inert', false);
+  await goToBottom();
+  await sendTouch('touchmove', 20);
+  await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true');
+  await sendTouch('touchend', 20);
+
+  await sendTouch('touchstart', 100);
+  await sendTouch('touchmove', 250);
+  await scrollToDeterministicPosition(page, 0);
+  await sendTouch('touchmove', 250 + TOUCH_TRIGGER_PX);
+  await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true');
+  await sendTouch('touchmove', 251 + TOUCH_TRIGGER_PX);
+  await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
+  await sendTouch('touchend', 251 + TOUCH_TRIGGER_PX);
 });

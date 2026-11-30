@@ -30,7 +30,6 @@ const homeLayoutStyles = [
        ═══════════════════════════════════════════ -->
   <main id="hero-scroll-container" class="hero-container" tabindex="-1">
     <SectionDots labels={sectionLabels} class="home-dots" />
-    <ScrollHintArrow class="home-hint" />
     <div class="hero-sticky-wrapper" style={homeLayoutStyles}>
       <!-- ── LEFT: Scrolling Text Sections ──────── -->
       <div class="hero-text-col">
@@ -181,6 +180,7 @@ const homeLayoutStyles = [
       </div>
     </div>
 
+    <ScrollHintArrow class="home-hint" />
     <div class="home-footer-dock" inert>
       <Footer />
     </div>
@@ -601,6 +601,10 @@ const homeLayoutStyles = [
   @media (prefers-reduced-motion: no-preference) {
     .hero-section {
       padding-inline-start: var(--section-dots-content-padding);
+    }
+
+    .hero-section:not(.hero-section--last) {
+      padding-bottom: var(--scroll-hint-clearance);
     }
   }
 </style>

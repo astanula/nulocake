@@ -13,10 +13,11 @@ export const MS_PER_WU = 250;  // Time-based equivalent of PX_PER_WU (section 0 
 // ── Snap navigation ──────────────────────────────────
 export const SNAP_MS_PER_WU = 250;    // Transition speed: ms per WU of timeline length. Lower = faster
 export const SNAP_EASE      = 'none'; // Ease applied to each played segment
-export const TRIGGER_PX     = 60;     // Vertical gesture distance needed to trigger a transition
+export const TRIGGER_PX     = 10;     // Wheel gesture distance at the edge
+export const TOUCH_TRIGGER_PX = 20;  // Live finger travel at the edge
 export const WHEEL_QUIET_MS = 150;    // Wheel silence that separates two gestures
 export const EDGE_EPSILON_PX = 2;     // Subpixel scroll-edge tolerance
-export const EDGE_GUARD_MS  = 180;    // Cooldown after native window scroll before a gesture can trigger a transition
+export const EDGE_GUARD_MS  = 180;    // Cooldown after native window scroll for wheel and keys
 
 // ── Visual Parameters ────────────────────────────────
 export const FDUR_RATIO = 1.0; // Filter duration = this × element duration

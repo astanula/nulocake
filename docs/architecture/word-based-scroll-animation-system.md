@@ -2,7 +2,7 @@
 
 Section animations where each element's animation duration and start time are derived from a single unit: the **Word Unit (WU)**. All sections live on one **master timeline** measured in px (`PX_PER_WU` per WU). The master timeline is not scroll-driven: it is paused and played by time through **snap navigation** (see [Time-Driven Playback](#time-driven-playback-snap-navigation)).
 
-Code: `src/home/sectionTimeline.ts` (timeline construction), `src/home/snapNavigator.ts` (edge-gated input and playback), `src/pages/index.astro` (Phase 1 intro, Home mount/teardown), `src/pages/oferta.astro` and `src/pages/o-mnie.astro` (immediate Section 0, page-specific mount/teardown). O mnie keeps its portrait outside the animated sections so it remains visible across transitions. Constants: `src/config/animation.ts`. Specs: `docs/superpowers/specs/2026-11-13-home-snap-navigation-design.md`, `docs/superpowers/specs/2026-11-14-oferta-snap-navigation-design.md`, `docs/superpowers/specs/2026-11-14-scroll-hint-tall-sections-design.md`.
+Code: `src/home/sectionTimeline.ts` (timeline construction), `src/home/snapNavigator.ts` (edge-gated input and playback), `src/pages/index.astro` (Phase 1 intro, Home mount/teardown), `src/pages/oferta.astro` and `src/pages/o-mnie.astro` (immediate Section 0, page-specific mount/teardown). O mnie keeps its portrait outside the animated sections so it remains visible across transitions. Constants: `src/config/animation.ts`. Specs: `docs/superpowers/specs/2026-11-13-home-snap-navigation-design.md`, `docs/superpowers/specs/2026-11-14-oferta-snap-navigation-design.md`, `docs/superpowers/specs/2026-11-30-in-flow-scroll-hint-and-touch-snap-design.md`.
 
 ## Constants
 
@@ -15,10 +15,11 @@ Code: `src/home/sectionTimeline.ts` (timeline construction), `src/home/snapNavig
 | `MS_PER_WU` | milliseconds | Time-based equivalent of `PX_PER_WU`, used only for section 0's page-load intro animation on Home (`/`). `element.duration = element.WU × MS_PER_WU`. |
 | `SNAP_MS_PER_WU` | milliseconds | **Transition speed**: playback time per WU of timeline length. Lower = faster. Applies to every transition and the footer dock slide. |
 | `SNAP_EASE` | GSAP ease | Ease of each played timeline segment. |
-| `TRIGGER_PX` | px | Vertical gesture distance (wheel or touch) needed to trigger a transition. |
+| `TRIGGER_PX` | px | Vertical wheel travel at a settled edge needed to trigger a transition (10 px). |
+| `TOUCH_TRIGGER_PX` | px | Live vertical finger travel at the relevant edge needed to trigger a transition (20 px). |
 | `WHEEL_QUIET_MS` | milliseconds | Wheel silence that separates two gestures. |
 | `EDGE_EPSILON_PX` | px | Subpixel tolerance for top/bottom `window` scroll-edge detection. |
-| `EDGE_GUARD_MS` | milliseconds | Cooldown after native `window` scroll before a gesture or directional key can trigger a transition. |
+| `EDGE_GUARD_MS` | milliseconds | Cooldown after native `window` scroll before wheel input or a directional key can trigger a transition. |
 
 ## Element Weights
 
@@ -262,12 +263,12 @@ segment duration (s) = (|b − a| / PX_PER_WU) × SNAP_MS_PER_WU / 1000
 
 Sections never use inner scroll containers (`overflow-y: auto`). When the active section exceeds `100dvh`, the browser scrolls `window` natively first (`maxScroll = max(0, scrollHeight - innerHeight)`):
 
-- **Short sections (`maxScroll ≤ EDGE_EPSILON_PX`):** Both edges are immediately satisfied (`isAtEdge(±1) === true`), so the first wheel/touch gesture exceeding `TRIGGER_PX` or navigation key press triggers `goTo` immediately.
-- **Tall sections (`maxScroll > EDGE_EPSILON_PX`):**
-  - **Wheel / touch:** Vertical distance is accumulated per gesture (one touch, or a run of wheel events without a `WHEEL_QUIET_MS` gap) only when the gesture starts and stays settled (`now − lastNativeScroll ≥ EDGE_GUARD_MS`) at `isAtEdge(dir)`. Any gesture that scrolls `window` natively or occurs during the `EDGE_GUARD_MS` cooldown is marked as a native scroll gesture and cannot fire a transition; the **next** settled gesture at the edge triggers `goTo` past `TRIGGER_PX`. Horizontal-dominant movement (`|dx| > |dy|`) does not count.
-  - **Keys:** `ArrowDown`/`PageDown`/`Space` (`dir = 1`), `ArrowUp`/`PageUp`/`Shift+Space` (`dir = -1`) scroll `window` natively when `!isAtEdge(dir)` and trigger `goTo(current + dir)` when settled at `isAtEdge(dir)`. `Home`/`End` always jump to first/last. Ignored inside `input, textarea, select, [contenteditable]`; `Space` also ignores `button, summary, a, [role="button"]`.
+- **Short sections (`maxScroll ≤ EDGE_EPSILON_PX`):** Both edges are immediately satisfied. Tall sections first scroll the window natively to the relevant edge: the bottom to go forward or the top to go backward.
+- **Wheel and trackpad:** Accumulate vertical travel for a burst of wheel events (`WHEEL_QUIET_MS`) that starts and stays at the relevant edge after `EDGE_GUARD_MS`. A burst that encounters native scrolling or the cooldown cannot snap; a fresh settled burst exceeding `TRIGGER_PX` can.
+- **Single-finger touch:** Accumulate only live vertical travel toward the relevant edge while already there. The same drag that scrolls to the edge can continue past `TOUCH_TRIGGER_PX` without a pause or release. A reversal clears the accumulated distance; horizontal-dominant moves, multitouch, and momentum are not counted. A committed drag cannot scroll the incoming section or request a second transition before release.
+- **Keys:** `ArrowDown`/`PageDown`/`Space` (`dir = 1`), `ArrowUp`/`PageUp`/`Shift+Space` (`dir = -1`) scroll `window` natively when `!isAtEdge(dir)` and trigger `goTo(current + dir)` when settled at `isAtEdge(dir)`. `Home`/`End` always jump to first/last. Ignored inside `input, textarea, select, [contenteditable]`; `Space` also ignores `button, summary, a, [role="button"]`.
 - **Section dots** (`[data-section-dot]`, `src/components/section-nav/SectionDots.astro`): click jumps to that section; `aria-current` moves to the destination when a transition starts. At every viewport tier, animated sections use `--section-dots-content-padding` to keep their content clear of the dot targets. Hidden under reduced motion.
-- **Scroll hint** (`[data-scroll-hint]`, `src/components/stack-fade/ScrollHintArrow.astro`): a viewport-fixed bottom overlay. It is centered only when the active section fits the viewport and its last rendered text-column item ends above the entire hint touch target; otherwise `.is-left-aligned` aligns the chevrons with the left-edge dot marks, regardless of viewport tier. Its touch target remains on-screen and at least 44px square. Click goes directly to the next section. After the intro, it is visible only while idle on a non-last section whose last rendered text-column item ends at or above the viewport bottom. Window scrolling, viewport resizing, and section/content/hint resizing update placement and visibility; transitions hide it. No section padding is reserved for the overlay.
+- **Scroll hint** (`[data-scroll-hint]`, `src/components/stack-fade/ScrollHintArrow.astro`): a full-page-centered control anchored to the bottom of the active section's layout. Non-final sections reserve `--scroll-hint-clearance` (tier-specific content gap, at least 44px of target height, and the safe-area-aware bottom inset). Short sections show it at the bottom of the viewport; tall sections scroll it naturally into view. Click goes directly to the next section. Intro and transitions hide it without changing the section height. Final sections reserve only their existing footer clearance.
 - **Transition lock:** While a transition runs (or while the mobile nav dropdown `#nav-links.open` is open), `wheel` (excluding `ctrlKey` pinch-zoom) and single-finger vertical `touchmove` call `preventDefault()` so momentum cannot scroll the document mid-animation. Listeners stay in the bubble phase so `#design-system-tooltip` and the open dropdown can isolate their own scrolling via `stopPropagation()`.
 
 ### Page and Footer

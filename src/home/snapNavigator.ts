@@ -1,13 +1,13 @@
 /**
- * Snap section navigation with unified edge-gated page scroll (Home v1 & Oferta v1).
+ * Snap section navigation with unified edge-gated page scroll (Home, Oferta, O mnie).
  * Specs:
  * - docs/superpowers/specs/2026-11-13-home-snap-navigation-design.md
  * - docs/superpowers/specs/2026-11-13-section-dots-scroll-hint-design.md
  * - docs/superpowers/specs/2026-11-14-oferta-snap-navigation-design.md
- * - docs/superpowers/specs/2026-11-15-scroll-hint-bottom-overlay-design.md
+ * - docs/superpowers/specs/2026-11-30-in-flow-scroll-hint-and-touch-snap-design.md
  *
- * Input only requests a transition (one wheel/touch gesture past TRIGGER_PX at
- * the active section's scroll edge, or a key press). The transition then plays
+ * Input only requests a transition at the active section's scroll edge or via
+ * direct navigation controls. The transition then plays
  * segments of the paused master timeline by time, at SNAP_MS_PER_WU, to the
  * target section's resting point.
  */
@@ -17,6 +17,7 @@ import {
   SNAP_MS_PER_WU,
   SNAP_EASE,
   TRIGGER_PX,
+  TOUCH_TRIGGER_PX,
   WHEEL_QUIET_MS,
   EDGE_EPSILON_PX,
   EDGE_GUARD_MS,
@@ -26,7 +27,7 @@ import type { SectionTimeline } from './sectionTimeline';
 type Dir = 1 | -1;
 
 const PAGE_LOCK_CLASS = 'home-snap-active';
-const SUBPIXEL_EPSILON_PX = 0.5;
+const TOUCH_COMMITTED_CLASS = 'home-snap-touch-committed';
 
 const isMenuOpen = () => !!document.getElementById('nav-links')?.classList.contains('open');
 
@@ -44,21 +45,6 @@ const isAtEdge = (dir: Dir) =>
 const segmentDuration = (a: number, b: number) =>
   (Math.abs(b - a) / PX_PER_WU) * SNAP_MS_PER_WU / 1000;
 
-function getContentRoot(section: HTMLElement): HTMLElement {
-  return section.querySelector<HTMLElement>(':scope > .hero-section-inner, :scope > .content-section-inner') ?? section;
-}
-
-function getLastItemRect(section: HTMLElement): DOMRect | null {
-  const children = Array.from(getContentRoot(section).children) as HTMLElement[];
-  for (let i = children.length - 1; i >= 0; i--) {
-    const item = children[i];
-    if (item.hidden || item.classList.contains('visually-hidden') || item.getClientRects().length === 0) continue;
-    const rect = item.getBoundingClientRect();
-    return rect.height > 0 ? rect : null;
-  }
-  return null;
-}
-
 export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline): () => void {
   const { tl: master, sections, sectionStarts, rest, outroStart, outroEnd, activeIndexAt } = timeline;
   const last = sections.length - 1;
@@ -72,21 +58,11 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
   let shown = -1;
   let activeOverride: number | null = null;
   let transition: gsap.core.Timeline | null = null;
-  let hintVisible: boolean | null = null;
   let lastScrollY = window.scrollY;
   let lastNativeScroll = -Infinity;
   // A gesture is one touch, or a run of wheel events without a WHEEL_QUIET_MS gap.
   const wheel = { last: -Infinity, y: 0, scrolled: false, done: false };
-  const touch = {
-    x: 0,
-    y: 0,
-    startScrollY: 0,
-    atTop: false,
-    atBottom: false,
-    scrolled: false,
-    done: true,
-    multi: false,
-  };
+  let touch: { x: number; y: number; distance: number; direction: Dir | 0; blocked: boolean } | null = null;
 
   const locked = () => !!transition || isMenuOpen();
 
@@ -116,23 +92,10 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
   // ── Scroll hint ────────────────────────────────────
 
   function setHint(visible: boolean) {
-    if (!hint || visible === hintVisible) return;
-    hintVisible = visible;
+    if (!hint) return;
     hint.classList.toggle('is-hidden', !visible);
     hint.inert = !visible;
   }
-
-  const updateHint = () => {
-    if (!hint || transition) return;
-    const section = sections[current];
-    const lastItem = getLastItemRect(section);
-    const sectionFits = section.getBoundingClientRect().height <= window.innerHeight + SUBPIXEL_EPSILON_PX;
-    const contentFits = !!lastItem && lastItem.bottom <= window.innerHeight + SUBPIXEL_EPSILON_PX;
-    // Keep the entire touch target below content, not just the moving chevrons.
-    const fitsBelowContent = !!lastItem && lastItem.bottom <= hint.getBoundingClientRect().top + SUBPIXEL_EPSILON_PX;
-    hint.classList.toggle('is-left-aligned', !sectionFits || !fitsBelowContent);
-    setHint(current !== last && contentFits);
-  };
 
   // ── Transition ─────────────────────────────────────
 
@@ -153,10 +116,15 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
         transition = null;
         activeOverride = null;
         applyActive();
-        updateHint();
-        if (focusWasInside || (focusWasOnHint && (!hint || hint.inert))) sections[to].focus({ preventScroll: true });
-        // Hiding the hint (inert) dropped its focus; give it back if it is shown again.
-        else if (focusWasOnHint) hint?.focus({ preventScroll: true });
+        setHint(to !== last);
+        if (focusWasOnHint && hint && !hint.inert) {
+          const rect = hint.getBoundingClientRect();
+          if (rect.top >= 0 && rect.bottom <= window.innerHeight) {
+            hint.focus({ preventScroll: true });
+            return;
+          }
+        }
+        if (focusWasInside || focusWasOnHint) sections[to].focus({ preventScroll: true });
       },
     });
     const seek = (pos: number) => tl.call(() => { master.seek(pos); applyActive(); });
@@ -190,29 +158,15 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
     transition = tl;
   }
 
-  /** Requests a step once the gesture's vertical distance exceeds TRIGGER_PX. Returns true if it fired. */
-  function triggerByDistance(dy: number) {
-    if (Math.abs(dy) <= TRIGGER_PX) return false;
-    goTo(current + Math.sign(dy));
-    return true;
-  }
-
   // ── Input ──────────────────────────────────────────
 
   window.addEventListener('scroll', () => {
     const y = window.scrollY;
     if (y !== lastScrollY) {
       lastScrollY = y;
-      if (!transition) {
-        lastNativeScroll = performance.now();
-        touch.scrolled = true;
-        updateHint();
-      }
+      if (!transition) lastNativeScroll = performance.now();
     }
   }, { passive: true, signal });
-
-  window.addEventListener('resize', updateHint, { passive: true, signal });
-  window.visualViewport?.addEventListener('resize', updateHint, { passive: true, signal });
 
   window.addEventListener('wheel', (e) => {
     const now = performance.now();
@@ -243,61 +197,71 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
       return;
     }
     wheel.y += dy;
-    wheel.done = triggerByDistance(wheel.y);
+    if (Math.abs(wheel.y) > TRIGGER_PX) {
+      wheel.done = true;
+      goTo(current + Math.sign(wheel.y));
+    }
   }, { passive: false, signal });
 
   window.addEventListener('touchstart', (e) => {
-    if (e.touches.length > 1) {
-      touch.multi = true;
-      touch.done = true;
-      return;
-    }
-    const now = performance.now();
-    const settled = now - lastNativeScroll >= EDGE_GUARD_MS;
-    touch.multi = false;
-    touch.x = e.touches[0].clientX;
-    touch.y = e.touches[0].clientY;
-    touch.startScrollY = window.scrollY;
-    touch.atTop = settled && isAtEdge(-1);
-    touch.atBottom = settled && isAtEdge(1);
-    touch.scrolled = false;
-    touch.done = locked();
+    const finger = e.touches[0];
+    touch = e.touches.length === 1 && finger
+      ? { x: finger.clientX, y: finger.clientY, distance: 0, direction: 0, blocked: locked() }
+      : null;
   }, { passive: true, signal });
 
   window.addEventListener('touchmove', (e) => {
-    if (e.touches.length > 1) {
-      touch.multi = true;
-      touch.done = true;
+    const finger = e.touches[0];
+    if (e.touches.length !== 1 || !finger) {
+      touch = null;
       return;
     }
-    if (touch.multi) return;
-
-    const dx = touch.x - e.touches[0].clientX;
-    const dy = touch.y - e.touches[0].clientY;
+    if (!touch) return;
+    const dx = touch.x - finger.clientX;
+    const dy = touch.y - finger.clientY;
     const vertical = Math.abs(dy) >= Math.abs(dx);
+    touch.x = finger.clientX;
+    touch.y = finger.clientY;
 
     if (locked()) {
       if (vertical && e.cancelable) e.preventDefault();
-      touch.done = true;
+      touch.blocked = true;
       return;
     }
+    if (touch.blocked) return;
 
-    if (touch.done || touch.scrolled) return;
-    if (window.scrollY !== touch.startScrollY) {
-      touch.scrolled = true;
+    if (dy === 0 || !vertical) {
+      if (!vertical) touch.distance = 0;
       return;
     }
-    if (!vertical || Math.abs(dy) <= TRIGGER_PX) return;
-
     const dir: Dir = dy > 0 ? 1 : -1;
-    const startedAtEdge = dir > 0 ? touch.atBottom : touch.atTop;
-    if (!startedAtEdge || !isAtEdge(dir)) {
-      touch.scrolled = true;
+    if (touch.direction !== dir) touch.distance = 0;
+    touch.direction = dir;
+
+    const to = current + dir;
+    if (to < 0 || to > last || !isAtEdge(dir)) {
+      touch.distance = 0;
       return;
     }
-    touch.done = triggerByDistance(dy);
-    if (locked() && e.cancelable) e.preventDefault();
+
+    touch.distance += Math.abs(dy);
+    if (touch.distance <= TOUCH_TRIGGER_PX) return;
+
+    touch.blocked = true;
+    if (e.cancelable) e.preventDefault();
+    // Once native scrolling has started, moves can be non-cancelable. Keep
+    // that same drag from scrolling the incoming section until release.
+    document.documentElement.classList.add(TOUCH_COMMITTED_CLASS);
+    goTo(to);
   }, { passive: false, signal });
+
+  const endTouch = (e?: TouchEvent) => {
+    touch = null;
+    if (!e?.touches.length) document.documentElement.classList.remove(TOUCH_COMMITTED_CLASS);
+  };
+  const touchEndOptions = { capture: true, passive: true, signal };
+  window.addEventListener('touchend', endTouch, touchEndOptions);
+  window.addEventListener('touchcancel', endTouch, touchEndOptions);
 
   document.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || isMenuOpen()) return;
@@ -354,20 +318,6 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
     ? new ResizeObserver(() => root.style.setProperty('--home-footer-h', `${dock.offsetHeight}px`))
     : null;
   if (dock) footerObserver?.observe(dock);
-  const hintObserver = hint ? new ResizeObserver(updateHint) : null;
-  // Padding and borders can change placement without changing the content box.
-  const hintBorderObserver = hint ? new ResizeObserver(updateHint) : null;
-  const observeHintGeometry = (element: HTMLElement) => {
-    hintObserver?.observe(element);
-    hintBorderObserver?.observe(element, { box: 'border-box' });
-  };
-  if (hint) observeHintGeometry(hint);
-  sections.forEach((section) => {
-    observeHintGeometry(section);
-    const content = getContentRoot(section);
-    if (content !== section) observeHintGeometry(content);
-  });
-
   // ── Initial state ──────────────────────────────────
 
   document.documentElement.classList.add(PAGE_LOCK_CLASS);
@@ -378,7 +328,7 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
   master.seek(0);
   applyActive();
   setDots(0);
-  updateHint();
+  setHint(current !== last);
 
   return () => {
     transition?.kill();
@@ -387,10 +337,8 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
     master.kill();
     controller.abort();
     footerObserver?.disconnect();
-    hintObserver?.disconnect();
-    hintBorderObserver?.disconnect();
+    endTouch();
     setHint(false);
-    hint?.classList.remove('is-left-aligned');
     setDots(0);
     document.documentElement.classList.remove(PAGE_LOCK_CLASS);
     if (dock) {

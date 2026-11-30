@@ -46,6 +46,14 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html.home-snap-touch-committed {
+  overflow-y: hidden;
+}
+
+html.home-snap-active {
+  container-type: inline-size;
+}
+
 body {
   font-family: var(--font-family-body);
   background-color: var(--color-background);
@@ -285,7 +293,18 @@ body {
   --md-scroll-hint-width: 24px;
   --lg-scroll-hint-width: 24px;
   --scroll-hint-width: var(--lg-scroll-hint-width);
-  --scroll-hint-bottom: 1.5rem;
+  --sm-scroll-hint-content-gap: 1.5rem;
+  --md-scroll-hint-content-gap: 1.5rem;
+  --lg-scroll-hint-content-gap: 1.5rem;
+  --scroll-hint-content-gap: var(--lg-scroll-hint-content-gap);
+  --scroll-hint-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  --scroll-hint-chevron-gap: calc(var(--scroll-hint-width) * 0.88088);
+  --scroll-hint-travel: calc((var(--scroll-hint-width) * 0.5 + var(--scroll-hint-chevron-gap)) * 1.5);
+  --scroll-hint-track-height: calc(var(--scroll-hint-width) + 2 * var(--scroll-hint-travel));
+  --scroll-hint-target-height: max(44px, var(--scroll-hint-track-height));
+  --scroll-hint-clearance: calc(
+    var(--scroll-hint-content-gap) + var(--scroll-hint-target-height) + var(--scroll-hint-bottom)
+  );
 
   --title-home-min: var(--title-home-large-desktop-min);
   --title-home-fluid: var(--title-home-large-desktop-fluid);
@@ -342,6 +361,7 @@ body {
     --subpage-top-offset: var(--subpage-top-offset-laptop);
     --nav-logo-width: var(--md-nav-logo-width);
     --scroll-hint-width: var(--md-scroll-hint-width);
+    --scroll-hint-content-gap: var(--md-scroll-hint-content-gap);
   }
 }
 
@@ -379,6 +399,8 @@ body {
     --section-dot-size: 1.25rem;
     --section-dot-mark-size: 6px;
     --scroll-hint-width: var(--sm-scroll-hint-width);
+    --scroll-hint-content-gap: var(--sm-scroll-hint-content-gap);
+    --scroll-hint-chevron-gap: calc(var(--scroll-hint-width) * 0.66066);
   }
 }
 

@@ -112,20 +112,20 @@ test.describe('Home Snap Section Navigation', () => {
   });
 
   test('wheel gestures require exceeding TRIGGER_PX in one gesture and coalesce momentum', async ({ page }) => {
-    await page.mouse.wheel(0, TRIGGER_PX - 20);
+    await page.mouse.wheel(0, TRIGGER_PX);
     await hero.assertActive(true);
 
     await page.waitForTimeout(WHEEL_QUIET_MS + 40);
-    await page.mouse.wheel(0, TRIGGER_PX - 20);
+    await page.mouse.wheel(0, TRIGGER_PX);
     await hero.assertActive(true);
     await expect(page.locator('[data-section-dot="0"]')).toHaveAttribute('aria-current', 'true');
 
     await page.waitForTimeout(WHEEL_QUIET_MS + 40);
-    await page.evaluate(() => {
-      for (const deltaY of [35, 35, 200]) {
+    await page.evaluate((threshold) => {
+      for (const deltaY of [threshold, 1, 200]) {
         window.dispatchEvent(new WheelEvent('wheel', { deltaY, deltaMode: 0, bubbles: true, cancelable: true }));
       }
-    });
+    }, TRIGGER_PX);
 
     await expect(page.locator('#section-story')).toHaveClass(/is-active/);
     await expect(page.locator('[data-section-dot="1"]')).toHaveAttribute('aria-current', 'true');
@@ -153,8 +153,9 @@ test.describe('Home Snap Section Navigation', () => {
 
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('#section-story')).toHaveClass(/is-active/);
-    await expect(hero.hint).toHaveClass(/is-hidden/);
-    await expect(hero.hint).toHaveJSProperty('inert', true);
+    await expect(hero.hint).not.toHaveClass(/is-hidden/);
+    await expect(hero.hint).toHaveJSProperty('inert', false);
+    await expect(hero.hint).not.toBeInViewport();
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 });

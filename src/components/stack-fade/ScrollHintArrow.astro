@@ -1,8 +1,8 @@
 ---
 /**
  * Animated "scroll down" hint for section navigation.
- * Page controllers wire `[data-scroll-hint]` and toggle visibility and left alignment.
- * Position and sizing follow the global scroll-hint and section-dot tokens.
+ * The active section reserves space for this button, which is positioned against
+ * the full viewport rather than the text column.
  */
 interface Props {
   label?: string;
@@ -29,18 +29,14 @@ const { label = 'Następna sekcja', class: className, ...rest } = Astro.props;
 
 <style>
   .scroll-hint {
-    /* Only the lower half of each rotated square draws the chevron. */
-    --hint-gap: calc(var(--scroll-hint-width) * 0.88088);
-    --hint-travel: calc((var(--scroll-hint-width) * 0.5 + var(--hint-gap)) * 1.5);
-    --hint-track-height: calc(var(--scroll-hint-width) + 2 * var(--hint-travel));
-    --hint-target-height: max(44px, var(--hint-track-height));
-    position: fixed;
-    left: 50%;
-    bottom: calc(var(--scroll-hint-bottom) + env(safe-area-inset-bottom));
+    position: absolute;
+    /* Compensate for the root's reserved scrollbar gutter. */
+    left: calc(50% + (100vw - 100cqw) / 2);
+    bottom: var(--scroll-hint-bottom);
     z-index: 5;
     display: block;
     width: max(44px, var(--scroll-hint-width));
-    height: var(--hint-target-height);
+    height: var(--scroll-hint-target-height);
     padding: 0;
     color: var(--color-on-surface);
     background: none;
@@ -73,7 +69,7 @@ const { label = 'Następna sekcja', class: className, ...rest } = Astro.props;
     left: 0;
     display: block;
     width: 100%;
-    height: var(--hint-track-height);
+    height: var(--scroll-hint-track-height);
     transform: translateY(-50%);
   }
 
@@ -101,31 +97,16 @@ const { label = 'Następna sekcja', class: className, ...rest } = Astro.props;
   }
 
   @keyframes scroll-hint-slide {
-    0%       { opacity: 0; transform: translate(-50%, calc(-50% - var(--hint-travel))) rotate(45deg); }
-    13.333%  { opacity: 1; transform: translate(-50%, calc(-50% - var(--hint-travel) * 0.733333)) rotate(45deg); }
-    86.667%  { opacity: 1; transform: translate(-50%, calc(-50% + var(--hint-travel) * 0.733333)) rotate(45deg); }
-    100%     { opacity: 0; transform: translate(-50%, calc(-50% + var(--hint-travel))) rotate(45deg); }
+    0%       { opacity: 0; transform: translate(-50%, calc(-50% - var(--scroll-hint-travel))) rotate(45deg); }
+    13.333%  { opacity: 1; transform: translate(-50%, calc(-50% - var(--scroll-hint-travel) * 0.733333)) rotate(45deg); }
+    86.667%  { opacity: 1; transform: translate(-50%, calc(-50% + var(--scroll-hint-travel) * 0.733333)) rotate(45deg); }
+    100%     { opacity: 0; transform: translate(-50%, calc(-50% + var(--scroll-hint-travel))) rotate(45deg); }
   }
 
   /* Alternate colors on each pass so the sequence stays alternating with three chevrons. */
   @keyframes scroll-hint-color {
     0%, 100% { color: inherit; }
     50% { color: var(--color-primary); }
-  }
-
-  .scroll-hint.is-left-aligned {
-    left: 0;
-    transform: none;
-  }
-
-  .scroll-hint.is-left-aligned .scroll-hint-chevron {
-    left: calc(var(--section-dots-offset) + var(--section-dot-mark-size) * var(--section-dot-active-scale) / 2);
-  }
-
-  @media (--below-tablet) {
-    .scroll-hint {
-      --hint-gap: calc(var(--scroll-hint-width) * 0.66066);
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
