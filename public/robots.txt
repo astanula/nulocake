@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nulocake.pl/sitemap-index.xml

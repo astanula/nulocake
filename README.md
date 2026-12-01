@@ -1,43 +1,64 @@
-# Astro Starter Kit: Minimal
+# nulo.cake
+
+Strona pracowni artystycznych tortow, zbudowana w Astro 6, GSAP i Tailwind CSS.
+Astro generuje statyczne pliki HTML, CSS, JavaScript i obrazy do katalogu `dist/`.
+Formularz kontaktowy korzysta z Formspark, a zalaczniki z Cloudinary.
+
+## Wymagania i uruchomienie
+
+- Node.js `>=22.22.1` oraz npm `>=10.8.2`.
+- Plik `.node-version` przypina lokalnie `v26.14.0`; przy korzystaniu z fnm uruchom `fnm use`.
+- Polecenia uruchamiaj w katalogu glownym repozytorium.
+- Lokalnie strona dziala od `/`, bez prefiksu `/nulocake`.
 
 ```sh
-npm create astro@latest -- --template minimal
+npm ci
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Serwer developerski: `http://127.0.0.1:4321/`.
 
-## 🚀 Project Structure
+| Polecenie | Dzialanie |
+| --- | --- |
+| `npm ci` | Instaluje zaleznosci zgodnie z `package-lock.json` |
+| `npm run dev` | Uruchamia serwer developerski |
+| `npm run dev:clean` | Uruchamia serwer z ponowna optymalizacja zaleznosci Vite |
+| `npm run build` | Generuje statyczna strone w `dist/` |
+| `npm run preview` | Udostepnia ostatni build lokalnie od `/`; adres jest wypisywany w terminalu |
+| `npm run astro -- --help` | Wyswietla pomoc Astro CLI |
 
-Inside of your Astro project, you'll see the following folders and files:
+Przed `npm run preview` wykonaj build. Podglad Astro nie interpretuje
+`.htaccess`; reguly HTTPS i przekierowania trzeba sprawdzic osobno na Hostido.
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+## Publikacja na Hostido
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+Wybrany Plan A zaklada produkcje pod `https://nulocake.pl/` na Hostido.
+Docelowa galaz produkcyjna wedlug instrukcji to `production`.
+To opis planowanego modelu, nie potwierdzenie uruchomienia wdrozenia.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+- Publikujemy zawartosc `dist/`, lacznie z ukrytym `.htaccess`,
+  a nie caly folder `dist` jako dodatkowy poziom.
+- Pierwsze zastapienie WordPressa wykonujemy osobno, po zabezpieczeniu kopii.
+- Docelowe aktualizacje przez GitHub Actions korzystaja z osobnego konta FTPS
+  ograniczonego do katalogu strony, z TLS i weryfikacja certyfikatu.
+- Workflow Hostido i galaz `production` przygotowujemy w osobnym etapie.
+  Sam push do dowolnej galezi nie oznacza publikacji na Hostido.
+- Domena, DNS, certyfikat i poczta pozostaja na Hostido.
+- Plan B (GitHub Pages z domena niestandardowa) zostal odrzucony.
+  Stara publikacja Pages wymaga osobnego wycofania po uruchomieniu Hostido.
 
-Any static assets, like images, can be placed in the `public/` directory.
+Nie wysylaj na hosting `src/`, `node_modules/`, `.git/`, `.env`, backupow
+ani eksportow bazy. Nie zapisuj hasel i prywatnych kluczy w repozytorium.
 
-## 🧞 Commands
+## Testy
 
-All commands are run from the root of the project, from a terminal:
+Testy uruchamiamy tylko na wyrazna prosbe wlasciciela projektu.
+Przed ich uruchomieniem lub zmiana przeczytaj [docs/testing.md](docs/testing.md).
+Testy Playwright korzystaja z osobnego portu `4350`.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Dokumentacja migracji
 
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- [Instrukcja wdrozenia Hostido - obowiazujacy Plan A](docs/instrukcja-wdrozenia-hostido.md)
+- [Specyfikacja migracji](docs/spec-migracji-nulocake-pl.md)
+- [Postep i zasady prowadzenia migracji](migration-progress.md)
+- [Dane i ustalenia techniczne migracji](migration-data.md)

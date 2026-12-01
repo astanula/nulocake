@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
 import tailwindcss from '@tailwindcss/vite';
 import { responsiveMediaPlugin } from './src/build/responsiveMediaPlugin';
@@ -13,6 +14,11 @@ const e2eViteCacheDir = process.env.NULO_E2E_VITE_CACHE_DIR || './node_modules/.
 export default defineConfig({
   site: 'https://nulocake.pl',
   base: '/',
+  integrations: [
+    sitemap({
+      filter: (page) => new URL(page).pathname.replace(/\/+$/, '') !== '/fonts-preview',
+    }),
+  ],
   server: {
     port: 4321,
     host: '127.0.0.1',

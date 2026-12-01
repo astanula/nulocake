@@ -177,7 +177,8 @@ test.describe('Navigation', () => {
       expect(row.width).toBeCloseTo(viewport.width, 0);
       expect(row.height).toBeGreaterThanOrEqual(44);
       expect(row.paddingLeft).toBe('32px');
-      expect(row.alignment).toBe('flex-start');
+      // Chromium 159+ serializes flex-start as flow-start.
+      expect(['flex-start', 'flow-start']).toContain(row.alignment);
     }
 
     const menuItems = navLinks.locator('li');
