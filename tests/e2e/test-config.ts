@@ -1,4 +1,4 @@
-const basePath = '/nulocake';
+const basePath = '';
 
 /**
  * Central test configuration constants.
@@ -8,7 +8,7 @@ const basePath = '/nulocake';
  */
 export const testConfig = {
   /** Mirror astro.config.mjs `base` — all routes and assets live under this path */
-  basePath: '/nulocake',
+  basePath,
 
   /** gsap.globalTimeline.timeScale() multiplier — fast-forwards all GSAP animations */
   animationTimeScale: 100,

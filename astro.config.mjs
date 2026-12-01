@@ -11,8 +11,8 @@ const e2eViteCacheDir = process.env.NULO_E2E_VITE_CACHE_DIR || './node_modules/.
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://astanula.github.io',
-  base: '/nulocake',
+  site: 'https://nulocake.pl',
+  base: '/',
   server: {
     port: 4321,
     host: '127.0.0.1',
