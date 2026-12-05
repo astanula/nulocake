@@ -27,8 +27,10 @@ const canonicalUrl = new URL(canonicalPath, Astro.site);
   <head>
     <ClientRouter />
     <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
-    <link rel="icon" href={withBase('favicon.ico')} />
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href={withBase('favicon.ico')} />
+    <link rel="icon" type="image/png" sizes="96x96" href={withBase('favicon.png')} />
+    <link rel="icon" type="image/svg+xml" sizes="any" href={withBase('favicon.svg')} />
+    <link rel="apple-touch-icon" type="image/png" sizes="180x180" href={withBase('apple-touch-icon.png')} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
@@ -108,4 +110,3 @@ const canonicalUrl = new URL(canonicalPath, Astro.site);
     min-height: 0;
   }
 </style>
-
