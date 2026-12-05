@@ -14,7 +14,7 @@ import { withBase } from '../utils/withBase';
 const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa oferta', 'Jak zamówić'];
 ---
 
-<Layout title="Torty na zamówienie – oferta i cennik | Nulo Cake" description="Sprawdź smaki, dekoracje i ceny tortów na zamówienie. Dobierz wielkość tortu i dowiedz się, jak złożyć zamówienie.">
+<Layout title="Torty: oferta i cennik — Krzyszkowice, Myślenice, Kraków | Nulo Cake" description="Smaki, dekoracje i ceny tortów na zamówienie dla klientów z Krzyszkowic, Myślenic, Krakowa i okolic. Sprawdź porcje i zasady odbioru osobistego.">
   <Navigation />
 
   <main id="hero-scroll-container" class="oferta-container" tabindex="-1">
@@ -161,6 +161,12 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa ofert
           <li>
             <div class="step-panel panel">
               <h3>Zamów i zarezerwuj termin</h3>
+            </div>
+          </li>
+          <li>
+            <div class="step-panel panel">
+              <h3>Odbierz swój tort</h3>
+              <p class="body-lg">Odbiór osobisty w Krzyszkowicach koło Myślenic, w ustalonym wcześniej terminie.</p>
             </div>
           </li>
         </ol>
@@ -450,6 +456,10 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa ofert
 
   .step-panel .step-highlight {
     color: var(--color-primary);
+  }
+
+  .step-panel p {
+    margin-top: 0.75rem;
   }
 
   .step-panel a {

@@ -1,0 +1,18 @@
+export const GALLERY_IMAGE_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  '1-1': 'Tort na chrzest z misiami i niebieskimi balonami',
+  '1-2': 'Tort urodzinowy z kotkiem i kwiatami',
+  '1-3': 'Tort urodzinowy z pojazdami budowlanymi i pomarańczowymi pachołkami',
+  '1-4': 'Biały tort z figurką śpiącego dziecka, złotą wstęgą i białymi dekoracjami',
+  '2-1': 'Tort na roczek z misiem oraz różowymi, złotymi i białymi kulami',
+  '2-2': 'Tort urodzinowy z różowymi różami, makaronikami i złotymi dekoracjami',
+  '2-3': 'Tort na trzecie urodziny z figurkami Muminków i wieżyczkami',
+  '2-4': 'Tort urodzinowy z motywem hulajnogi, znakami drogowymi i dekoracją ceglanego muru',
+  '3-1': 'Tort piłkarski w barwach FC Barcelony',
+  '3-2': 'Tort na roczek z białą kokardą i niebieskimi dekoracjami',
+  '3-3': 'Tort na trzydzieste urodziny z dużą różową kokardą',
+  '3-4': 'Tort na trzydzieste siódme urodziny ze złotymi kulami i czarnymi świeczkami',
+  '4-1': 'Tort na roczek z ośmiornicą, rybkami i dekoracjami podwodnego świata',
+  '4-2': 'Tort na trzydzieste trzecie urodziny z odważnikiem i hantlami',
+  '4-3': 'Tort z palmą i dekoracjami w morskim stylu',
+  '4-4': 'Tort na roczek z figurką dziewczynki, pszczółkami i stokrotkami',
+};

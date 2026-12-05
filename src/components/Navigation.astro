@@ -3,6 +3,7 @@ import logo from '../assets/nulocake logo.svg';
 import { Image } from 'astro:assets';
 import { CHANNEL_ICON_PATHS } from './contact/channelIcons';
 import { isRouteActive, withBase } from '../utils/withBase';
+import { CONTACT_SOCIAL_PROFILES } from '../config/contact';
 
 const path = Astro.url.pathname;
 
@@ -26,13 +27,13 @@ const SOCIAL_LINKS = [
   {
     id: 'instagram',
     label: 'Instagram',
-    href: 'https://www.instagram.com/nulo.cake/',
+    href: CONTACT_SOCIAL_PROFILES.instagram,
     iconPath: CHANNEL_ICON_PATHS.instagram,
   },
   {
     id: 'facebook',
     label: 'Facebook',
-    href: 'https://www.facebook.com/profile.php?id=61583364552840',
+    href: CONTACT_SOCIAL_PROFILES.facebook,
     iconPath: FACEBOOK_ICON_PATH,
   },
 ] as const;

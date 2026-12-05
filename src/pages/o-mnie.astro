@@ -8,6 +8,7 @@ import ScrollHintArrow from '../components/stack-fade/ScrollHintArrow.astro';
 import { CUSTOM_MEDIA } from '../config/responsive';
 import Layout from '../layouts/Layout.astro';
 import { withBase } from '../utils/withBase';
+import { CONTACT_LINKS } from '../config/contact';
 
 const sectionLabels = ['Cześć! Jestem Magda.', 'Tort dopasowany do Ciebie.'];
 ---
@@ -56,7 +57,7 @@ const sectionLabels = ['Cześć! Jestem Magda.', 'Tort dopasowany do Ciebie.'];
               </p>
             </div>
             <div class="contact-actions section-cta-group blur-in">
-              <a href="mailto:nulo.cake@gmail.com" class="btn btn-cta btn-primary btn-scale">Napisz do mnie</a>
+              <a href={CONTACT_LINKS.email} class="btn btn-cta btn-primary btn-scale">Napisz do mnie</a>
               <a href={withBase('galeria')} class="btn btn-cta btn-secondary btn-scale">Zobacz moje torty</a>
             </div>
           </div>

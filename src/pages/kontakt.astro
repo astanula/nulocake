@@ -3,25 +3,31 @@ import Layout from '../layouts/Layout.astro';
 import ContactChannels from '../components/contact/ContactChannels.astro';
 import ContactForm from '../components/contact/ContactForm.astro';
 import ContactMap from '../components/contact/ContactMap.astro';
-import { CONTACT_DETAILS, CONTACT_LINKS } from '../config/contact';
+import { CONTACT_DETAILS, CONTACT_LINKS, CONTACT_SERVICE_AREA, CONTACT_SOCIAL_PROFILES } from '../config/contact';
 
 const bakeryStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'Bakery',
+  '@id': new URL('/#bakery', Astro.site).href,
+  url: new URL('/', Astro.site).href,
   name: 'Nulo Cake',
+  description: `Domowa pracownia tortów na zamówienie w Krzyszkowicach koło Myślenic. ${CONTACT_SERVICE_AREA.description} Odbiór osobisty w Krzyszkowicach.`,
   telephone: CONTACT_DETAILS.phone,
   email: CONTACT_DETAILS.email,
   address: {
     '@type': 'PostalAddress',
     streetAddress: 'Krzyszkowice 756',
     postalCode: '32-445',
-    addressLocality: 'Krzyszkowice',
+    addressLocality: CONTACT_DETAILS.locality,
+    addressRegion: 'małopolskie',
     addressCountry: 'PL',
   },
+  areaServed: CONTACT_SERVICE_AREA.places,
+  sameAs: Object.values(CONTACT_SOCIAL_PROFILES),
 };
 ---
 
-<Layout title="Kontakt — Nulo Cake" description="Skontaktuj się z Nulo Cake telefonicznie, mailowo lub przez formularz. Sprawdź adres i dojazd w Krzyszkowicach." isSubpage={true}>
+<Layout title="Kontakt i odbiór — Krzyszkowice koło Myślenic | Nulo Cake" description="Zamów tort w Nulo Cake. Odbiór w Krzyszkowicach koło Myślenic. Zapraszam klientów z Krakowa i Małopolski. Sprawdź kontakt i dojazd." isSubpage={true}>
   <Fragment slot="head">
     <script
       type="application/ld+json"
@@ -71,7 +77,11 @@ const bakeryStructuredData = {
 
       <section class="contact-map-section" aria-label="Lokalizacja">
         <p class="contact-pickup-note">
-          Odbiór osobisty w Krzyszkowicach — godzina do ustalenia przy rezerwacji tortu.
+          Torty przygotowuję w domowej pracowni w Krzyszkowicach koło Myślenic.
+          {CONTACT_SERVICE_AREA.description}
+        </p>
+        <p class="contact-pickup-note">
+          Odbiór osobisty w Krzyszkowicach — termin i godzinę ustalimy przy zamówieniu.
         </p>
         <ContactMap />
       </section>

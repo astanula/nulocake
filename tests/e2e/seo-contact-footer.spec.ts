@@ -5,13 +5,13 @@ import { navLinkSelector, testConfig } from './test-config';
 const publicPages = [
   {
     route: testConfig.routes.landing,
-    title: 'Nulo Cake — Artystyczne Torty Na Zamówienie',
-    description: 'Wymarzony tort na Twoją wyjątkową okazję. Artystyczne torty na zamówienie tworzone z pasją. Jadalne dzieła sztuki, które dopełnią Twoją uroczystość.',
+    title: 'Torty na zamówienie — Krzyszkowice, Myślenice, Kraków | Nulo Cake',
+    description: 'Artystyczne torty na zamówienie z domowej pracowni w Krzyszkowicach koło Myślenic. Dla klientów z Krakowa i całej Małopolski. Odbiór osobisty.',
   },
   {
     route: testConfig.routes.oferta,
-    title: 'Torty na zamówienie – oferta i cennik | Nulo Cake',
-    description: 'Sprawdź smaki, dekoracje i ceny tortów na zamówienie. Dobierz wielkość tortu i dowiedz się, jak złożyć zamówienie.',
+    title: 'Torty: oferta i cennik — Krzyszkowice, Myślenice, Kraków | Nulo Cake',
+    description: 'Smaki, dekoracje i ceny tortów na zamówienie dla klientów z Krzyszkowic, Myślenic, Krakowa i okolic. Sprawdź porcje i zasady odbioru osobistego.',
   },
   {
     route: testConfig.routes.galeria,
@@ -25,8 +25,8 @@ const publicPages = [
   },
   {
     route: testConfig.routes.kontakt,
-    title: 'Kontakt — Nulo Cake',
-    description: 'Skontaktuj się z Nulo Cake telefonicznie, mailowo lub przez formularz. Sprawdź adres i dojazd w Krzyszkowicach.',
+    title: 'Kontakt i odbiór — Krzyszkowice koło Myślenic | Nulo Cake',
+    description: 'Zamów tort w Nulo Cake. Odbiór w Krzyszkowicach koło Myślenic. Zapraszam klientów z Krakowa i Małopolski. Sprawdź kontakt i dojazd.',
   },
 ] as const;
 
@@ -47,10 +47,20 @@ test('public pages have unique titles and descriptions that update during naviga
   await waitForHydration(page);
   await page.locator(navLinkSelector('oferta')).click();
   await expect(page).toHaveURL(new RegExp(`${testConfig.routes.oferta}/?$`));
-  await expect(page).toHaveTitle('Torty na zamówienie – oferta i cennik | Nulo Cake');
+  await expect(page).toHaveTitle('Torty: oferta i cennik — Krzyszkowice, Myślenice, Kraków | Nulo Cake');
   await expect(page.locator('head meta[name="description"]')).toHaveAttribute(
     'content',
-    'Sprawdź smaki, dekoracje i ceny tortów na zamówienie. Dobierz wielkość tortu i dowiedz się, jak złożyć zamówienie.',
+    'Smaki, dekoracje i ceny tortów na zamówienie dla klientów z Krzyszkowic, Myślenic, Krakowa i okolic. Sprawdź porcje i zasady odbioru osobistego.',
+  );
+});
+
+test('home hero keeps its original copy without the local search details', async ({ page }) => {
+  await page.goto(testConfig.routes.landing);
+  await waitForHydration(page);
+
+  await expect(page.locator('#section-hero h1')).toHaveText(/Wymarzony tort\s+na Twoją wyjątkową\s+okazję\./);
+  await expect(page.locator('#section-hero .section-body')).toHaveText(
+    'Artystyczne torty na zamówienie tworzone z pasją. Jesteś w odpowiednim miejscu, aby to słodkie marzenie spełnić!',
   );
 });
 
@@ -60,7 +70,10 @@ test('contact location and existing contact methods remain available around map 
 
   const address = page.locator('contact-location-map').getByText('32-445 Krzyszkowice 756', { exact: true });
   await expect(address).toBeVisible();
-  await expect(page.getByText('Odbiór osobisty w Krzyszkowicach — godzina do ustalenia przy rezerwacji tortu.')).toBeVisible();
+  await expect(page.locator('.contact-map-section .contact-pickup-note').first()).toHaveText(
+    'Torty przygotowuję w domowej pracowni w Krzyszkowicach koło Myślenic. Zapraszam klientów z Krakowa, Myślenic i pobliskich miejscowości Małopolski.',
+  );
+  await expect(page.getByText('Odbiór osobisty w Krzyszkowicach — termin i godzinę ustalimy przy zamówieniu.')).toBeVisible();
   await expect(page.locator('contact-location-map iframe')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Wyznacz trasę' })).toHaveAttribute('href', /google\.com\/maps\/dir/);
   await expect(page.getByRole('link', { name: '+48 500 268 600' })).toHaveAttribute('href', 'tel:+48500268600');
@@ -80,13 +93,101 @@ test('contact location and existing contact methods remain available around map 
     .evaluate((node) => JSON.parse(node.textContent ?? '{}'));
   expect(structuredData).toMatchObject({
     '@type': 'Bakery',
+    '@id': 'https://nulocake.pl/#bakery',
+    url: 'https://nulocake.pl/',
+    name: 'Nulo Cake',
+    description: 'Domowa pracownia tortów na zamówienie w Krzyszkowicach koło Myślenic. Zapraszam klientów z Krakowa, Myślenic i pobliskich miejscowości Małopolski. Odbiór osobisty w Krzyszkowicach.',
     telephone: '+48 500 268 600',
     email: 'kontakt@nulocake.pl',
     address: {
       streetAddress: 'Krzyszkowice 756',
       postalCode: '32-445',
+      addressLocality: 'Krzyszkowice',
+      addressRegion: 'małopolskie',
       addressCountry: 'PL',
     },
+    areaServed: [
+      { '@type': 'Place', name: 'Krzyszkowice' },
+      { '@type': 'City', name: 'Myślenice' },
+      { '@type': 'City', name: 'Kraków' },
+      { '@type': 'AdministrativeArea', name: 'województwo małopolskie' },
+    ],
+    sameAs: [
+      'https://www.instagram.com/nulo.cake/',
+      'https://www.facebook.com/profile.php?id=61583364552840',
+    ],
+  });
+
+  for (const profileUrl of structuredData.sameAs) {
+    await expect(page.locator(`.nav-actions a[href="${profileUrl}"]`)).toHaveCount(1);
+  }
+});
+
+for (const width of [375, 1280]) {
+  test(`offer explains personal pickup in its final ordering step at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto(testConfig.routes.oferta);
+    await waitForHydration(page);
+    await page.keyboard.press('End');
+
+    const orderingSection = page.locator('.oferta-section').last();
+    await expect(orderingSection).toHaveClass(/is-active/);
+    const steps = orderingSection.locator('.steps-list > li');
+    await expect(steps).toHaveCount(4);
+    await expect(steps.last().getByRole('heading', { name: 'Odbierz swój tort' })).toBeVisible();
+    await expect(steps.last().locator('p').first()).toHaveText(
+      'Odbiór osobisty w Krzyszkowicach koło Myślenic, w ustalonym wcześniej terminie.',
+    );
+    await expect(steps.nth(2).getByRole('heading')).toHaveText('Zamów i zarezerwuj termin');
+  });
+}
+
+test('gallery images have descriptive alternatives shared with the preview manifest', async ({ page }) => {
+  await page.goto(testConfig.routes.galeria);
+  await waitForHydration(page);
+
+  const images = page.locator('.gallery-set-original .gallery-image');
+  await expect(images).toHaveCount(16);
+  const entries = await page.locator('#gallery-manifest').evaluate((node) =>
+    JSON.parse(node.textContent ?? '[]') as { index: number; alt: string }[],
+  );
+  const tiles = await page.locator('.gallery-set-original .gallery-image-wrapper').evaluateAll((nodes) =>
+    nodes.map((node) => ({
+      index: Number(node.getAttribute('data-original-index')),
+      alt: node.querySelector('img')?.alt,
+    })),
+  );
+
+  expect(new Set(tiles.map(({ alt }) => alt)).size).toBe(tiles.length);
+  for (const tile of tiles) {
+    expect(tile.alt).toBeTruthy();
+    expect(tile.alt).not.toMatch(/^Tort \d+-\d+$/);
+    expect(entries.find(({ index }) => index === tile.index)?.alt).toBe(tile.alt);
+  }
+});
+
+test('about page uses the same contact email as the business details', async ({ page }) => {
+  await page.goto(testConfig.routes.oMnie);
+  await waitForHydration(page);
+  await page.keyboard.press('End');
+
+  await expect(page.locator('.contact-actions').getByRole('link', { name: 'Napisz do mnie' })).toHaveAttribute(
+    'href',
+    'mailto:kontakt@nulocake.pl',
+  );
+});
+
+test.describe('local information without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('renders the service area and ordering details in the initial HTML', async ({ page }) => {
+    await page.goto(testConfig.routes.kontakt);
+    await expect(page.locator('.contact-map-section')).toContainText('pobliskich miejscowości Małopolski');
+    await expect(page.locator('.contact-map-section')).toContainText('domowej pracowni');
+
+    await page.goto(testConfig.routes.oferta);
+    await expect(page.locator('.steps-list')).toContainText('Odbiór osobisty w Krzyszkowicach');
+    await expect(page.locator('.steps-list')).toContainText('sprawdzę dostępność terminu');
   });
 });
 

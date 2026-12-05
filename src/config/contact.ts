@@ -7,6 +7,21 @@ export const CONTACT_DETAILS = {
   address: '32-445 Krzyszkowice 756',
 } as const;
 
+export const CONTACT_SOCIAL_PROFILES = {
+  instagram: 'https://www.instagram.com/nulo.cake/',
+  facebook: 'https://www.facebook.com/profile.php?id=61583364552840',
+} as const;
+
+export const CONTACT_SERVICE_AREA = {
+  description: 'Zapraszam klientów z Krakowa, Myślenic i pobliskich miejscowości Małopolski.',
+  places: [
+    { '@type': 'Place', name: CONTACT_DETAILS.locality },
+    { '@type': 'City', name: 'Myślenice' },
+    { '@type': 'City', name: 'Kraków' },
+    { '@type': 'AdministrativeArea', name: 'województwo małopolskie' },
+  ],
+} as const;
+
 const mapDestination = encodeURIComponent(`${CONTACT_DETAILS.address}, Polska`);
 
 export const CONTACT_LINKS = {

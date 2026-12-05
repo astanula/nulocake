@@ -2,6 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import GalleryPreview from '../components/gallery/GalleryPreview.astro';
+import { GALLERY_IMAGE_DESCRIPTIONS } from '../config/galleryDescriptions';
 
 import { COLUMN_SPEEDS, IMAGE_GAP, IMAGE_BORDER_RADIUS, GALLERY_IMAGE_SIZES, GALLERY_FADE_HEIGHT, GALLERY_FADE_MIDPOINT_RATIO, PREVIEW_MAX_WIDTH, PREVIEW_THUMB_RES, PREVIEW_PEEK_RES } from '../config/gallery';
 
@@ -14,6 +15,7 @@ const imageModules = import.meta.glob<{ default: ImageMetadata }>(
 // ── Parse filenames and sort by column-row ──────────────
 type GalleryImage = {
   src: ImageMetadata;
+  alt: string;
   column: number;
   row: number;
 };
@@ -22,8 +24,11 @@ const allImages: GalleryImage[] = Object.entries(imageModules)
   .map(([path, mod]) => {
     const filename = path.split('/').pop()!.replace(/\.[^.]+$/, '');
     const [colStr, rowStr] = filename.split('-');
+    const alt = GALLERY_IMAGE_DESCRIPTIONS[filename];
+    if (!alt) throw new Error(`Missing gallery image description: ${filename}`);
     return {
       src: mod.default,
+      alt,
       column: parseInt(colStr, 10),
       row: parseInt(rowStr, 10),
     };
@@ -50,7 +55,7 @@ const manifestPromises: Promise<ManifestEntry>[] = [];
 columns.forEach((colImages, colIndex) => {
   colImages.forEach((img, imgIndex) => {
     const index = imgIndex * 4 + colIndex;
-    const alt = `Tort ${colIndex + 1}-${imgIndex + 1}`;
+    const alt = img.alt;
     const src = img.src;
     manifestPromises.push(
       (async () => {
@@ -96,7 +101,7 @@ const galleryManifest: ManifestEntry[] = (await Promise.all(manifestPromises)).s
                 <div class="gallery-image-wrapper" data-original-index={imgIndex * 4 + colIndex} tabindex="-1">
                   <Image
                     src={img.src}
-                    alt={`Tort ${colIndex + 1}-${imgIndex + 1}`}
+                    alt={img.alt}
                     widths={[300, 500]}
                     sizes={GALLERY_IMAGE_SIZES}
                     loading="lazy"
