@@ -1,0 +1,138 @@
+name: Deploy to Hostido
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hostido-production
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --registry=https://registry.npmjs.org
+      - name: Build static site
+        run: npm run build
+      - name: Check and identify artifact
+        run: |
+          set -euo pipefail
+          test -f dist/index.html
+          test -f dist/.htaccess
+          test -d dist/_astro
+          test -f dist/robots.txt
+          test -f dist/sitemap-index.xml
+          test -f dist/sitemap-0.xml
+          test ! -e dist/.hostido-deploy-target
+          test -z "$(find dist -type l -print -quit)"
+          test -z "$(find dist -type f \( -iname '*.php' -o -iname '.env*' -o -iname '*.sql' \) -print -quit)"
+          grep -Fq '[R=301,L]' dist/.htaccess
+          if grep -Rq --include='*.html' '/nulocake/' dist; then
+            echo "Build still contains the GitHub Pages base path" >&2
+            exit 1
+          fi
+          printf '%s\n' "$GITHUB_SHA" > dist/deploy-version.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostido-dist
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: hostido-production
+      url: https://nulocake.pl
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: hostido-dist
+          path: dist/
+      - name: Install FTPS client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y lftp ca-certificates
+      - name: Publish through explicit FTPS
+        env:
+          HOSTIDO_FTPS_HOST: ${{ vars.HOSTIDO_FTPS_HOST }}
+          HOSTIDO_FTPS_PORT: ${{ vars.HOSTIDO_FTPS_PORT || '21' }}
+          HOSTIDO_FTPS_USERNAME: ${{ secrets.HOSTIDO_FTPS_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.HOSTIDO_FTPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${HOSTIDO_FTPS_HOST:?Missing FTPS host}"
+          : "${HOSTIDO_FTPS_USERNAME:?Missing FTPS username}"
+          : "${LFTP_PASSWORD:?Missing FTPS password}"
+          [[ "$HOSTIDO_FTPS_HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]]
+          [[ "$HOSTIDO_FTPS_PORT" =~ ^[0-9]{1,5}$ ]]
+          (( 10#$HOSTIDO_FTPS_PORT >= 1 && 10#$HOSTIDO_FTPS_PORT <= 65535 ))
+          test -f dist/index.html
+          test -f dist/.htaccess
+          test ! -e dist/.hostido-deploy-target
+
+          ftps() {
+            {
+              printf '%s\n' \
+                'set cmd:fail-exit yes' \
+                'set net:timeout 30' \
+                'set net:max-retries 2' \
+                'set ftp:passive-mode yes' \
+                'set ftp:ssl-force yes' \
+                'set ftp:ssl-protect-data yes' \
+                'set ssl:verify-certificate yes' \
+                'cd /'
+              cat
+            } | lftp --norc --env-password \
+              --user "$HOSTIDO_FTPS_USERNAME" \
+              -p "$HOSTIDO_FTPS_PORT" "ftp://$HOSTIDO_FTPS_HOST"
+          }
+
+          ftps <<'LFTP'
+          get .hostido-deploy-target -o hostido-target.txt
+          bye
+          LFTP
+          [[ "$(tr -d '\r' < hostido-target.txt)" == 'nulocake.pl' ]]
+
+          ftps <<'LFTP'
+          mirror --reverse --parallel=2 --no-perms --exclude-glob='*.html' --exclude-glob='.htaccess' --exclude-glob='deploy-version.txt' dist/ .
+          mirror --reverse --parallel=1 --no-perms --transfer-all --include-glob='*/' --include-glob='*.html' dist/ .
+          put dist/.htaccess -o .htaccess
+          put dist/deploy-version.txt -o deploy-version.txt
+          bye
+          LFTP
+      - name: Verify public deployment
+        run: |
+          set -euo pipefail
+          actual="$(curl --fail --silent --show-error --max-time 30 \
+            -H 'Cache-Control: no-cache' \
+            "https://nulocake.pl/deploy-version.txt?run=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}")"
+          [[ "$actual" == "$GITHUB_SHA" ]]
+          for path in / /oferta/ /galeria/ /o-mnie/ /kontakt/; do
+            status="$(curl --fail --silent --show-error --max-time 30 \
+              --output /dev/null --write-out '%{http_code}' "https://nulocake.pl${path}")"
+            [[ "$status" == '200' ]]
+          done
