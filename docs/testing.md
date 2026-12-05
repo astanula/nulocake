@@ -47,6 +47,26 @@ instead and does not use this test dev-server cache.
 ### Run all tests
 `npm run test:e2e`
 
+## Hostido deployment regression tests
+
+`tests/test_hostido_deploy.py` exercises the actual deployment script with
+the real `lftp` mirror engine against disposable local `file://` fixtures.
+A wrapper rejects non-fixture hosts and redirects the remote root into a
+temporary directory. These checks never connect to Hostido or use real secrets.
+
+Run only when explicitly requested, on Linux/WSL with Python 3, Bash and
+`lftp` already installed:
+
+```sh
+python3 tests/test_hostido_deploy.py
+```
+
+The suite covers the non-deleting default, opt-in cleanup, preservation of
+the deployment marker and `.well-known`, invalid modes, wrong markers,
+upload failures and rejection of protected paths in the build.
+It skips when POSIX Bash or `lftp` is unavailable. It is not run automatically
+by the production workflow and does not verify FTPS/TLS server behavior.
+
 ## Checking test results
 
 Test output can be checked in standard terminal stdout or outputed (as json)

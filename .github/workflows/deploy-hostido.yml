@@ -1,7 +1,15 @@
 name: Deploy to Hostido
 
 on:
+  push:
+    branches: [production]
   workflow_dispatch:
+    inputs:
+      delete_obsolete:
+        description: 'Delete files absent from the new build, except the deployment marker and .well-known'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -43,6 +51,7 @@ jobs:
           test -f dist/sitemap-index.xml
           test -f dist/sitemap-0.xml
           test ! -e dist/.hostido-deploy-target
+          test ! -e dist/.well-known
           test -z "$(find dist -type l -print -quit)"
           test -z "$(find dist -type f \( -iname '*.php' -o -iname '.env*' -o -iname '*.sql' \) -print -quit)"
           grep -Fq '[R=301,L]' dist/.htaccess
@@ -68,6 +77,11 @@ jobs:
       name: hostido-production
       url: https://nulocake.pl
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+          ref: ${{ github.sha }}
       - uses: actions/download-artifact@v4
         with:
           name: hostido-dist
@@ -82,48 +96,8 @@ jobs:
           HOSTIDO_FTPS_PORT: ${{ vars.HOSTIDO_FTPS_PORT || '21' }}
           HOSTIDO_FTPS_USERNAME: ${{ secrets.HOSTIDO_FTPS_USERNAME }}
           LFTP_PASSWORD: ${{ secrets.HOSTIDO_FTPS_PASSWORD }}
-        run: |
-          set -euo pipefail
-          : "${HOSTIDO_FTPS_HOST:?Missing FTPS host}"
-          : "${HOSTIDO_FTPS_USERNAME:?Missing FTPS username}"
-          : "${LFTP_PASSWORD:?Missing FTPS password}"
-          [[ "$HOSTIDO_FTPS_HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]]
-          [[ "$HOSTIDO_FTPS_PORT" =~ ^[0-9]{1,5}$ ]]
-          (( 10#$HOSTIDO_FTPS_PORT >= 1 && 10#$HOSTIDO_FTPS_PORT <= 65535 ))
-          test -f dist/index.html
-          test -f dist/.htaccess
-          test ! -e dist/.hostido-deploy-target
-
-          ftps() {
-            {
-              printf '%s\n' \
-                'set cmd:fail-exit yes' \
-                'set net:timeout 30' \
-                'set net:max-retries 2' \
-                'set ftp:passive-mode yes' \
-                'set ftp:ssl-force yes' \
-                'set ftp:ssl-protect-data yes' \
-                'set ssl:verify-certificate yes' \
-                'cd /'
-              cat
-            } | lftp --norc --env-password \
-              --user "$HOSTIDO_FTPS_USERNAME" \
-              -p "$HOSTIDO_FTPS_PORT" "ftp://$HOSTIDO_FTPS_HOST"
-          }
-
-          ftps <<'LFTP'
-          get .hostido-deploy-target -o hostido-target.txt
-          bye
-          LFTP
-          [[ "$(tr -d '\r' < hostido-target.txt)" == 'nulocake.pl' ]]
-
-          ftps <<'LFTP'
-          mirror --reverse --parallel=2 --no-perms --exclude-glob='*.html' --exclude-glob='.htaccess' --exclude-glob='deploy-version.txt' dist/ .
-          mirror --reverse --parallel=1 --no-perms --transfer-all --include-glob='*/' --include-glob='*.html' dist/ .
-          put dist/.htaccess -o .htaccess
-          put dist/deploy-version.txt -o deploy-version.txt
-          bye
-          LFTP
+          DELETE_OBSOLETE: ${{ github.event_name == 'workflow_dispatch' && inputs.delete_obsolete && 'true' || 'false' }}
+        run: bash .github/scripts/deploy-hostido.sh
       - name: Verify public deployment
         run: |
           set -euo pipefail
@@ -131,8 +105,10 @@ jobs:
             -H 'Cache-Control: no-cache' \
             "https://nulocake.pl/deploy-version.txt?run=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}")"
           [[ "$actual" == "$GITHUB_SHA" ]]
-          for path in / /oferta/ /galeria/ /o-mnie/ /kontakt/; do
+          while IFS= read -r -d '' page; do
+            path="/${page#dist/}"
+            path="${path%index.html}"
             status="$(curl --fail --silent --show-error --max-time 30 \
               --output /dev/null --write-out '%{http_code}' "https://nulocake.pl${path}")"
             [[ "$status" == '200' ]]
-          done
+          done < <(find dist -type f -name index.html -print0)
