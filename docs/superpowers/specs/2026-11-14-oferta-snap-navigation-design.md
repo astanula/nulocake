@@ -105,7 +105,7 @@ A `window` `scroll` listener records `lastNativeScroll = performance.now()` when
 
 ### 5.1 Top-Level Layout & `Layout.astro` Integration
 
-- `src/pages/oferta.astro` renders `<Layout title="Oferta — Nulo Cake" description="...">` (with `isSubpage` omitted / `false`), containing:
+- `src/pages/oferta.astro` renders `<Layout title="Oferta — nulo.cake" description="...">` (with `isSubpage` omitted / `false`), containing:
   1. `<Navigation />` (fixed top bar; automatically receives `.scrolled` glass blur from `Navigation.astro` when `window.scrollY > 60` on tall sections)
   2. `<main id="hero-scroll-container" class="oferta-container" tabindex="-1">` (keeps `Layout.astro`'s `#hero-scroll-container` skip-link functional; `index.astro` gates Home init on `.hero-section`)
      - `<SectionDots labels={sectionLabels} class="oferta-dots" />`

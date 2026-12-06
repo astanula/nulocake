@@ -1,8 +1,8 @@
 # Design System: Noir Patisserie
-> Brand: Nulo Cake (Artystyczne Torty Na Zamówienie)
+> Brand: nulo.cake (Artystyczne Torty Na Zamówienie)
 
 ## Brand Identity
-Nulo Cake is an artistic cakes business. The design system, "Noir Patisserie" is focused on a high-end, editorial, and premium aesthetic. The experience should feel like flipping through a luxury magazine, with a strong focus on visual storytelling and culinary art.
+nulo.cake is an artistic cakes business. The design system, "Noir Patisserie" is focused on a high-end, editorial, and premium aesthetic. The experience should feel like flipping through a luxury magazine, with a strong focus on visual storytelling and culinary art.
 
 ## Color Palette
 A dark-mode-first aesthetic with vibrant, high-contrast pink accents.

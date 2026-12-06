@@ -1,6 +1,6 @@
 # Section 0 (Hero) Scroll Animation Simulation
 
-This document provides a step-by-step simulation of the GSAP scroll-driven outro animation for the Hero section (Section 0) on the NuloCake landing page. It simulates the element states at specific scroll positions, assuming the user navigates using the keyboard arrow keys.
+This document provides a step-by-step simulation of the GSAP scroll-driven outro animation for the Hero section (Section 0) on the nulo.cake landing page. It simulates the element states at specific scroll positions, assuming the user navigates using the keyboard arrow keys.
 
 ## Assumptions & Constants
 Based on `index.astro` and `.agents/architecture/sections-scroll-word-based.md`:

@@ -6,9 +6,9 @@
 
 ## 1. Purpose & Goals
 
-Provide a discreet, always-available ("easter-egg") live Design System Inspector anchored to the copyright text (`© 2026 Nulo Cake.`) in `src/components/Footer.astro`.
+Provide a discreet, always-available ("easter-egg") live Design System Inspector anchored to the copyright text (`© 2026 nulo.cake.`) in `src/components/Footer.astro`.
 
-At a single glance, hovering `© 2026 Nulo Cake.` opens a wide, multi-column **Editorial Bento Sheet** written **100% in English** using standard UX and front-end engineering terminology. It stays open until an explicit click outside its bounds (or pressing `Escape`) and presents a live, constants-driven overview of every major pillar of the *Noir Patisserie* design system:
+At a single glance, hovering `© 2026 nulo.cake.` opens a wide, multi-column **Editorial Bento Sheet** written **100% in English** using standard UX and front-end engineering terminology. It stays open until an explicit click outside its bounds (or pressing `Escape`) and presents a live, constants-driven overview of every major pillar of the *Noir Patisserie* design system:
 
 1. **Color Palette & Semantic Tokens** (live swatch, resolved value, CSS token name, primary UI usage)
 2. **Button Variants** (live interactive specimens, token recipe, interaction states, UI usage)
@@ -38,7 +38,7 @@ At a single glance, hovering `© 2026 Nulo Cake.` opens a wide, multi-column **E
 | `src/config/responsive.ts` | New canonical TypeScript constants for site-wide responsive breakpoints and layout constraints (`BREAKPOINTS`, container max-width, mobile drawer max-width, sub-breakpoints), plus helper `getViewportTierLabel(widthPx)` for live viewport telemetry. |
 | `src/config/designSystem.ts` | Typed, 100% English metadata registry referencing CSS custom property names (`cssVar`) and `responsive.ts` / `gallery.ts` constants — never duplicating raw token values. |
 | `src/components/DesignSystemTooltip.astro` | Self-contained Top-Layer (`popover="manual"`) Editorial Bento Sheet component: markup, scoped styles, live CSS token resolver, viewport tier badge updater, hex copy-to-clipboard micro-interaction, hover-intent trigger wiring, outside-click/Escape dismissal, and event-propagation isolation. |
-| `src/components/Footer.astro` | Wraps `&copy; 2026 Nulo Cake.` in `<span class="footer-copy-trigger" data-ds-trigger>&copy; 2026 Nulo Cake.</span>` and renders `<DesignSystemTooltip />`. |
+| `src/components/Footer.astro` | Wraps `&copy; 2026 nulo.cake.` in `<span class="footer-copy-trigger" data-ds-trigger>&copy; 2026 nulo.cake.</span>` and renders `<DesignSystemTooltip />`. |
 | `src/components/Navigation.astro` | Replaces magic `768` viewport checks in client script with `BREAKPOINTS.mobileMax` imported from `src/config/responsive.ts` so responsive constants are genuinely shared by production code. |
 
 Files explicitly **not** modified: `src/home/snapNavigator.ts`, `src/home-v2/stackFade.ts`, `src/pages/*`, `src/layouts/Layout.astro`.
@@ -155,7 +155,7 @@ Each row renders:
 ## 6. Interaction & Lifecycle Mechanics
 
 1. **Trigger Element (`Footer.astro`):**
-   - `<span class="footer-copy-trigger" data-ds-trigger>&copy; 2026 Nulo Cake.</span>` inside `.footer-copy`.
+   - `<span class="footer-copy-trigger" data-ds-trigger>&copy; 2026 nulo.cake.</span>` inside `.footer-copy`.
    - Styled identically to surrounding `.footer-copy` text (`color: inherit; cursor: inherit;`). No visual hint, underline, or extra `Tab` stop.
 2. **Opening:**
    - **Mouse hover:** `pointerenter` (when `e.pointerType === 'mouse'`) starts a `180ms` timer; `pointerleave` before `180ms` cancels it. Once `180ms` elapses, `showPopover()` opens the sheet, resolves live CSS custom properties + viewport telemetry, and positions the sheet `12px` above the trigger (`bottom = window.innerHeight - triggerRect.top + 12`, `left` aligned to trigger left edge and clamped inside `[16px, window.innerWidth - sheetWidth - 16px]`; if space above is smaller than `260px`, falls back to `bottom: 16px`).
@@ -175,7 +175,7 @@ Each row renders:
 
 - Typecheck & Astro diagnostics (`npx astro check` and `npm run build`) pass with zero errors or warnings.
 - Manual / code verification across `/` (Home snap-active last section where footer dock slides in), `/oferta`, `/galeria`, `/o-mnie`, and `/kontakt`:
-  - Hovering `© 2026 Nulo Cake.` opens the sheet cleanly above the footer without clipping by `.home-footer-dock` (`transform`) or `.scroll-container` (`overflow-y: auto`).
+  - Hovering `© 2026 nulo.cake.` opens the sheet cleanly above the footer without clipping by `.home-footer-dock` (`transform`) or `.scroll-container` (`overflow-y: auto`).
   - Moving the mouse away leaves the tooltip open; clicking inside (specimen buttons, hex copy, internal scroll) leaves it open; clicking outside or pressing `Escape` dismisses it.
   - Scrolling with the mouse wheel inside the open tooltip on `/` (section 5) scrolls the tooltip content and does **not** trigger `snapNavigator` back to section 4.
   - Updating a CSS variable in `src/styles/global.css` immediately reflects in the tooltip's resolved values without touching tooltip code.

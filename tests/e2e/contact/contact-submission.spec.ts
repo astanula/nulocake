@@ -106,7 +106,7 @@ test.describe('Contact provider submission', () => {
       email: 'anna@example.com',
       'Wiadomość': MESSAGE_FALLBACK,
       _language: 'pl',
-      _email: { subject: 'Zapytanie o tort - Nulo Cake' },
+      _email: { subject: 'Zapytanie o tort - nulo.cake' },
     }]);
     expect(requests).toEqual([{ contentType: 'application/json', accept: 'application/json' }]);
     await expect(page.getByLabel('E-mail', { exact: true })).toHaveValue('');
@@ -161,7 +161,7 @@ test.describe('Contact provider submission', () => {
       'Smak tortu': CAKE_FLAVORS[1].name,
       Inspiracje: [uploadedImageUrl],
       _language: 'pl',
-      _email: { subject: 'Zapytanie o tort - Nulo Cake' },
+      _email: { subject: 'Zapytanie o tort - nulo.cake' },
     }]);
     await expect(page.locator('#contact-message')).toHaveValue('');
     await expect(page.locator('#contact-date')).toHaveValue('');
@@ -189,7 +189,7 @@ test.describe('Contact provider submission', () => {
       email: 'anna@example.com',
       'Wiadomość': MESSAGE_FALLBACK,
       _language: 'pl',
-      _email: { subject: 'Zapytanie o tort - Nulo Cake' },
+      _email: { subject: 'Zapytanie o tort - nulo.cake' },
     }]);
   });
 

@@ -5,28 +5,28 @@ import { navLinkSelector, testConfig } from './test-config';
 const publicPages = [
   {
     route: testConfig.routes.landing,
-    title: 'Torty na zamówienie — Krzyszkowice, Myślenice, Kraków | Nulo Cake',
+    title: 'Torty na zamówienie — Krzyszkowice, Myślenice, Kraków | nulo.cake',
     description: 'Artystyczne torty na zamówienie z domowej pracowni w Krzyszkowicach koło Myślenic. Dla klientów z Krakowa i całej Małopolski. Odbiór osobisty.',
   },
   {
     route: testConfig.routes.oferta,
-    title: 'Torty: oferta i cennik — Krzyszkowice, Myślenice, Kraków | Nulo Cake',
+    title: 'Torty: oferta i cennik — Krzyszkowice, Myślenice, Kraków | nulo.cake',
     description: 'Smaki, dekoracje i ceny tortów na zamówienie dla klientów z Krzyszkowic, Myślenic, Krakowa i okolic. Sprawdź porcje i zasady odbioru osobistego.',
   },
   {
     route: testConfig.routes.galeria,
-    title: 'Galeria tortów artystycznych | Nulo Cake',
+    title: 'Galeria tortów artystycznych | nulo.cake',
     description: 'Galeria artystycznych tortów na zamówienie. Torty weselne, urodzinowe i okolicznościowe.',
   },
   {
     route: testConfig.routes.oMnie,
-    title: 'O mnie — Nulo Cake',
-    description: 'Cześć, jestem Magda! Poznaj historię Nulo Cake — miejsca, w którym tworzę torty z dbałością o smak i każdy detal.',
+    title: 'O mnie — nulo.cake',
+    description: 'Cześć, jestem Magda! Poznaj historię nulo.cake — miejsca, w którym tworzę torty z dbałością o smak i każdy detal.',
   },
   {
     route: testConfig.routes.kontakt,
-    title: 'Kontakt i odbiór — Krzyszkowice koło Myślenic | Nulo Cake',
-    description: 'Zamów tort w Nulo Cake. Odbiór w Krzyszkowicach koło Myślenic. Zapraszam klientów z Krakowa i Małopolski. Sprawdź kontakt i dojazd.',
+    title: 'Kontakt i odbiór — Krzyszkowice koło Myślenic | nulo.cake',
+    description: 'Zamów tort w nulo.cake. Odbiór w Krzyszkowicach koło Myślenic. Zapraszam klientów z Krakowa i Małopolski. Sprawdź kontakt i dojazd.',
   },
 ] as const;
 
@@ -47,7 +47,7 @@ test('public pages have unique titles and descriptions that update during naviga
   await waitForHydration(page);
   await page.locator(navLinkSelector('oferta')).click();
   await expect(page).toHaveURL(new RegExp(`${testConfig.routes.oferta}/?$`));
-  await expect(page).toHaveTitle('Torty: oferta i cennik — Krzyszkowice, Myślenice, Kraków | Nulo Cake');
+  await expect(page).toHaveTitle('Torty: oferta i cennik — Krzyszkowice, Myślenice, Kraków | nulo.cake');
   await expect(page.locator('head meta[name="description"]')).toHaveAttribute(
     'content',
     'Smaki, dekoracje i ceny tortów na zamówienie dla klientów z Krzyszkowic, Myślenic, Krakowa i okolic. Sprawdź porcje i zasady odbioru osobistego.',
@@ -95,7 +95,7 @@ test('contact location and existing contact methods remain available around map 
     '@type': 'Bakery',
     '@id': 'https://nulocake.pl/#bakery',
     url: 'https://nulocake.pl/',
-    name: 'Nulo Cake',
+    name: 'nulo.cake',
     description: 'Domowa pracownia tortów na zamówienie w Krzyszkowicach koło Myślenic. Zapraszam klientów z Krakowa, Myślenic i pobliskich miejscowości Małopolski. Odbiór osobisty w Krzyszkowicach.',
     telephone: '+48 500 268 600',
     email: 'kontakt@nulocake.pl',

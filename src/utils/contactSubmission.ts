@@ -83,7 +83,7 @@ export async function submitContactEnquiry(
           ...formatEnquiryFields(draft),
           ...(imageUrls.length ? { Inspiracje: imageUrls } : {}),
           _language: 'pl',
-          _email: { subject: 'Zapytanie o tort - Nulo Cake' },
+          _email: { subject: 'Zapytanie o tort - nulo.cake' },
         }),
       },
       signal,

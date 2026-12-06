@@ -1,6 +1,6 @@
 # Section 0 (Hero) 0.5 WU Scroll Animation Simulation
 
-This document provides a step-by-step simulation of the GSAP scroll-driven outro animation for the Hero section (Section 0) on the NuloCake landing page. It simulates the element states at specific scroll positions, advancing by 0.5 Word Unit (WU) increments.
+This document provides a step-by-step simulation of the GSAP scroll-driven outro animation for the Hero section (Section 0) on the nulo.cake landing page. It simulates the element states at specific scroll positions, advancing by 0.5 Word Unit (WU) increments.
 
 ## Assumptions & Constants
 Based on `index.astro` and `.agents/architecture/sections-scroll-word-based.md`:

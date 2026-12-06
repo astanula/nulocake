@@ -5,7 +5,7 @@
 
 ## Goal
 
-Set up Playwright E2E testing infrastructure for the NuloCake Astro project. The immediate target is the landing page's GSAP scroll-driven animations (defined in `.agents/architecture/sections-scroll-word-based.md`), but the setup must support any future page — with or without animations.
+Set up Playwright E2E testing infrastructure for the nulo.cake Astro project. The immediate target is the landing page's GSAP scroll-driven animations (defined in `.agents/architecture/sections-scroll-word-based.md`), but the setup must support any future page — with or without animations.
 
 The infrastructure must be runnable with a single command (`npm run test:e2e`) by both humans and AI coding agents. No manual setup steps.
 
@@ -108,7 +108,7 @@ Minimal test validating infrastructure wiring:
 
 1. Navigate to `/`
 2. Call `waitForHydration()`
-3. Assert page title contains "Nulo Cake"
+3. Assert page title contains "nulo.cake"
 4. Assert `#section-hero` exists and has the `is-active` class
 5. Call `scrollToDeterministicPosition(page, 500)`
 6. Assert scroll position changed

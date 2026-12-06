@@ -9,7 +9,7 @@ test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
 async function expectOfferToFit(page: Page, fixedFooter = true) {
   const section = page.locator('.oferta-section--seasonal');
-  const image = section.getByRole('img', { name: /Oferta świąteczna Nulo Cake/ });
+  const image = section.getByRole('img', { name: /Oferta świąteczna nulo.cake/ });
   const cta = section.getByRole('link', { name: 'Zapytaj o dodatkową ofertę' });
 
   await expect(image).toBeVisible();

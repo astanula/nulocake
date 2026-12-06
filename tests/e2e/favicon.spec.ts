@@ -30,7 +30,7 @@ test('branded favicon assets are served as SVG, square PNGs and a real multi-siz
   expect(svg.status()).toBe(200);
   expect(svg.headers()['content-type']).toContain('image/svg+xml');
   const svgText = await svg.text();
-  expect(svgText).toContain('<title>Nulo Cake</title>');
+  expect(svgText).toContain('<title>nulo.cake</title>');
   expect(svgText).toContain('viewBox="0 0 512 512"');
   expect(svgText).toContain('href="data:image/png;base64,');
 

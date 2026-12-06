@@ -5,7 +5,7 @@ export const homeTestimonials = [
   },
   {
     name: 'Albert S.',
-    text: 'To co robi Nulo Cake jest niesamowite. Jeszcze nigdy nie widziałem takiego poruszenia wśród dzieci, kiedy zobaczyły tort, biegały wokół i się zachwycały. Do tej pory torty były dla mnie ciastem typu "jak dadzą to zjem", nie wiedziałem że mogą być tak smaczne, lekkie i przyjemne. Polecam całym serduszkiem! ❤️',
+    text: 'To co robi nulo.cake jest niesamowite. Jeszcze nigdy nie widziałem takiego poruszenia wśród dzieci, kiedy zobaczyły tort, biegały wokół i się zachwycały. Do tej pory torty były dla mnie ciastem typu "jak dadzą to zjem", nie wiedziałem że mogą być tak smaczne, lekkie i przyjemne. Polecam całym serduszkiem! ❤️',
   },
   {
     name: 'Aleksandra P.',

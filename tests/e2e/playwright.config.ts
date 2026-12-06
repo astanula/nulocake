@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import { testConfig } from './test-config';
 
 /**
- * Playwright E2E configuration for NuloCake.
+ * Playwright E2E configuration for nulo.cake.
  *
  * Environment variables:
  *   TEST_MODE  – "dev" (default) or "preview"

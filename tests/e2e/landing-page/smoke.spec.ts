@@ -17,8 +17,8 @@ test.describe('Landing page smoke', () => {
     // 2. Wait for Astro hydration
     await waitForHydration(page);
 
-    // 3. Assert page title contains "Nulo Cake"
-    await expect(page).toHaveTitle(/Nulo Cake/);
+    // 3. Assert page title contains "nulo.cake"
+    await expect(page).toHaveTitle(/nulo.cake/);
 
     // 4. Assert #section-hero exists and has the is-active class
     const hero = page.locator('#section-hero');

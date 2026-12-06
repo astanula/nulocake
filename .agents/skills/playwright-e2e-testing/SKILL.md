@@ -67,7 +67,7 @@ test.describe('Feature Name', () => {
     await waitForHydration(page);
 
     // 3. Initial assertions
-    await expect(page).toHaveTitle(/Nulo Cake/);
+    await expect(page).toHaveTitle(/nulo.cake/);
 
     // 4. Wait for any scroll-blocking intros to finish
     await expect(page.locator('body')).toHaveCSS('overflow', 'visible');

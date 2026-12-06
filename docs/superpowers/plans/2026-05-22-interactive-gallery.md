@@ -147,7 +147,7 @@ Replace the placeholder `<main>` block with the gallery structure. All 4 columns
 Replace everything between `<Layout>` tags (the `<Navigation />`, `<main>`, `<Footer />` block) with:
 
 ```astro
-<Layout title="Galeria — Nulo Cake" description="Galeria artystycznych tortów na zamówienie. Torty weselne, urodzinowe i okolicznościowe.">
+<Layout title="Galeria — nulo.cake" description="Galeria artystycznych tortów na zamówienie. Torty weselne, urodzinowe i okolicznościowe.">
   <Navigation />
   <main class="gallery-page" id="gallery-page">
     <div class="gallery-container" id="gallery-container">

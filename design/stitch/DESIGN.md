@@ -3,7 +3,7 @@
 ## 1. Overview & Creative North Star
 The Creative North Star for this design system is **"The Digital Gallery."** 
 
-We are not building a storefront; we are curating an exhibition of edible art. For 'Nulo Cake', the UI must act as the silent, obsidian frame that allows the vibrant artistry of the cakes to vibrate. To achieve a high-end editorial feel, we break from the rigid "Bootstrap-style" symmetry. We embrace **Intentional Asymmetry**—where text blocks and high-resolution imagery overlap, creating a sense of physical depth and motion. This system prioritizes breathing room (white space) and smooth, cinematic transitions over information density.
+We are not building a storefront; we are curating an exhibition of edible art. For 'nulo.cake', the UI must act as the silent, obsidian frame that allows the vibrant artistry of the cakes to vibrate. To achieve a high-end editorial feel, we break from the rigid "Bootstrap-style" symmetry. We embrace **Intentional Asymmetry**—where text blocks and high-resolution imagery overlap, creating a sense of physical depth and motion. This system prioritizes breathing room (white space) and smooth, cinematic transitions over information density.
 
 ## 2. Colors
 Our palette is rooted in a deep, nocturnal foundation, punctuated by a singular, electric accent that mimics the vibrancy of artisanal frosting.

@@ -6,7 +6,7 @@
 
 ## 1. Purpose
 
-Help customers start a conversation about anything Nulo Cake offers, even when
+Help customers start a conversation about anything nulo.cake offers, even when
 they do not know what they want. This is an enquiry form, not an order,
 reservation, cake configurator, or checkout.
 

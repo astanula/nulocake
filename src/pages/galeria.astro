@@ -83,7 +83,7 @@ const galleryManifest: ManifestEntry[] = (await Promise.all(manifestPromises)).s
 );
 ---
 
-<Layout title="Galeria tortów artystycznych | Nulo Cake" description="Galeria artystycznych tortów na zamówienie. Torty weselne, urodzinowe i okolicznościowe." isSubpage={true}>
+<Layout title="Galeria tortów artystycznych | nulo.cake" description="Galeria artystycznych tortów na zamówienie. Torty weselne, urodzinowe i okolicznościowe." isSubpage={true}>
   <main class="gallery-page" id="gallery-page">
     <script type="application/json" id="gallery-manifest" set:html={JSON.stringify(galleryManifest)} is:inline></script>
     <div class="gallery-container" id="gallery-container" style={`gap: ${IMAGE_GAP}; --gallery-image-radius: ${IMAGE_BORDER_RADIUS}; --gallery-fade-height: ${GALLERY_FADE_HEIGHT}; --gallery-fade-midpoint-ratio: ${GALLERY_FADE_MIDPOINT_RATIO};`}>

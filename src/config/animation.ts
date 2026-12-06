@@ -1,5 +1,5 @@
 /**
- * Shared animation constants for the NuloCake scroll-driven animation system.
+ * Shared animation constants for the nulo.cake scroll-driven animation system.
  * These are used by both the production code (src/pages/index.astro) and 
  * the E2E tests (tests/e2e) to ensure consistency.
  */
