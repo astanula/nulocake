@@ -23,6 +23,7 @@ import {
   EDGE_GUARD_MS,
 } from '../config/animation';
 import type { SectionTimeline } from './sectionTimeline';
+import { createSectionRecorder, finishSectionRestore, getInitialSection } from './sectionHistory';
 
 type Dir = 1 | -1;
 
@@ -54,7 +55,8 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
   const controller = new AbortController();
   const { signal } = controller;
 
-  let current = 0;
+  let current = getInitialSection(sections) ?? 0;
+  const recordSection = createSectionRecorder();
   let shown = -1;
   let activeOverride: number | null = null;
   let transition: gsap.core.Timeline | null = null;
@@ -67,7 +69,7 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
   const locked = () => !!transition || isMenuOpen();
 
   function resetScrollTop() {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     lastScrollY = window.scrollY;
   }
 
@@ -80,6 +82,7 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
     shown = index;
     sections.forEach((sec, i) => sec.classList.toggle('is-active', i === index));
     if (dock) dock.inert = index !== last;
+    recordSection(index);
   }
 
   function setDots(index: number) {
@@ -320,15 +323,28 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
   if (dock) footerObserver?.observe(dock);
   // ── Initial state ──────────────────────────────────
 
-  document.documentElement.classList.add(PAGE_LOCK_CLASS);
-  resetScrollTop();
-  lastNativeScroll = -Infinity;
-  if (dock) gsap.set(dock, { y: 0, yPercent: 100 });
+  function restoreSection(index: number) {
+    transition?.kill();
+    transition = null;
+    activeOverride = null;
+    current = index;
+    shown = -1;
+    document.documentElement.classList.add(PAGE_LOCK_CLASS);
+    if (dock) gsap.set(dock, { y: 0, yPercent: current === last ? 0 : 100 });
+    master.seek(rest(current));
+    applyActive();
+    finishSectionRestore();
+    resetScrollTop();
+    lastNativeScroll = -Infinity;
+    setDots(current);
+    setHint(current !== last);
+  }
+
   master.eventCallback('onUpdate', applyActive);
-  master.seek(0);
-  applyActive();
-  setDots(0);
-  setHint(current !== last);
+  restoreSection(current);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) restoreSection(getInitialSection(sections) ?? current);
+  }, { signal });
 
   return () => {
     transition?.kill();

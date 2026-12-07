@@ -592,6 +592,7 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa ofert
   import gsap from 'gsap';
   import { computeSectionData, buildSectionTimeline } from '../home/sectionTimeline';
   import { mountSnapNavigator } from '../home/snapNavigator';
+  import { getInitialSection, mountStaticSectionHistory } from '../home/sectionHistory';
 
   declare global {
     interface Window {
@@ -631,10 +632,12 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa ofert
 
     if (motionQuery.matches) {
       showStaticOferta();
+      teardownSnap = mountStaticSectionHistory(sections);
       return;
     }
 
-    sections.forEach((sec, i) => sec.classList.toggle('is-active', i === 0));
+    const initialSection = getInitialSection(sections) ?? 0;
+    sections.forEach((sec, i) => sec.classList.toggle('is-active', i === initialSection));
     const layout = computeSectionData(sections);
     layout.sectionData[0].elements.forEach((elem) => {
       gsap.set(elem.el, { clearProps: 'all' });
@@ -674,6 +677,7 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa ofert
       if (e.matches) {
         stopOfertaAnimation();
         showStaticOferta();
+        teardownSnap = mountStaticSectionHistory(gsap.utils.toArray<HTMLElement>('.oferta-section'));
       } else {
         initOfertaPage();
       }

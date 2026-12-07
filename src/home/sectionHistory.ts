@@ -1,0 +1,140 @@
+const SECTION_SELECTOR = '.hero-section, .oferta-section, .about-section';
+const STATE_KEY = 'nulocakeSection';
+
+const pageKey = (url: URL) => url.pathname + url.search;
+
+function savedSection(url: URL): number | null {
+  const saved = history.state?.[STATE_KEY];
+  return saved?.page === pageKey(url) && Number.isInteger(saved.section) && saved.section >= 0
+    ? saved.section
+    : null;
+}
+
+function hashSection(sections: HTMLElement[], url: URL): number | null {
+  if (!url.hash) return null;
+  let id: string;
+  try {
+    id = decodeURIComponent(url.hash.slice(1));
+  } catch {
+    return null;
+  }
+  const index = sections.findIndex((section) =>
+    section.id === id || Array.from(section.querySelectorAll('[id]')).some((el) => el.id === id),
+  );
+  return index < 0 ? null : index;
+}
+
+export function getInitialSection(sections: HTMLElement[]): number | null {
+  const prepared = document.documentElement.dataset.snapInitialSection;
+  if (prepared !== undefined) return prepared === 'fresh' ? null : Number(prepared);
+  const url = new URL(location.href);
+  const index = savedSection(url) ?? hashSection(sections, url);
+  return index !== null && index < sections.length ? index : null;
+}
+
+/** Keep Astro's index and scroll fields; never add an entry for a section change. */
+export function createSectionRecorder(): (section: number) => void {
+  const page = pageKey(new URL(location.href));
+  const entry = history.state?.index;
+  return (section) => {
+    // On popstate, history already points at the destination while the old DOM is alive.
+    if (history.state?.index !== entry || pageKey(new URL(location.href)) !== page) return;
+    const saved = history.state?.[STATE_KEY];
+    if (saved?.page === page && saved.section === section) return;
+    history.replaceState({ ...history.state, [STATE_KEY]: { page, section } }, '');
+  };
+}
+
+export function finishSectionRestore() {
+  document.getElementById('snap-section-bootstrap')?.remove();
+  delete document.documentElement.dataset.snapInitialSection;
+}
+
+function prepareSections(doc: Document, url: URL, restore: boolean) {
+  const sections = Array.from(doc.querySelectorAll<HTMLElement>(SECTION_SELECTOR));
+  if (!sections.length) return;
+  const candidate = (restore ? savedSection(url) : null) ?? hashSection(sections, url);
+  const index = candidate !== null && candidate < sections.length ? candidate : 0;
+  doc.documentElement.dataset.snapInitialSection = candidate !== null ? String(index) : 'fresh';
+  // A fresh Home visit keeps its server-rendered hidden state until Phase 1 starts.
+  if (candidate === null) return;
+  sections.forEach((section, i) => section.classList.toggle('is-active', i === index));
+  doc.querySelectorAll('[data-section-dot]').forEach((dot, i) => {
+    if (i === index) dot.setAttribute('aria-current', 'true');
+    else dot.removeAttribute('aria-current');
+  });
+  const last = index === sections.length - 1;
+  const dock = doc.querySelector<HTMLElement>('.home-footer-dock');
+  if (dock && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    dock.style.transform = `translateY(${last ? 0 : 100}%)`;
+    dock.inert = !last;
+  }
+  const hint = doc.querySelector<HTMLElement>('[data-scroll-hint]');
+  if (hint) {
+    hint.classList.toggle('is-hidden', last);
+    hint.inert = last;
+  }
+}
+
+export function initSectionHistory() {
+  let restoreOnSwap = false;
+  prepareSections(document, new URL(location.href), true);
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+    if (!anchor || anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self')) return;
+    const url = new URL(anchor.href);
+    if (url.origin !== location.origin || pageKey(url) !== pageKey(new URL(location.href))) return;
+    const sections = Array.from(document.querySelectorAll<HTMLElement>(SECTION_SELECTOR));
+    const index = hashSection(sections, url);
+    if (index === null) return;
+    // Same-page section links use the existing controls, not an extra history entry.
+    event.preventDefault();
+    event.stopPropagation();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      sections[index].scrollIntoView({ block: 'start', behavior: 'instant' });
+    } else {
+      document.querySelector<HTMLButtonElement>(`[data-section-dot="${index}"]`)?.click();
+    }
+  }, { capture: true });
+  document.addEventListener('astro:before-swap', (event) => {
+    restoreOnSwap = event.navigationType === 'traverse';
+  });
+  document.addEventListener('astro:after-swap', () => {
+    // Astro commits the destination URL/history after swapping the DOM, before this event.
+    prepareSections(document, new URL(location.href), restoreOnSwap);
+    const sections = Array.from(document.querySelectorAll<HTMLElement>(SECTION_SELECTOR));
+    if (!sections.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      sections[getInitialSection(sections) ?? 0].scrollIntoView({ block: 'start', behavior: 'instant' });
+    } else {
+      // Astro has just restored its pixel offset; section pages intentionally discard it.
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+  });
+}
+
+/** Reduced motion keeps normal document flow, but remembers the section, not its scroll offset. */
+export function mountStaticSectionHistory(sections: HTMLElement[]): () => void {
+  const controller = new AbortController();
+  const record = createSectionRecorder();
+  const initial = getInitialSection(sections) ?? 0;
+  finishSectionRestore();
+  sections[initial].scrollIntoView({ block: 'start', behavior: 'instant' });
+  record(initial);
+
+  const update = () => {
+    let index = 0;
+    sections.forEach((section, i) => {
+      if (section.getBoundingClientRect().top <= window.innerHeight * 0.35) index = i;
+    });
+    record(index);
+  };
+  window.addEventListener('scroll', update, { passive: true, signal: controller.signal });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      sections[getInitialSection(sections) ?? 0].scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }, { signal: controller.signal });
+  return () => controller.abort();
+}

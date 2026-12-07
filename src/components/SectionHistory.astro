@@ -1,0 +1,30 @@
+<!-- Apply a reload's saved section before the first body paint, without waiting for modules. -->
+<script is:inline>
+  {
+    const saved = history.state?.nulocakeSection;
+    if (
+      document.readyState === 'loading' &&
+      saved?.page === location.pathname + location.search &&
+      Number.isInteger(saved.section) && saved.section >= 0 &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      const style = document.createElement('style');
+      style.id = 'snap-section-bootstrap';
+      const sections = ':is(.hero-section, .oferta-section, .about-section)';
+      style.textContent = `
+        ${sections} { display: none !important; }
+        :nth-child(${saved.section + 1} of ${sections}) {
+          display: flex !important;
+          visibility: visible !important;
+        }
+      `;
+      document.head.append(style);
+    }
+  }
+</script>
+
+<script>
+  import { initSectionHistory } from '../home/sectionHistory';
+
+  initSectionHistory();
+</script>

@@ -628,6 +628,7 @@ const homeLayoutStyles = [
   } from '../config/animation';
   import { computeSectionData, buildSectionTimeline, type SectionLayout } from '../home/sectionTimeline';
   import { mountSnapNavigator } from '../home/snapNavigator';
+  import { createSectionRecorder, getInitialSection, mountStaticSectionHistory } from '../home/sectionHistory';
 
   declare global {
     interface Window {
@@ -778,6 +779,7 @@ let testimonialsAutoPlayInterval: ReturnType<typeof setInterval> | null = null;
 
     if (motionQuery.matches) {
       showStaticHome();
+      teardownSnap = mountStaticSectionHistory(sections);
       return;
     }
 
@@ -785,8 +787,10 @@ let testimonialsAutoPlayInterval: ReturnType<typeof setInterval> | null = null;
 
     const layout = computeSectionData(sections);
 
-    if (window.hasSeenIntro) {
-      sections[0].classList.add('is-active');
+    const initialSection = getInitialSection(sections);
+    if (window.hasSeenIntro || initialSection !== null) {
+      window.hasSeenIntro = true;
+      sections.forEach((section, i) => section.classList.toggle('is-active', i === (initialSection ?? 0)));
 
       layout.sectionData[0].elements.forEach(elem => {
         gsap.set(elem.el, { clearProps: 'all' });
@@ -794,6 +798,7 @@ let testimonialsAutoPlayInterval: ReturnType<typeof setInterval> | null = null;
 
       startSnapNavigation(root, layout);
     } else {
+      createSectionRecorder()(0);
       // Video-ready check: wait for metadata if video exists but isn't ready yet
       if (video && video.readyState >= 1) {
         runPhase1(layout, root);
@@ -831,9 +836,13 @@ let testimonialsAutoPlayInterval: ReturnType<typeof setInterval> | null = null;
 
   if (!window.motionQueryListenerAdded) {
     motionQuery.addEventListener('change', (e) => {
-      if (e.matches && isHomePage()) {
+      if (!isHomePage()) return;
+      if (e.matches) {
         stopHomeAnimation();
         showStaticHome();
+        teardownSnap = mountStaticSectionHistory(gsap.utils.toArray<HTMLElement>('.hero-section'));
+      } else {
+        initHomePage();
       }
     });
     window.motionQueryListenerAdded = true;

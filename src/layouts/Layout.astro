@@ -2,6 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
+import SectionHistory from '../components/SectionHistory.astro';
 import { getGlobalFontFamilies, googleFontsUrl } from '../config/fonts';
 import globalCss from '../styles/global.css?raw';
 import { withBase } from '../utils/withBase';
@@ -25,8 +26,9 @@ const canonicalUrl = new URL(canonicalPath, Astro.site);
 <!doctype html>
 <html lang="pl">
   <head>
-    <ClientRouter />
     <meta charset="utf-8" />
+    <ClientRouter />
+    <SectionHistory />
     <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href={withBase('favicon.ico')} />
     <link rel="icon" type="image/png" sizes="96x96" href={withBase('favicon.png')} />
     <link rel="icon" type="image/svg+xml" sizes="any" href={withBase('favicon.svg')} />
