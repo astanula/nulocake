@@ -54,9 +54,10 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
   const hint = root.querySelector<HTMLButtonElement>('[data-scroll-hint]');
   const controller = new AbortController();
   const { signal } = controller;
+  const pageUrl = new URL(location.href);
 
   let current = getInitialSection(sections) ?? 0;
-  const recordSection = createSectionRecorder();
+  let recordSection = createSectionRecorder(sections);
   let shown = -1;
   let activeOverride: number | null = null;
   let transition: gsap.core.Timeline | null = null;
@@ -342,6 +343,12 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
 
   master.eventCallback('onUpdate', applyActive);
   restoreSection(current);
+  window.addEventListener('popstate', (event) => {
+    if (!event.state || location.pathname !== pageUrl.pathname || location.search !== pageUrl.search) return;
+    // Astro can traverse same-page fragments without swapping or remounting this navigator.
+    recordSection = createSectionRecorder(sections);
+    restoreSection(getInitialSection(sections) ?? 0);
+  }, { signal });
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) restoreSection(getInitialSection(sections) ?? current);
   }, { signal });

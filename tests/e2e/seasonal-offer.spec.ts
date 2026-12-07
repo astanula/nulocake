@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures/base-fixture';
 import { waitForHydration } from './helpers/hydration';
+import { useFallbackFonts } from './helpers/fonts';
 import { scrollToDeterministicPosition } from './helpers/scroll';
 import { testConfig } from './test-config';
 import { TIER_MIN_WIDTH_PX } from '../../src/config/responsive';
@@ -74,7 +75,8 @@ const viewports = [
 ];
 
 for (const viewport of viewports) {
-  test(`lays out the uncropped seasonal offer and CTA at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+  test(`lays out the uncropped seasonal offer and CTA at ${viewport.width}x${viewport.height}`, async ({ page, context }) => {
+    await useFallbackFonts(context);
     await page.setViewportSize(viewport);
     await page.goto(testConfig.routes.oferta);
     await waitForHydration(page);

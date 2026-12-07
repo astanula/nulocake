@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures/base-fixture';
 import { testConfig, navLinkSelector } from './test-config';
-import { waitForHydration } from './helpers/hydration';
+import { waitForAstroPageLoad, waitForHydration } from './helpers/hydration';
 import { scrollToDeterministicPosition } from './helpers/scroll';
 
 const snapPages = [
@@ -15,6 +15,9 @@ async function expectSection(page: Page, section: string, index: number) {
   await expect(page.locator(`${section}.is-active`)).toHaveCount(1);
   await expect(page.locator(section).nth(index)).toHaveClass(/is-active/);
   await expect(page.locator('[data-section-dot]').nth(index)).toHaveAttribute('aria-current', 'true');
+  const anchor = await page.locator(section).nth(index)
+    .evaluate((element: HTMLElement) => element.dataset.sectionAnchor ?? element.id);
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe(index === 0 ? '' : `#${anchor}`);
   await expect.poll(() => page.locator(section).nth(index).locator('.word, .blur-in')
     .evaluateAll((elements) => elements.every((element) => {
       const style = getComputedStyle(element);
@@ -31,9 +34,7 @@ async function chooseSection(page: Page, section: string, index: number) {
 }
 
 async function followNav(page: Page, route: keyof typeof testConfig.routes) {
-  const loaded = page.evaluate(() => new Promise<void>((resolve) => {
-    document.addEventListener('astro:page-load', () => resolve(), { once: true });
-  }));
+  const loaded = waitForAstroPageLoad(page);
   await page.locator(navLinkSelector(route)).click();
   await loaded;
   await expect(page).toHaveURL(new RegExp(`${testConfig.routes[route]}/?$`));
@@ -54,14 +55,12 @@ for (const { name, route, section } of snapPages) {
       expect(await page.evaluate(() => history.length)).toBe(index === 0 ? length : length + 1);
       expect(await page.evaluate(() => history.state.index)).toBe(entry);
       await followNav(page, 'kontakt');
-      await page.goBack();
-      await waitForHydration(page);
+      await Promise.all([waitForAstroPageLoad(page), page.goBack()]);
       await expectSection(page, section, index);
-      await page.goForward();
-      await waitForHydration(page);
+      // The URL changes on popstate, before Astro has swapped and initialized the destination.
+      await Promise.all([waitForAstroPageLoad(page), page.goForward()]);
       await expect(page).toHaveURL(new RegExp(`${testConfig.routes.kontakt}/?$`));
-      await page.goBack();
-      await waitForHydration(page);
+      await Promise.all([waitForAstroPageLoad(page), page.goBack()]);
       await expectSection(page, section, index);
     }
   });
@@ -167,12 +166,26 @@ test('an explicit link to the current page resets its section', async ({ page })
   await chooseSection(page, '.oferta-section', 2);
   await followNav(page, 'oferta');
   await expectSection(page, '.oferta-section', 0);
+  await chooseSection(page, '.oferta-section', 3);
+
+  // The two visits now differ only by fragment; Astro may traverse them without a DOM swap.
+  await page.goBack();
+  await waitForHydration(page);
+  await expectSection(page, '.oferta-section', 2);
+  await page.goForward();
+  await waitForHydration(page);
+  await expectSection(page, '.oferta-section', 3);
+  await chooseSection(page, '.oferta-section', 1);
+  await page.reload();
+  await waitForHydration(page);
+  await expectSection(page, '.oferta-section', 1);
 });
 
-test('direct section links select the target and reload remembers later section changes rather than the original hash', async ({ page }) => {
+test('direct section links select the target and the address follows later section changes through reload', async ({ page }) => {
   await page.goto(`${testConfig.routes.landing}#section-story`);
   await waitForHydration(page);
   await expectSection(page, '.hero-section', 1);
+  await expect(page).toHaveURL(/#sztuka$/);
   await chooseSection(page, '.hero-section', 2);
   await page.reload();
   await waitForHydration(page);
@@ -180,10 +193,10 @@ test('direct section links select the target and reload remembers later section 
 
   await followNav(page, 'oMnie');
   await page.locator('.nav-logo').evaluate((element) => {
-    (element as HTMLAnchorElement).hash = 'section-story';
+    (element as HTMLAnchorElement).hash = 'sztuka';
   });
   await page.locator('.nav-logo').click();
-  await expect(page).toHaveURL(/#section-story$/);
+  await expect(page).toHaveURL(/#sztuka$/);
   await waitForHydration(page);
   await expectSection(page, '.hero-section', 1);
 });
@@ -212,7 +225,7 @@ test('a same-page section link selects its target without adding a history entry
   await expectSection(page, '.hero-section', 0);
   const length = await page.evaluate(() => history.length);
   await page.locator('#cta-oferta').evaluate((element) => {
-    (element as HTMLAnchorElement).href = '#section-gallery';
+    (element as HTMLAnchorElement).href = '#galeria';
   });
   await page.locator('#cta-oferta').click();
   await expectSection(page, '.hero-section', 2);

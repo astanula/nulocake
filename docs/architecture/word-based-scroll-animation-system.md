@@ -280,10 +280,13 @@ Sections never use inner scroll containers (`overflow-y: auto`). When the active
 ### Section History
 
 - `src/home/sectionHistory.ts` stores the visible section index in `history.state.nulocakeSection`, alongside Astro's existing fields. Section changes use `replaceState`, never `pushState`, so they do not add browser history entries.
+- The same write synchronizes the URL fragment with the visible section's `data-section-anchor` or HTML `id`, preserving query parameters and existing history state without triggering native anchor scrolling. Section 0 keeps the short page URL without a fragment; explicit links to its anchor are still accepted.
+- Home uses `strona-glowna`, `sztuka`, `galeria`, `opinie`, and `zamow`. Oferta uses `smaki`, `dekoracje`, `porcje-i-cennik`, `dodatkowa-oferta`, and `jak-zamowic`; O mnie uses `poznaj-mnie` and `dopasowany-tort`. Previous fragments remain valid via the space-separated `data-section-alias` list or the existing English HTML IDs on Home and are normalized to the current URL.
 - Back, Forward, and reload restore the section for that individual history entry, at its fully visible timeline rest position without an intro. The window starts at the top of that section; pixel offsets inside sections are deliberately discarded.
 - A normal link starts a fresh visit at section 0, unless its hash identifies a section or an element inside one. On a subsequent reload/history traversal, the saved section takes precedence over the original hash.
 - At `astro:after-swap`, after Astro commits the destination document, URL, and history entry, the section, dots, hint, and footer are prepared before the new view is painted and before `astro:page-load` initializes animations. `SectionHistory.astro` applies a saved reload section before the first body paint; the temporary stylesheet is removed after initialization.
 - Recorders check both page identity and Astro's entry index to avoid overwriting the destination's state while the outgoing DOM is still alive during a history traversal.
+- For same-page `popstate` traversals, both navigators restore immediately and bind their recorder to the destination entry. This also covers Astro's fragment-only history path, which does not swap the DOM or emit `astro:page-load`.
 - Reduced motion retains static document flow and records the section based on native scrolling, restoring its start rather than a pixel offset. Native back-forward cache restores also reset the section position.
 
 ## GSAP Implementation Mapping

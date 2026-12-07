@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { test, expect } from '../fixtures/base-fixture';
 import { testConfig, navLinkSelector } from '../test-config';
 import { waitForHydration } from '../helpers/hydration';
+import { useFallbackFonts } from '../helpers/fonts';
 import { CAKE_FLAVORS } from '../../../src/config/cakeFlavors';
 import { MESSAGE_FALLBACK } from '../../../src/config/contact';
 import { EMAIL_SUBMIT_EVENT } from '../../../src/utils/contactEnquiry';
@@ -429,7 +430,8 @@ test.describe('Contact enquiry form', () => {
     await expect(summary).toHaveText(`Smak tortu: ${CAKE_FLAVORS[0].name}`, { useInnerText: true });
   });
 
-  test('flavour dropdown closes on Escape and outside click without losing selection', async ({ page }) => {
+  test('flavour dropdown closes on Escape and outside click without losing selection', async ({ page, context }) => {
+    await useFallbackFonts(context);
     await openContactPage(page);
     const dropdown = page.locator('.flavor-dropdown');
     const summary = dropdown.locator('summary');

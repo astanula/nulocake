@@ -1,6 +1,7 @@
 import { test, expect } from '../fixtures/base-fixture';
 import { testConfig, navLinkSelector } from '../test-config';
-import { waitForHydration } from '../helpers/hydration';
+import { waitForAstroPageLoad, waitForHydration } from '../helpers/hydration';
+import { useFallbackFonts } from '../helpers/fonts';
 import { TIER_MIN_WIDTH_PX } from '../../../src/config/responsive';
 
 test.describe('Mobile current-page indicator', () => {
@@ -140,25 +141,33 @@ test.describe('Mobile current-page indicator', () => {
     expect(await page.locator('#main-nav').evaluate((nav) => nav.clientHeight)).toBe(navHeight);
   });
 
-  test('updates after menu navigation, reload, and browser history', async ({ page }) => {
+  test('updates after menu navigation, reload, and browser history', async ({ page, context }) => {
+    await useFallbackFonts(context);
     await page.goto(testConfig.routes.oferta);
     await waitForHydration(page);
+    const indicator = page.locator('.nav-current-page');
+    await expect(indicator).toHaveText('Oferta');
+
     await page.locator('#nav-toggle').click();
-    await page.locator(navLinkSelector('galeria')).click();
-    await page.waitForURL(`**${testConfig.routes.galeria}`);
-    await waitForHydration(page);
-    await expect(page.locator('.nav-current-page')).toHaveText('Galeria');
+    await Promise.all([
+      waitForAstroPageLoad(page),
+      page.locator(navLinkSelector('galeria')).click(),
+    ]);
+    await expect(page).toHaveURL(testConfig.routes.galeria);
+    await expect(indicator).toHaveText('Galeria');
 
     await page.reload();
     await waitForHydration(page);
-    await expect(page.locator('.nav-current-page')).toHaveText('Galeria');
+    await expect(page).toHaveURL(testConfig.routes.galeria);
+    await expect(indicator).toHaveText('Galeria');
 
+    // Traversal after a reload may replace the document rather than use Astro's router.
     await page.goBack();
-    await waitForHydration(page);
-    await expect(page.locator('.nav-current-page')).toHaveText('Oferta');
+    await expect(page).toHaveURL(testConfig.routes.oferta);
+    await expect(indicator).toHaveText('Oferta');
 
     await page.goForward();
-    await waitForHydration(page);
-    await expect(page.locator('.nav-current-page')).toHaveText('Galeria');
+    await expect(page).toHaveURL(testConfig.routes.galeria);
+    await expect(indicator).toHaveText('Galeria');
   });
 });

@@ -32,6 +32,11 @@ site controls. Startup can take longer, and dependencies discovered later
 can still trigger re-optimization. `TEST_MODE=preview` uses a production build
 instead and does not use this test dev-server cache.
 
+Tests that do not require the production font files can use
+`useFallbackFonts(context)` before navigation. It serves an empty Google Fonts
+stylesheet for all tabs in that context, avoiding a live CDN dependency while
+still allowing the browser to finish loading and Astro to initialize normally.
+
 ### Run single test by exact name
 `npx playwright test -g "^exact test name$" --config=tests/e2e/playwright.config.ts`
 

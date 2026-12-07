@@ -1,6 +1,13 @@
 import type { Page } from '@playwright/test';
 import { testConfig } from '../test-config';
 
+/** Subscribe before an Astro client-side navigation that swaps the document. */
+export function waitForAstroPageLoad(page: Page): Promise<void> {
+  return page.evaluate(() => new Promise<void>((resolve) => {
+    document.addEventListener('astro:page-load', () => resolve(), { once: true });
+  }));
+}
+
 /**
  * Waits for Astro hydration to complete.
  *

@@ -2,6 +2,7 @@ const SECTION_SELECTOR = '.hero-section, .oferta-section, .about-section';
 const STATE_KEY = 'nulocakeSection';
 
 const pageKey = (url: URL) => url.pathname + url.search;
+const sectionAnchor = (section: HTMLElement) => section.dataset.sectionAnchor ?? section.id;
 
 function savedSection(url: URL): number | null {
   const saved = history.state?.[STATE_KEY];
@@ -19,7 +20,9 @@ function hashSection(sections: HTMLElement[], url: URL): number | null {
     return null;
   }
   const index = sections.findIndex((section) =>
-    section.id === id || Array.from(section.querySelectorAll('[id]')).some((el) => el.id === id),
+    sectionAnchor(section) === id || section.id === id ||
+    section.dataset.sectionAlias?.split(/\s+/).includes(id) ||
+    Array.from(section.querySelectorAll('[id]')).some((el) => el.id === id),
   );
   return index < 0 ? null : index;
 }
@@ -33,15 +36,20 @@ export function getInitialSection(sections: HTMLElement[]): number | null {
 }
 
 /** Keep Astro's index and scroll fields; never add an entry for a section change. */
-export function createSectionRecorder(): (section: number) => void {
+export function createSectionRecorder(sections: HTMLElement[]): (section: number) => void {
   const page = pageKey(new URL(location.href));
   const entry = history.state?.index;
   return (section) => {
+    const target = sections[section];
+    if (!target) return;
+    const url = new URL(location.href);
     // On popstate, history already points at the destination while the old DOM is alive.
-    if (history.state?.index !== entry || pageKey(new URL(location.href)) !== page) return;
+    if (history.state?.index !== entry || pageKey(url) !== page) return;
+    // The first section keeps the page's short URL; other sections have shareable fragments.
+    url.hash = section === 0 ? '' : sectionAnchor(target);
     const saved = history.state?.[STATE_KEY];
-    if (saved?.page === page && saved.section === section) return;
-    history.replaceState({ ...history.state, [STATE_KEY]: { page, section } }, '');
+    if (saved?.page === page && saved.section === section && url.href === location.href) return;
+    history.replaceState({ ...history.state, [STATE_KEY]: { page, section } }, '', url);
   };
 }
 
@@ -117,11 +125,15 @@ export function initSectionHistory() {
 /** Reduced motion keeps normal document flow, but remembers the section, not its scroll offset. */
 export function mountStaticSectionHistory(sections: HTMLElement[]): () => void {
   const controller = new AbortController();
-  const record = createSectionRecorder();
-  const initial = getInitialSection(sections) ?? 0;
-  finishSectionRestore();
-  sections[initial].scrollIntoView({ block: 'start', behavior: 'instant' });
-  record(initial);
+  const page = pageKey(new URL(location.href));
+  let record = createSectionRecorder(sections);
+  const restore = () => {
+    const initial = getInitialSection(sections) ?? 0;
+    finishSectionRestore();
+    sections[initial].scrollIntoView({ block: 'start', behavior: 'instant' });
+    record(initial);
+  };
+  restore();
 
   const update = () => {
     let index = 0;
@@ -131,10 +143,13 @@ export function mountStaticSectionHistory(sections: HTMLElement[]): () => void {
     record(index);
   };
   window.addEventListener('scroll', update, { passive: true, signal: controller.signal });
+  window.addEventListener('popstate', (event) => {
+    if (!event.state || pageKey(new URL(location.href)) !== page) return;
+    record = createSectionRecorder(sections);
+    restore();
+  }, { signal: controller.signal });
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted) {
-      sections[getInitialSection(sections) ?? 0].scrollIntoView({ block: 'start', behavior: 'instant' });
-    }
+    if (event.persisted) restore();
   }, { signal: controller.signal });
   return () => controller.abort();
 }

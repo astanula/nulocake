@@ -2,6 +2,7 @@ import { test, expect } from '../fixtures/base-fixture';
 import { testConfig, navLinkSelector } from '../test-config';
 import { waitForHydration } from '../helpers/hydration';
 import { expectControlsRowAbove } from '../helpers/carousel-controls';
+import { useFallbackFonts } from '../helpers/fonts';
 import { TIER_MIN_WIDTH_PX } from '../../../src/config/responsive';
 
 test.describe('Home gallery controls', () => {
@@ -76,11 +77,10 @@ test.describe('Home gallery controls', () => {
     await expect(prev).toHaveAttribute('aria-disabled', 'true');
   });
 
-  test('shows one dot per arrow step in a centered row above the photos', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    const dotCounts: number[] = [];
-
-    for (const width of [360, TIER_MIN_WIDTH_PX.tablet, TIER_MIN_WIDTH_PX.desktop]) {
+  for (const width of [360, TIER_MIN_WIDTH_PX.tablet, TIER_MIN_WIDTH_PX.desktop]) {
+    test(`shows one dot per arrow step in a centered row above the photos at ${width}px`, async ({ page, context }) => {
+      await useFallbackFonts(context);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.setViewportSize({ width, height: 800 });
       await page.goto(testConfig.routes.landing);
       await waitForHydration(page);
@@ -103,9 +103,10 @@ test.describe('Home gallery controls', () => {
       await dots.first().click();
       await expect(dots.first()).toHaveAttribute('aria-current', 'true');
       await expect(prev).toHaveAttribute('aria-disabled', 'true');
-      dotCounts.push(count);
-    }
-
-    expect(dotCounts[0]).toBeGreaterThan(dotCounts[2]);
-  });
+      if (width === 360) {
+        await page.setViewportSize({ width: TIER_MIN_WIDTH_PX.desktop, height: 800 });
+        await expect.poll(() => dots.count()).toBeLessThan(count);
+      }
+    });
+  }
 });

@@ -1,6 +1,7 @@
 import { test, expect } from '../fixtures/base-fixture';
 import { testConfig } from '../test-config';
 import { waitForHydration } from '../helpers/hydration';
+import { useFallbackFonts } from '../helpers/fonts';
 import { Section0Simulation } from './section-0-simulation';
 import {
   computeExpectedStates,
@@ -18,7 +19,8 @@ const backwardCheckpoints = forwardCheckpoints
 test.describe('Section 0 (Hero) Snap Transition WU Cascade', () => {
   let hero: Section0Simulation;
 
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ page, context }) => {
+    await useFallbackFonts(context);
     await page.setViewportSize({ width: 1280, height: 900 });
     hero = new Section0Simulation(page);
     await page.goto(testConfig.routes.landing);
