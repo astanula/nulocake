@@ -38,3 +38,17 @@ Read `docs/architecture/word-based-scroll-animation-system.md` before changing s
 ## Testing
 
 NEVER run the tests by yourself unless I ask you to. When running or writing tests please check `docs/testing.md` for details.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are tracked as local Markdown in `.scratch/`. See `docs/agents/issue-tracker.md` before reading or publishing tickets and specs.
+
+### Triage labels
+
+Triage uses the five default state labels. See `docs/agents/triage-labels.md` when reading or setting a triage state.
+
+### Domain docs
+
+Single-context: see `docs/agents/domain.md` for how to use the root glossary and ADRs.
