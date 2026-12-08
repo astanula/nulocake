@@ -67,7 +67,8 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
   const wheel = { last: -Infinity, y: 0, scrolled: false, done: false };
   let touch: { x: number; y: number; distance: number; direction: Dir | 0; blocked: boolean } | null = null;
 
-  const locked = () => !!transition || isMenuOpen();
+  const isModalOpen = () => Boolean(document.querySelector('dialog:modal'));
+  const locked = () => !!transition || isMenuOpen() || isModalOpen();
 
   function resetScrollTop() {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -104,7 +105,7 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
   // ── Transition ─────────────────────────────────────
 
   function goTo(to: number) {
-    if (transition || to === current || to < 0 || to > last) return;
+    if (transition || isModalOpen() || to === current || to < 0 || to > last) return;
 
     const from = current;
     const focused = document.activeElement;
@@ -268,7 +269,7 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
   window.addEventListener('touchcancel', endTouch, touchEndOptions);
 
   document.addEventListener('keydown', (e) => {
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || isMenuOpen()) return;
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || isMenuOpen() || isModalOpen()) return;
     const el = e.target as HTMLElement;
     if (el.isContentEditable || el.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
 

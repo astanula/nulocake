@@ -98,6 +98,9 @@ export const PREVIEW_PEEK_HEIGHT_RATIO = 0.6;
 /** Gap between a peek's outer edge and the arrow. */
 export const PREVIEW_ARROW_GAP = '0.5rem';
 
+/** Distance (CSS px) around visible preview elements where clicks do not dismiss. */
+export const PREVIEW_DISMISS_BUFFER_PX = 12;
+
 /** `::backdrop` blur radius. */
 export const PREVIEW_BACKDROP_BLUR = '20px';
 

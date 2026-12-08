@@ -1,10 +1,10 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import GalleryPreview from '../components/gallery/GalleryPreview.astro';
 import { GALLERY_IMAGE_DESCRIPTIONS } from '../config/galleryDescriptions';
 
-import { COLUMN_SPEEDS, IMAGE_GAP, IMAGE_BORDER_RADIUS, GALLERY_IMAGE_SIZES, GALLERY_FADE_HEIGHT, GALLERY_FADE_MIDPOINT_RATIO, PREVIEW_MAX_WIDTH, PREVIEW_THUMB_RES, PREVIEW_PEEK_RES } from '../config/gallery';
+import { COLUMN_SPEEDS, IMAGE_GAP, IMAGE_BORDER_RADIUS, GALLERY_IMAGE_SIZES, GALLERY_FADE_HEIGHT, GALLERY_FADE_MIDPOINT_RATIO } from '../config/gallery';
 
 // ── Fetch all gallery images at build time ──────────────
 const imageModules = import.meta.glob<{ default: ImageMetadata }>(
@@ -40,52 +40,10 @@ const columns: GalleryImage[][] = [[], [], [], []];
 allImages.forEach((img, i) => {
   columns[i % 4].push(img);
 });
-
-// ── Build the preview manifest (sorted by data-original-index) ──
-type ManifestEntry = {
-  index: number;
-  alt: string;
-  gridSrc: string;
-  thumbSrc: string;
-  peekSrc: string;
-  previewSrc: string;
-};
-
-const manifestPromises: Promise<ManifestEntry>[] = [];
-columns.forEach((colImages, colIndex) => {
-  colImages.forEach((img, imgIndex) => {
-    const index = imgIndex * 4 + colIndex;
-    const alt = img.alt;
-    const src = img.src;
-    manifestPromises.push(
-      (async () => {
-        const [grid, thumb, peek, preview] = await Promise.all([
-          getImage({ src, width: 500, format: 'webp' }),
-          getImage({ src, width: PREVIEW_THUMB_RES, format: 'webp' }),
-          getImage({ src, width: PREVIEW_PEEK_RES, format: 'webp' }),
-          getImage({ src, width: Math.min(src.width, PREVIEW_MAX_WIDTH), format: 'webp' }),
-        ]);
-        return {
-          index,
-          alt,
-          gridSrc: grid.src,
-          thumbSrc: thumb.src,
-          peekSrc: peek.src,
-          previewSrc: preview.src,
-        };
-      })()
-    );
-  });
-});
-
-const galleryManifest: ManifestEntry[] = (await Promise.all(manifestPromises)).sort(
-  (a, b) => a.index - b.index
-);
 ---
 
 <Layout title="Galeria tortów artystycznych | nulo.cake" description="Galeria artystycznych tortów na zamówienie. Torty weselne, urodzinowe i okolicznościowe." isSubpage={true}>
   <main class="gallery-page" id="gallery-page">
-    <script type="application/json" id="gallery-manifest" set:html={JSON.stringify(galleryManifest)} is:inline></script>
     <div class="gallery-container" id="gallery-container" style={`gap: ${IMAGE_GAP}; --gallery-image-radius: ${IMAGE_BORDER_RADIUS}; --gallery-fade-height: ${GALLERY_FADE_HEIGHT}; --gallery-fade-midpoint-ratio: ${GALLERY_FADE_MIDPOINT_RATIO};`}>
       {columns.map((colImages, colIndex) => (
         <div
@@ -98,7 +56,7 @@ const galleryManifest: ManifestEntry[] = (await Promise.all(manifestPromises)).s
             {/* Original set */}
             <div class="gallery-set-original" style={`gap: ${IMAGE_GAP}; padding-bottom: ${IMAGE_GAP};`}>
               {colImages.map((img, imgIndex) => (
-                <div class="gallery-image-wrapper" data-original-index={imgIndex * 4 + colIndex} tabindex="-1">
+                <div class="gallery-image-wrapper" data-original-index={imgIndex * 4 + colIndex} data-gallery-preview-index={imgIndex * 4 + colIndex} tabindex="-1">
                   <Image
                     src={img.src}
                     alt={img.alt}
@@ -129,7 +87,7 @@ const galleryManifest: ManifestEntry[] = (await Promise.all(manifestPromises)).s
         </div>
       ))}
     </div>
-    <GalleryPreview />
+    <GalleryPreview images={allImages} gridWidth={500} focusLastViewed />
   </main>
 </Layout>
 
@@ -825,46 +783,12 @@ const galleryManifest: ManifestEntry[] = (await Promise.all(manifestPromises)).s
       }, { signal });
     }
 
-    // ── Preview: unified click handler (all pointer types) ──
-    const previewManifest = (() => {
-      const el = document.getElementById('gallery-manifest');
-      if (!el?.textContent) return [] as { index: number; previewSrc: string }[];
-      try {
-        return JSON.parse(el.textContent) as { index: number; previewSrc: string }[];
-      } catch {
-        return [] as { index: number; previewSrc: string }[];
-      }
-    })();
-
-    container.addEventListener(
-      'click',
-      (e: MouseEvent) => {
-        const wrapper = (e.target as HTMLElement).closest(
-          '.gallery-image-wrapper'
-        ) as HTMLElement | null;
-        if (!wrapper) return;
-
-        const raw = wrapper.dataset.originalIndex;
-        const index = raw != null ? parseInt(raw, 10) : NaN;
-        // Guard: duplicates only get the attribute at runtime; ignore if unresolved.
-        if (Number.isNaN(index)) return;
-
-        e.preventDefault();
-
+    document.addEventListener(
+      'gallery:preview-opening',
+      () => {
         // Resume-free float cancel, then pause FIRST (synchronously).
         cancelActiveFloat();
         pauseGallery();
-
-        // Kick off HQ decode for the clicked index immediately (spec §4 Loading).
-        const entry = previewManifest.find((m) => m.index === index);
-        if (entry) {
-          const pre = new Image();
-          pre.src = entry.previewSrc;
-        }
-
-        document.dispatchEvent(
-          new CustomEvent('gallery:open-preview', { detail: { index } })
-        );
       },
       { signal }
     );

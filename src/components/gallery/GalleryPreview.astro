@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import {
   PREVIEW_MARGIN_TOP,
   PREVIEW_MARGIN_BOTTOM,
@@ -16,7 +17,27 @@ import {
   PREVIEW_ARROW_GAP,
   PREVIEW_BACKDROP_BLUR,
   PREVIEW_BACKDROP_DIM,
+  PREVIEW_MAX_WIDTH,
+  PREVIEW_THUMB_RES,
+  PREVIEW_PEEK_RES,
 } from '../../config/gallery';
+
+interface Props {
+  images: readonly { src: ImageMetadata; alt: string }[];
+  gridWidth: number;
+  focusLastViewed?: boolean;
+}
+
+const { images, gridWidth, focusLastViewed = false } = Astro.props;
+const manifest = await Promise.all(images.map(async ({ src, alt }, index) => {
+  const [grid, thumb, peek, preview] = await Promise.all([
+    getImage({ src, width: gridWidth, format: 'webp' }),
+    getImage({ src, width: PREVIEW_THUMB_RES, format: 'webp' }),
+    getImage({ src, width: PREVIEW_PEEK_RES, format: 'webp' }),
+    getImage({ src, width: Math.min(src.width, PREVIEW_MAX_WIDTH), format: 'webp' }),
+  ]);
+  return { index, alt, gridSrc: grid.src, thumbSrc: thumb.src, peekSrc: peek.src, previewSrc: preview.src };
+}));
 
 const styleVars = [
   `--gp-margin-top: ${PREVIEW_MARGIN_TOP}`,
@@ -41,9 +62,11 @@ const styleVars = [
 <dialog
   id="gallery-preview"
   class="gallery-preview"
-  aria-roledescription="Podgląd galerii"
+  aria-label="Podgląd galerii"
+  data-focus-last-viewed={focusLastViewed ? '' : undefined}
   style={styleVars}
 >
+  <script type="application/json" id="gallery-manifest" set:html={JSON.stringify(manifest).replace(/</g, '\\u003c')} is:inline></script>
   <button type="button" class="gp-close" aria-label="Zamknij podgląd">
     <span aria-hidden="true">&#10005;</span>
   </button>
@@ -79,6 +102,15 @@ const styleVars = [
 </dialog>
 
 <style>
+  :global(html:has(body:not(.scroll-layout-active) #gallery-preview[open])) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  :global(.scroll-container:has(#gallery-preview[open])) {
+    overflow: hidden;
+  }
+
   .gallery-preview {
     padding: 0;
     margin: 0;
@@ -248,7 +280,7 @@ const styleVars = [
     cursor: pointer;
     transition: background-color 0.2s ease, opacity 0.2s ease;
   }
-  .gp-arrow:hover { background: var(--color-surface-container-high); }
+  .gp-arrow:enabled:hover { background: var(--color-surface-container-high); }
   .gp-arrow:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
   .gp-arrow-prev {
     left: max(0px, calc(var(--gp-frame-left) - var(--gp-peek-w) - var(--gp-arrow-gap) - var(--gp-arrow-size)));
@@ -256,7 +288,7 @@ const styleVars = [
   .gp-arrow-next {
     right: max(0px, calc(var(--gp-frame-right) - var(--gp-peek-w) - var(--gp-arrow-gap) - var(--gp-arrow-size)));
   }
-  .gp-arrow.is-disabled { opacity: 0.25; pointer-events: none; }
+  .gp-arrow:disabled { opacity: 0.25; cursor: default; }
 
   .gp-strip {
     position: absolute;
@@ -305,10 +337,13 @@ const styleVars = [
 <script>
   import gsap from 'gsap';
   import {
+    PREVIEW_DISMISS_BUFFER_PX,
     PREVIEW_OPEN_DURATION,
     PREVIEW_OPEN_START_SCALE,
     PREVIEW_OPEN_EASE,
   } from '../../config/gallery';
+
+  const PREVIEW_CONTENT_SELECTOR = '.gp-hero, .gp-peek:not(.is-hidden), .gp-counter, button:not(.is-empty)';
 
   type ManifestEntry = {
     index: number;
@@ -340,7 +375,9 @@ const styleVars = [
   let heroFrameEl: HTMLElement | null = null;
   let frameObserver: ResizeObserver | null = null;
   let previewController: AbortController | null = null;
-  let lastOpenedIndex = 0;
+  let opener: HTMLElement | null = null;
+  let backTarget: { href: string; index: unknown } | null = null;
+  let closeRequested = false;
   let heroSwapToken = 0;
 
   function prefersReducedMotion(): boolean {
@@ -399,7 +436,7 @@ const styleVars = [
     if (!entry || !heroEl) return;
     state.current = index;
 
-    // Hero: show the best immediately-available source (grid res); HQ swap comes in Task 8.
+    // Show the grid source while the full-size image decodes.
     heroEl.src = entry.gridSrc;
     heroEl.setAttribute('aria-label', entry.alt);
 
@@ -420,8 +457,8 @@ const styleVars = [
     }
 
     // Arrows: disabled at ends.
-    arrowPrevEl?.classList.toggle('is-disabled', !prev);
-    arrowNextEl?.classList.toggle('is-disabled', !next);
+    if (arrowPrevEl) arrowPrevEl.disabled = !prev;
+    if (arrowNextEl) arrowNextEl.disabled = !next;
 
     // Thumb strip: slots [i-2 .. i+2].
     thumbEls.forEach((thumb) => {
@@ -445,32 +482,37 @@ const styleVars = [
   }
 
   function goTo(index: number): void {
-    if (!state.isOpen) return;
+    if (!state.isOpen || state.isClosing) return;
     if (index < 0 || index >= state.total || index === state.current) return;
     const dir = index > state.current ? 1 : -1;
     render(index);
-    lastOpenedIndex = index;
     preload(index + dir);
   }
 
   function goPrev(): void { goTo(state.current - 1); }
   function goNext(): void { goTo(state.current + 1); }
 
-  function lockScroll(): void {
-    const sc = document.querySelector('.scroll-container') as HTMLElement | null;
-    if (sc) sc.style.overflow = 'hidden';
-  }
+  function onBackdropClick(e: MouseEvent): void {
+    if (!dialog || !(e.target instanceof Element) || e.target.closest(PREVIEW_CONTENT_SELECTOR)) return;
 
-  function unlockScroll(): void {
-    const sc = document.querySelector('.scroll-container') as HTMLElement | null;
-    if (sc) sc.style.overflow = '';
+    // Ignore near misses without expanding the controls' actual hit targets.
+    const buffer = PREVIEW_DISMISS_BUFFER_PX;
+    for (const element of dialog.querySelectorAll(PREVIEW_CONTENT_SELECTOR)) {
+      const { left, right, top, bottom, width, height } = element.getBoundingClientRect();
+      if (width > 0 && height > 0 &&
+        e.clientX >= left - buffer && e.clientX <= right + buffer &&
+        e.clientY >= top - buffer && e.clientY <= bottom + buffer) return;
+    }
+    requestClose();
   }
 
   function restoreFocus(): void {
-    const target = document.querySelector(
-      `.gallery-set-original .gallery-image-wrapper[data-original-index="${lastOpenedIndex}"]`
-    ) as HTMLElement | null;
-    (target ?? document.body).focus?.();
+    const lastViewed = dialog?.hasAttribute('data-focus-last-viewed')
+      ? document.querySelector<HTMLElement>(
+        `[data-gallery-preview-index="${state.current}"]:not([aria-hidden="true"])`,
+      )
+      : null;
+    (lastViewed ?? opener ?? document.body).focus({ preventScroll: !lastViewed });
   }
 
   /**
@@ -478,8 +520,10 @@ const styleVars = [
    * history so DOM + history stay in lockstep (spec §6).
    */
   function requestClose(): void {
-    if (!state.isOpen || state.isClosing) return;
-    history.back(); // → popstate → runCloseTeardown()
+    if (!state.isOpen || state.isClosing || closeRequested) return;
+    closeRequested = true;
+    if (history.state?.galleryPreview) history.back();
+    else runCloseTeardown();
   }
 
   /**
@@ -490,7 +534,8 @@ const styleVars = [
     state.isClosing = true;
     gsap.killTweensOf(heroEl);
 
-    const finish = () => dialog!.close();
+    const activeDialog = dialog;
+    const finish = () => activeDialog.close();
     if (prefersReducedMotion()) {
       gsap.set(heroEl, { opacity: 0 });
       finish();
@@ -505,18 +550,15 @@ const styleVars = [
     }
   }
 
-  /**
-   * Open sequence (spec §5a). Runs synchronously inside the
-   * `gallery:open-preview` listener so "pause first" ordering holds.
-   */
-  function openPreview(index: number): void {
-    if (!dialog || !heroEl || state.isOpen || state.isClosing) return;
+  function openPreview(index: number, trigger: HTMLElement): void {
+    if (!dialog || !heroEl || state.isOpen || !entryFor(index)) return;
+    // Hosts can pause their own motion synchronously before the backdrop appears.
+    document.dispatchEvent(new CustomEvent('gallery:preview-opening'));
     state.isOpen = true;
-    lastOpenedIndex = index;
-    state.isClosing = false;
+    opener = trigger;
+    backTarget = { href: location.href, index: history.state?.index };
 
-    lockScroll();
-    history.pushState({ galleryPreview: true }, '', location.href);
+    history.pushState({ ...history.state, galleryPreview: true }, '', location.href);
     dialog.showModal();
     render(index);
 
@@ -542,28 +584,29 @@ const styleVars = [
     preload(index + 1);
   }
 
+  function resetPreview(shouldRestoreFocus: boolean): void {
+    frameObserver?.disconnect();
+    frameObserver = null;
+    heroSwapToken++;
+    if (heroEl) gsap.killTweensOf(heroEl);
+    if (shouldRestoreFocus) restoreFocus();
+    opener = null;
+    backTarget = null;
+    closeRequested = false;
+    state.isOpen = false;
+    state.isClosing = false;
+    document.dispatchEvent(new CustomEvent('gallery:preview-closed'));
+  }
+
   function initPreview(): void {
-    dialog = document.getElementById('gallery-preview') as HTMLDialogElement | null;
-    if (!dialog) return;
+    const nextDialog = document.querySelector<HTMLDialogElement>('#gallery-preview');
+    if (!nextDialog || dialog === nextDialog) return;
+    dialog = nextDialog;
 
-    // history.back() during preview close re-fires astro:page-load while the
-    // close tween is still running. Aborting listeners here drops the `close`
-    // handler before it can reset state — keep the active controller until done.
-    if (state.isClosing && dialog.open) return;
-
-    // Recover stale flags when the dialog is already closed.
-    if (!dialog.open) {
-      state.isOpen = false;
-      state.isClosing = false;
-    }
-
-    const manifestEl = document.getElementById('gallery-manifest');
-    if (manifestEl?.textContent) {
-      try {
-        state.manifest = JSON.parse(manifestEl.textContent) as ManifestEntry[];
-      } catch {
-        state.manifest = [];
-      }
+    try {
+      state.manifest = JSON.parse(dialog.querySelector('#gallery-manifest')?.textContent ?? '[]') as ManifestEntry[];
+    } catch {
+      state.manifest = [];
     }
     state.total = state.manifest.length;
 
@@ -582,14 +625,12 @@ const styleVars = [
     previewController = new AbortController();
     const { signal } = previewController;
 
-    document.addEventListener(
-      'gallery:open-preview',
-      (e: Event) => {
-        const detail = (e as CustomEvent<{ index: number }>).detail;
-        if (detail && Number.isInteger(detail.index)) openPreview(detail.index);
-      },
-      { signal }
-    );
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || !(e.target instanceof Element)) return;
+      const trigger = e.target.closest<HTMLElement>('[data-gallery-preview-index]');
+      if (!trigger) return;
+      openPreview(Number(trigger.dataset.galleryPreviewIndex), trigger);
+    }, { signal });
 
     arrowPrevEl?.addEventListener('click', () => goPrev(), { signal });
     arrowNextEl?.addEventListener('click', () => goNext(), { signal });
@@ -624,10 +665,7 @@ const styleVars = [
     // ✕ button.
     dialog?.querySelector('.gp-close')?.addEventListener('click', () => requestClose(), { signal });
 
-    // Backdrop click (target is the dialog itself only for backdrop hits).
-    dialog?.addEventListener('click', (e: MouseEvent) => {
-      if (e.target === dialog) requestClose();
-    }, { signal });
+    dialog?.addEventListener('click', onBackdropClick, { signal });
 
     // Escape: intercept native cancel, route through history instead.
     dialog?.addEventListener('cancel', (e: Event) => {
@@ -635,21 +673,19 @@ const styleVars = [
       requestClose();
     }, { signal });
 
-    // History back → tear down.
-    window.addEventListener('popstate', () => {
-      if (state.isOpen && !state.isClosing) runCloseTeardown();
-    }, { signal });
+    window.addEventListener('popstate', (e) => {
+      if (!state.isOpen) return;
+      // The preview's own entry is not a route or section change. Intercept
+      // its Back before Astro or Home can restore the page's scroll position.
+      if (backTarget?.href === location.href && backTarget.index === e.state?.index && !e.state?.galleryPreview) {
+        e.stopImmediatePropagation();
+      }
+      runCloseTeardown();
+    }, { capture: true, signal });
 
     // Native close (fully closed): unlock, restore focus, resume, defensive pop.
     dialog?.addEventListener('close', () => {
-      frameObserver?.disconnect();
-      frameObserver = null;
-      state.isOpen = false;
-      state.isClosing = false;
-      unlockScroll();
-      restoreFocus();
-      document.dispatchEvent(new CustomEvent('gallery:preview-closed'));
-      if (history.state?.galleryPreview) history.back();
+      resetPreview(true);
     }, { signal });
   }
 
@@ -660,19 +696,11 @@ const styleVars = [
 
   if (!(window as any).__galleryPreviewBeforeSwapAdded) {
     document.addEventListener('astro:before-swap', () => {
-      if (dialog?.open) {
-        // Immediate, no animation.
-        state.isClosing = true;
-        dialog.close();
-      } else {
-        unlockScroll();
-      }
-      // Pop any dangling preview history entry so a later Back doesn't misfire.
-      if (history.state?.galleryPreview) history.back();
-      frameObserver?.disconnect();
-      frameObserver = null;
       previewController?.abort();
       previewController = null;
+      if (dialog?.open) dialog.close();
+      if (state.isOpen) resetPreview(false);
+      dialog = null;
     });
     (window as any).__galleryPreviewBeforeSwapAdded = true;
   }

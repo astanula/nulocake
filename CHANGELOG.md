@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 For detailed release notes, see the corresponding file in the `.changelog/` directory.
 Each version's details are stored in `.changelog/<version>.<date>.md`.
 
+- [1.2.0] - 2026-12-08: Fullscreen photo previews on Home
+- [1.1.0] - 2026-12-08: Shareable section links
+- [1.0.0] - 2026-12-08: Section history and restoration
 - [0.12.4] - 2026-05-20: Fix limelight animation on nav click
 - [0.12.5] - 2026-05-31: Fix gallery hover boundary offset
 - [0.12.3] - 2026-05-17: Prevent duplicate listener registration

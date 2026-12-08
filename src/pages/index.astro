@@ -6,6 +6,7 @@ import Footer from '../components/Footer.astro';
 import SectionDots from '../components/section-nav/SectionDots.astro';
 import ScrollHintArrow from '../components/stack-fade/ScrollHintArrow.astro';
 import CarouselControls from '../components/carousel/CarouselControls.astro';
+import GalleryPreview from '../components/gallery/GalleryPreview.astro';
 import { homeGalleryImages } from '../config/homeGallery';
 import { homeTestimonials } from '../config/homeTestimonials';
 import { LAYOUT_METRICS } from '../config/responsive';
@@ -89,10 +90,10 @@ const homeLayoutStyles = [
                 prevDisabled
               />
               <div class="gallery-track" id="gallery-track">
-                {homeGalleryImages.map((img) => (
-                  <div class="gallery-item">
-                    <Image src={img.src} alt={img.alt} width={400} loading="lazy" />
-                  </div>
+                {homeGalleryImages.map((img, index) => (
+                  <button type="button" class="gallery-item" data-gallery-preview-index={index} aria-haspopup="dialog" aria-controls="gallery-preview">
+                    <Image src={img.src} alt={img.alt} width={400} format="webp" loading="lazy" />
+                  </button>
                 ))}
               </div>
             </div>
@@ -184,6 +185,7 @@ const homeLayoutStyles = [
     <div class="home-footer-dock" inert>
       <Footer />
     </div>
+    <GalleryPreview images={homeGalleryImages} gridWidth={400} />
   </main>
 </Layout>
 
@@ -442,10 +444,16 @@ const homeLayoutStyles = [
     scroll-snap-align: start;
     position: relative;
     overflow: hidden;
+    border: 0;
     border-radius: 0.25rem;
+    padding: 0;
     aspect-ratio: 1;
     background: var(--color-surface-container-lowest);
     cursor: pointer;
+  }
+
+  .gallery-item:focus-visible {
+    outline-offset: -3px;
   }
 
   .gallery-item img {
