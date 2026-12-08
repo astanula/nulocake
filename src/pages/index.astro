@@ -36,7 +36,7 @@ const homeLayoutStyles = [
       <div class="hero-text-col">
         <!-- Section 1: Hero / Above the Fold -->
         <section id="section-hero" data-section-anchor="strona-glowna" class="hero-section" aria-label="Strona główna" tabindex="-1">
-          <div class="hero-section-inner">
+          <div class="hero-section-inner" data-snap-content>
             <h1 class="display-lg section-title-home section-heading">
               <span class="word">Wymarzony</span> <span class="word">tort</span><br />
               <span class="word">na</span> <span class="word">Twoją</span> <span class="word accent-italic">wyjątkową</span><br />
@@ -54,7 +54,7 @@ const homeLayoutStyles = [
 
         <!-- Section 2: About / Story -->
         <section id="section-story" data-section-anchor="sztuka" data-section-alias="o-nas historia" class="hero-section" aria-label="O nas" tabindex="-1">
-          <div class="hero-section-inner">
+          <div class="hero-section-inner" data-snap-content>
             <h2 class="display-lg section-title-home section-heading">
               <span class="word">Sztuka,</span> <span class="word">która</span><br />
               <span class="word accent-italic">zachwyca</span> <span class="word">smakiem.</span>
@@ -75,7 +75,7 @@ const homeLayoutStyles = [
 
         <!-- Section 3: Gallery Preview -->
         <section id="section-gallery" data-section-anchor="galeria" class="hero-section" aria-label="Galeria" tabindex="-1">
-          <div class="hero-section-inner">
+          <div class="hero-section-inner" data-snap-content>
             <h2 class="display-lg section-title-home section-heading">
               <span class="word">Moje</span> <span class="word">słodkie</span><br />
               <span class="word accent-italic">dzieła</span> <span class="word">sztuki</span>
@@ -105,7 +105,7 @@ const homeLayoutStyles = [
 
         <!-- Section 4: Testimonials -->
         <section id="section-testimonials" data-section-anchor="opinie" data-section-alias="opinie-klientow" class="hero-section" aria-label="Opinie klientów" tabindex="-1">
-          <div class="hero-section-inner">
+          <div class="hero-section-inner" data-snap-content>
             <h2 class="display-lg section-title-home section-heading">
               <span class="word">Co</span> <span class="word">mówią</span><br />
               <span class="word">moi</span> <span class="word accent-italic">klienci?</span>
@@ -612,7 +612,7 @@ const homeLayoutStyles = [
     }
 
     .hero-section:not(.hero-section--last) {
-      padding-bottom: var(--scroll-hint-clearance);
+      padding-bottom: var(--snap-section-end-padding);
     }
   }
 </style>

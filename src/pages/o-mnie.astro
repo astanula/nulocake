@@ -25,7 +25,7 @@ const sectionLabels = ['Cześć! Jestem Magda.', 'Tort dopasowany do Ciebie.'];
     <div class="about-split">
       <div class="about-text-col">
         <section id="poznaj-mnie" class="about-section about-intro is-active" aria-labelledby="about-heading" tabindex="-1">
-          <div class="content-section-inner intro-copy">
+          <div class="content-section-inner intro-copy" data-snap-content>
             <h1 id="about-heading" class="display-lg section-title-lg intro-heading">
               <span class="word">Cześć!</span><br /><span class="word">Jestem</span> <span class="word accent">Magda.</span>
             </h1>
@@ -271,7 +271,7 @@ const sectionLabels = ['Cześć! Jestem Magda.', 'Tort dopasowany do Ciebie.'];
     }
 
     .about-section:not(.about-contact) {
-      padding-bottom: var(--scroll-hint-clearance);
+      padding-bottom: var(--snap-section-end-padding);
     }
   }
 

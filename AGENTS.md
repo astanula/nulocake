@@ -23,7 +23,7 @@ Read `docs/architecture/word-based-scroll-animation-system.md` before changing s
 
 ### Shared Snap Navigation (`src/home/sectionTimeline.ts`, `src/home/snapNavigator.ts`)
 - **Time-driven master timeline**: `snapNavigator.ts` plays segments of the paused WU master timeline (`sectionTimeline.ts`) at `SNAP_MS_PER_WU` (`src/config/animation.ts`).
-- **Unified edge-gated `window` scroll**: While mounted (`html.home-snap-active`: `scrollbar-gutter: stable`, `overscroll-behavior-y: none`), inactive sections are `display: none` and `.is-active` flows naturally (`min-height: 100dvh; overflow: clip`, never an inner scroller). `<SectionDots />` stays fixed on the left. The active non-final section reserves the height of the gap, hit area, and safe-area-aware bottom inset for `<ScrollHintArrow />`, which is centered against the full page and scrolls with the section. Wheel and keys retain the settled edge gate (`EDGE_GUARD_MS`, `EDGE_EPSILON_PX`); touch can snap once in the same drag after `TOUCH_TRIGGER_PX` is exceeded at the edge, never from momentum alone. The window resets to the top when `.is-active` switches.
+- **Unified edge-gated `window` scroll**: While mounted (`html.home-snap-active`: `scrollbar-gutter: stable`, `overscroll-behavior-y: none`), inactive sections are `display: none` and `.is-active` flows naturally (`min-height: 100dvh; overflow: clip`, never an inner scroller). `<SectionDots />` stays fixed on the left. `<ScrollHintArrow />` is a clipped overlay below the lowest content block; it adds no scroll height and never gates snapping. Wheel and keys retain the settled edge gate (`EDGE_GUARD_MS`, `EDGE_EPSILON_PX`); touch can snap once in the same drag after `TOUCH_TRIGGER_PX` is exceeded at the edge, never from momentum alone. The window resets to the top when `.is-active` switches.
 - **Layout integration**: `src/layouts/Layout.astro` gates `body.scroll-layout-active` on `.scroll-container` presence (`isSubpage={true}`). Snap pages omit `isSubpage` and use fixed `<Navigation />` plus `.home-footer-dock`.
 
 ### Home (`src/pages/index.astro`)
@@ -37,7 +37,7 @@ Read `docs/architecture/word-based-scroll-animation-system.md` before changing s
 
 ## Testing
 
-NEVER run the tests by yourself unless I ask you to. When running or writing tests please check `docs/testing.md` for details.
+NEVER run full suite of tests by yourself unless I ask you to. You can run selected set of tests after changing them or investigating issue. When running or writing tests please check `docs/testing.md` for details.
 
 ## Agent skills
 

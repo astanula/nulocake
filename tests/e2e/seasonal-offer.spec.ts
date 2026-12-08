@@ -25,6 +25,7 @@ async function expectOfferToFit(page: Page, fixedFooter = true) {
     const content = section.locator('.seasonal-offer');
     const contentBox = await content.boundingBox();
     const sectionBox = await section.boundingBox();
+    const endPadding = await section.evaluate((element) => parseFloat(getComputedStyle(element).paddingBottom));
     const gap = await content.evaluate((element) => parseFloat(getComputedStyle(element).rowGap));
     const headingBox = await section.getByRole('heading').boundingBox();
     const mediaBox = await section.locator('.seasonal-offer-media').boundingBox();
@@ -37,7 +38,7 @@ async function expectOfferToFit(page: Page, fixedFooter = true) {
     if (!contentBox || !sectionBox || !headingBox || !mediaBox || !imageBox || !ctaBox || !navBox || !footerBox) return false;
     const mobile = viewport.width < TIER_MIN_WIDTH_PX.tablet;
     const bottomEdge = mobile
-      ? sectionBox.y + sectionBox.height - (fixedFooter ? footerBox.height : 0)
+      ? sectionBox.y + sectionBox.height - endPadding
       : fixedFooter ? Math.min(footerBox.y, viewport.height) : viewport.height;
     const availableHeight = contentBox.height - headingBox.height - ctaBox.height - 2 * gap;
     const expectedImageHeight = mobile
@@ -85,20 +86,12 @@ for (const viewport of viewports) {
     await expect(page.locator('.oferta-section--seasonal .section-cta-group')).toHaveCSS('opacity', '1');
     await expectOfferToFit(page);
 
-    const hint = page.locator('[data-scroll-hint]');
-    const cta = page.locator('.oferta-section--seasonal .section-cta-group');
+    const section = page.locator('.oferta-section--seasonal');
+    const cta = section.locator('.section-cta-group');
+    await expect(section).toHaveCSS('padding-bottom', '24px');
     const maxScroll = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
     await scrollToDeterministicPosition(page, maxScroll);
-    await expect(hint).toBeInViewport({ ratio: 1 });
-    const hintBox = (await hint.boundingBox())!;
-    const ctaBox = (await cta.boundingBox())!;
-    expect(hintBox.y - ctaBox.y - ctaBox.height).toBeGreaterThanOrEqual(23);
-
-    if (viewport.width < TIER_MIN_WIDTH_PX.tablet) {
-      await expect(cta).toBeInViewport({ ratio: 1 });
-      const footerBox = (await page.locator('.home-footer-dock').boundingBox())!;
-      expect(ctaBox.y + ctaBox.height).toBeLessThanOrEqual(footerBox.y + 1);
-    }
+    await expect(cta).toBeInViewport({ ratio: 1 });
   });
 }
 

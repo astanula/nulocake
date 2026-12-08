@@ -343,7 +343,7 @@ const styleVars = [
     PREVIEW_OPEN_EASE,
   } from '../../config/gallery';
 
-  const PREVIEW_CONTENT_SELECTOR = '.gp-hero, .gp-peek:not(.is-hidden), .gp-counter, button:not(.is-empty)';
+  const PREVIEW_CONTENT_SELECTOR = '.gp-hero, .gp-peek, .gp-counter, button';
 
   type ManifestEntry = {
     index: number;
@@ -493,11 +493,13 @@ const styleVars = [
   function goNext(): void { goTo(state.current + 1); }
 
   function onBackdropClick(e: MouseEvent): void {
+    // A control can hide itself while handling the click, before it bubbles here.
     if (!dialog || !(e.target instanceof Element) || e.target.closest(PREVIEW_CONTENT_SELECTOR)) return;
 
     // Ignore near misses without expanding the controls' actual hit targets.
     const buffer = PREVIEW_DISMISS_BUFFER_PX;
     for (const element of dialog.querySelectorAll(PREVIEW_CONTENT_SELECTOR)) {
+      if (element.classList.contains('is-empty')) continue;
       const { left, right, top, bottom, width, height } = element.getBoundingClientRect();
       if (width > 0 && height > 0 &&
         e.clientX >= left - buffer && e.clientX <= right + buffer &&

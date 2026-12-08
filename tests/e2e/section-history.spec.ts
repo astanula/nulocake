@@ -24,7 +24,7 @@ async function expectSection(page: Page, section: string, index: number) {
       return Number(style.opacity) > 0.99 && (style.filter === 'none' || style.filter.includes('blur(0px)'));
     }))).toBe(true);
   const last = index === await page.locator(section).count() - 1;
-  await expect(page.locator('[data-scroll-hint]')).toHaveJSProperty('inert', last);
+  if (last) await expect(page.locator('[data-scroll-hint]')).toHaveJSProperty('inert', true);
   await expect(page.locator('.home-footer-dock')).toHaveJSProperty('inert', !last);
 }
 

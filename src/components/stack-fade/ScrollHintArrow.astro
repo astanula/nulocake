@@ -1,8 +1,7 @@
 ---
 /**
  * Animated "scroll down" hint for section navigation.
- * The active section reserves space for this button, which is positioned against
- * the full viewport rather than the text column.
+ * Fixed overlay below the active section's content; it adds no scroll height.
  */
 interface Props {
   label?: string;
@@ -29,14 +28,22 @@ const { label = 'Następna sekcja', class: className, ...rest } = Astro.props;
 
 <style>
   .scroll-hint {
-    position: absolute;
-    /* Compensate for the root's reserved scrollbar gutter. */
-    left: calc(50% + (100vw - 100cqw) / 2);
-    bottom: var(--scroll-hint-bottom);
+    --scroll-hint-safe-bottom: calc(100% - env(safe-area-inset-bottom, 0px));
+    --scroll-hint-top: max(
+      calc(var(--scroll-hint-safe-bottom) - var(--scroll-hint-target-height) - var(--scroll-hint-preferred-bottom-gap)),
+      calc(var(--scroll-hint-content-bottom, 100%) + var(--scroll-hint-min-content-gap))
+    );
+    position: fixed;
+    top: var(--scroll-hint-top);
+    left: 50vw;
     z-index: 5;
     display: block;
     width: max(44px, var(--scroll-hint-width));
-    height: var(--scroll-hint-target-height);
+    height: min(
+      var(--scroll-hint-target-height),
+      max(0px, calc(var(--scroll-hint-safe-bottom) - var(--scroll-hint-top)))
+    );
+    overflow: clip;
     padding: 0;
     color: var(--color-on-surface);
     background: none;
@@ -55,22 +62,23 @@ const { label = 'Następna sekcja', class: className, ...rest } = Astro.props;
   }
 
   .scroll-hint:focus-visible {
-    box-shadow: 0 0 0 2px var(--color-primary);
+    box-shadow: inset 0 0 0 2px var(--color-primary);
   }
 
   .scroll-hint.is-hidden {
+    visibility: hidden;
     opacity: 0;
     pointer-events: none;
   }
 
   .scroll-hint-track {
     position: absolute;
-    top: 50%;
+    /* Clip the track without recentering or changing the animation. */
+    top: calc((var(--scroll-hint-target-height) - var(--scroll-hint-track-height)) / 2);
     left: 0;
     display: block;
     width: 100%;
     height: var(--scroll-hint-track-height);
-    transform: translateY(-50%);
   }
 
   /* Down chevron: right + bottom borders of a square rotated 45°. */

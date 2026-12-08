@@ -52,6 +52,7 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
   const dock = root.querySelector<HTMLElement>('.home-footer-dock');
   const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-section-dot]'));
   const hint = root.querySelector<HTMLButtonElement>('[data-scroll-hint]');
+  const content = sections.map((section) => section.querySelector('[data-snap-content]'));
   const controller = new AbortController();
   const { signal } = controller;
   const pageUrl = new URL(location.href);
@@ -102,6 +103,27 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
     hint.inert = !visible;
   }
 
+  function updateHint() {
+    if (!hint) return;
+    const activeContent = content[current];
+    let visible = false;
+    if (activeContent && !transition && current !== last && isAtEdge(1)) {
+      // Measure the blocks, not the wrapper: the seasonal layout has extra flex space below its CTA.
+      let bottom = -Infinity;
+      for (const block of activeContent.children) {
+        const rect = block.getBoundingClientRect();
+        if (rect.height > 0) bottom = Math.max(bottom, rect.bottom);
+      }
+      if (Number.isFinite(bottom)) {
+        hint.style.setProperty('--scroll-hint-content-bottom', `${bottom}px`);
+        // An integer scroll range can leave a fraction of a pixel at the bottom.
+        visible = hint.getBoundingClientRect().height * window.devicePixelRatio >= 1;
+      }
+    }
+    if (!visible && document.activeElement === hint) sections[current].focus({ preventScroll: true });
+    setHint(visible);
+  }
+
   // ── Transition ─────────────────────────────────────
 
   function goTo(to: number) {
@@ -121,13 +143,10 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
         transition = null;
         activeOverride = null;
         applyActive();
-        setHint(to !== last);
+        updateHint();
         if (focusWasOnHint && hint && !hint.inert) {
-          const rect = hint.getBoundingClientRect();
-          if (rect.top >= 0 && rect.bottom <= window.innerHeight) {
-            hint.focus({ preventScroll: true });
-            return;
-          }
+          hint.focus({ preventScroll: true });
+          return;
         }
         if (focusWasInside || focusWasOnHint) sections[to].focus({ preventScroll: true });
       },
@@ -171,7 +190,9 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
       lastScrollY = y;
       if (!transition) lastNativeScroll = performance.now();
     }
+    updateHint();
   }, { passive: true, signal });
+  window.addEventListener('resize', updateHint, { signal });
 
   window.addEventListener('wheel', (e) => {
     const now = performance.now();
@@ -316,9 +337,17 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
   });
 
   hint?.addEventListener('click', () => {
-    if (!isMenuOpen()) goTo(current + 1);
+    if (!hint.inert && !isMenuOpen()) goTo(current + 1);
   }, { signal });
 
+  const hintObserver = hint ? new ResizeObserver(updateHint) : null;
+  if (hintObserver) {
+    for (const wrapper of content) {
+      if (!wrapper) continue;
+      hintObserver.observe(wrapper);
+      for (const block of wrapper.children) hintObserver.observe(block);
+    }
+  }
   const footerObserver = dock
     ? new ResizeObserver(() => root.style.setProperty('--home-footer-h', `${dock.offsetHeight}px`))
     : null;
@@ -339,7 +368,7 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
     resetScrollTop();
     lastNativeScroll = -Infinity;
     setDots(current);
-    setHint(current !== last);
+    updateHint();
   }
 
   master.eventCallback('onUpdate', applyActive);
@@ -361,8 +390,10 @@ export function mountSnapNavigator(root: HTMLElement, timeline: SectionTimeline)
     master.kill();
     controller.abort();
     footerObserver?.disconnect();
+    hintObserver?.disconnect();
     endTouch();
     setHint(false);
+    hint?.style.removeProperty('--scroll-hint-content-bottom');
     setDots(0);
     document.documentElement.classList.remove(PAGE_LOCK_CLASS);
     if (dock) {

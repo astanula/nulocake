@@ -77,11 +77,6 @@ function prepareSections(doc: Document, url: URL, restore: boolean) {
     dock.style.transform = `translateY(${last ? 0 : 100}%)`;
     dock.inert = !last;
   }
-  const hint = doc.querySelector<HTMLElement>('[data-scroll-hint]');
-  if (hint) {
-    hint.classList.toggle('is-hidden', last);
-    hint.inert = last;
-  }
 }
 
 export function initSectionHistory() {

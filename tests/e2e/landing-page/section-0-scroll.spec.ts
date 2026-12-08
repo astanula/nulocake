@@ -6,6 +6,7 @@ import { Section0Simulation } from './section-0-simulation';
 import { computeExpectedStates } from '../helpers/animation-calculator';
 import {
   EDGE_EPSILON_PX,
+  EDGE_GUARD_MS,
   TRIGGER_PX,
   WHEEL_QUIET_MS,
 } from '../../../src/config/animation';
@@ -140,6 +141,9 @@ test.describe('Home Snap Section Navigation', () => {
   test('tall sections scroll window natively first and snap only after settling at the scroll edge', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 480 });
     await page.evaluate(() => document.fonts.ready);
+    await page.addStyleTag({
+      content: '#section-hero .section-cta-group, #section-story .section-cta-group { margin-top: 100vh !important; }',
+    });
     const maxScroll = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
     expect(maxScroll).toBeGreaterThan(EDGE_EPSILON_PX);
 
@@ -150,12 +154,12 @@ test.describe('Home Snap Section Navigation', () => {
     await expect(page.locator('[data-section-dot="0"]')).toHaveAttribute('aria-current', 'true');
 
     await scrollToDeterministicPosition(page, maxScroll);
+    await expect(hero.hint).toHaveJSProperty('inert', false);
+    await page.waitForTimeout(EDGE_GUARD_MS);
 
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('#section-story')).toHaveClass(/is-active/);
-    await expect(hero.hint).not.toHaveClass(/is-hidden/);
-    await expect(hero.hint).toHaveJSProperty('inert', false);
-    await expect(hero.hint).not.toBeInViewport();
+    await expect(hero.hint).toHaveJSProperty('inert', true);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 });

@@ -50,10 +50,6 @@ html.home-snap-touch-committed {
   overflow-y: hidden;
 }
 
-html.home-snap-active {
-  container-type: inline-size;
-}
-
 body {
   font-family: var(--font-family-body);
   background-color: var(--color-background);
@@ -289,22 +285,18 @@ body {
       + var(--section-dot-size)
   );
 
-  --sm-scroll-hint-width: 11px;
+  --sm-scroll-hint-width: 22px;
   --md-scroll-hint-width: 24px;
-  --lg-scroll-hint-width: 24px;
+  --lg-scroll-hint-width: 40px;
   --scroll-hint-width: var(--lg-scroll-hint-width);
-  --sm-scroll-hint-content-gap: 1.5rem;
-  --md-scroll-hint-content-gap: 1.5rem;
-  --lg-scroll-hint-content-gap: 1.5rem;
-  --scroll-hint-content-gap: var(--lg-scroll-hint-content-gap);
-  --scroll-hint-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-  --scroll-hint-chevron-gap: calc(var(--scroll-hint-width) * 0.88088);
+  --snap-section-end-gap: 24px;
+  --snap-section-end-padding: calc(var(--snap-section-end-gap) + env(safe-area-inset-bottom, 0px));
+  --scroll-hint-min-content-gap: 8px;
+  --scroll-hint-preferred-bottom-gap: 24px;
+  --scroll-hint-chevron-gap: calc(var(--scroll-hint-width) * 0.5);
   --scroll-hint-travel: calc((var(--scroll-hint-width) * 0.5 + var(--scroll-hint-chevron-gap)) * 1.5);
   --scroll-hint-track-height: calc(var(--scroll-hint-width) + 2 * var(--scroll-hint-travel));
   --scroll-hint-target-height: max(44px, var(--scroll-hint-track-height));
-  --scroll-hint-clearance: calc(
-    var(--scroll-hint-content-gap) + var(--scroll-hint-target-height) + var(--scroll-hint-bottom)
-  );
 
   --title-home-min: var(--title-home-large-desktop-min);
   --title-home-fluid: var(--title-home-large-desktop-fluid);
@@ -361,7 +353,6 @@ body {
     --subpage-top-offset: var(--subpage-top-offset-laptop);
     --nav-logo-width: var(--md-nav-logo-width);
     --scroll-hint-width: var(--md-scroll-hint-width);
-    --scroll-hint-content-gap: var(--md-scroll-hint-content-gap);
   }
 }
 
@@ -399,8 +390,7 @@ body {
     --section-dot-size: 1.25rem;
     --section-dot-mark-size: 6px;
     --scroll-hint-width: var(--sm-scroll-hint-width);
-    --scroll-hint-content-gap: var(--sm-scroll-hint-content-gap);
-    --scroll-hint-chevron-gap: calc(var(--scroll-hint-width) * 0.66066);
+    --scroll-hint-chevron-gap: calc(var(--scroll-hint-width) * 0.5);
   }
 }
 

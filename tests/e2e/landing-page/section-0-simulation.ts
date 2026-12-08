@@ -69,7 +69,6 @@ export class Section0Simulation {
   async waitForSnapReady() {
     await expect(this.page.locator('body')).toHaveCSS('overflow', 'visible');
     await expect(this.page.locator('html')).toHaveClass(/home-snap-active/);
-    await expect(this.hint).not.toHaveClass(/is-hidden/);
     await this.page.evaluate(() => document.fonts.ready);
   }
 

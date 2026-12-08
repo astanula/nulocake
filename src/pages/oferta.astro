@@ -22,7 +22,7 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa ofert
 
     <!-- Sekcja 1: Co kryje się w środku? -->
     <section id="smaki" class="oferta-section is-active" aria-label={sectionLabels[0]} tabindex="-1">
-      <div class="content-section-inner">
+      <div class="content-section-inner" data-snap-content>
         <h2 class="display-lg section-title-lg section-heading">
           <span class="word">Co</span> <span class="word">kryje</span> <span class="word">się</span> <span class="section-heading-accent"><span class="word">w</span> <span class="word">środku<span class="section-heading-punct">?</span></span></span>
         </h2>
@@ -38,7 +38,7 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa ofert
 
     <!-- Sekcja 2: Jak dekoruję -->
     <section id="dekoracje" class="oferta-section" aria-label={sectionLabels[1]} tabindex="-1">
-      <div class="content-section-inner">
+      <div class="content-section-inner" data-snap-content>
         <h2 class="display-lg section-title-lg section-heading">
           <span class="word">Jak</span> <span class="word section-heading-accent">dekoruję<span class="section-heading-punct">?</span></span>
         </h2>
@@ -90,7 +90,7 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa ofert
 
     <!-- Sekcja 3: Przewodnik po porcjach i cennik -->
     <section id="porcje-i-cennik" class="oferta-section" aria-label={sectionLabels[2]} tabindex="-1">
-      <div class="content-section-inner">
+      <div class="content-section-inner" data-snap-content>
         <h2 class="display-lg section-title-lg section-heading">
           <span class="word">Przewodnik</span> <span class="word">po</span> <span class="word">porcjach</span> <span class="word">i</span> <span class="word section-heading-accent">cennik</span>
         </h2>
@@ -112,7 +112,7 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa ofert
 
     <!-- Sekcja 4: Coś więcej niż torty? -->
     <section id="dodatkowa-oferta" class="oferta-section oferta-section--seasonal" aria-label={sectionLabels[3]} tabindex="-1">
-      <div class="content-section-inner seasonal-offer">
+      <div class="content-section-inner seasonal-offer" data-snap-content>
         <h2 class="display-lg section-title-lg section-heading">
           <span class="word">Coś</span> <span class="word section-heading-accent">więcej</span> <span class="word">niż</span> <span class="word">torty?</span>
         </h2>
@@ -564,14 +564,11 @@ const sectionLabels = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa ofert
     }
 
     .oferta-section:not(.oferta-section--last) {
-      padding-bottom: var(--scroll-hint-clearance);
+      padding-bottom: var(--snap-section-end-padding);
     }
 
     .oferta-section.oferta-section--seasonal {
-      --seasonal-bottom-reserve: max(
-        var(--scroll-hint-clearance), calc(var(--seasonal-bottom-space) + var(--home-footer-h))
-      );
-      padding-bottom: var(--seasonal-bottom-reserve);
+      --seasonal-bottom-reserve: var(--snap-section-end-padding);
     }
 
     @media (--from-tablet) {
