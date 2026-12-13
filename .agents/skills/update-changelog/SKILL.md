@@ -56,6 +56,10 @@ When changes span multiple categories (e.g., new features + bug fixes), use the 
 
 Produce both files in a single pass. Use today's date in `YYYY-MM-DD` format.
 
+Append ` #seo` to each detail bullet that describes SEO or related search optimization work, such as changes to search metadata, structured data, crawlability, indexing, internal linking for discovery, or local search visibility. Classify by the change's purpose or effect on search, even if it isn't called SEO. Leave unrelated bullets untagged, including in mixed releases.
+
+If at least one detail bullet is tagged, append ` #seo` once to the `CHANGELOG.md` summary and the matching detail file title. Keep both untagged when no detail bullet qualifies.
+
 ---
 
 ## Output formats
@@ -72,7 +76,7 @@ For detailed release notes, see the corresponding file in the `.changelog/` dire
 Each version's details are stored in `.changelog/<version>.<date>.md`.
 
 - [0.3.0] - 2026-05-01: Accessibility improvements
-- [0.2.0] - 2026-04-15: Hero section redesign
+- [0.2.0] - 2026-04-15: Hero redesign and search metadata #seo
 - [0.1.0] - 2026-04-09: Initial landing page
 ```
 
@@ -87,11 +91,12 @@ Each version's details are stored in `.changelog/<version>.<date>.md`.
 ### Detail file: `.changelog/<version>.<YYYY-MM-DD>.md`
 
 ```markdown
-# 0.2.0 - 2026-04-15: Hero section redesign
+# 0.2.0 - 2026-04-15: Hero redesign and search metadata #seo
 
 ## Added
 - Scroll-driven hero video animation synced to scroll position
 - Mobile-responsive fallback layout for the hero section
+- Page description to give search engines a summary for result snippets #seo
 
 ## Changed
 - Hero section now uses a split-screen architecture (`src/layouts/SplitLayout.astro`)
