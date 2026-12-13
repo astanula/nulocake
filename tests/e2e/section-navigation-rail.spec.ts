@@ -333,7 +333,7 @@ test('the testimonials carousel is used as the last item when there is no CTA', 
 
 test('oferta responds to mobile accordion expansion without a scroll event', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 1050 });
-  await page.goto(testConfig.routes.oferta);
+  await page.goto(`${testConfig.routes.oferta}#smaki`);
   await waitForHydration(page);
   await expect(page.locator('html')).toHaveClass(/home-snap-active/);
   await page.evaluate(() => document.fonts.ready);

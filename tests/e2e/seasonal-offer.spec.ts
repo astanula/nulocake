@@ -128,10 +128,9 @@ test('ends Oferta with ordering instructions and shows the footer only on that s
 
   const sections = page.locator('.oferta-section');
   const dots = page.locator('[data-section-dot]');
-  await expect(sections).toHaveCount(5);
-  await expect(sections.nth(3)).toHaveAttribute('aria-label', 'Dodatkowa oferta');
+  await expect(sections.nth(-2)).toHaveAttribute('aria-label', 'Dodatkowa oferta');
   await expect(sections.last()).toHaveAttribute('aria-label', 'Jak zamówić');
-  await expect(dots.nth(3)).toHaveAttribute('aria-label', 'Dodatkowa oferta');
+  await expect(dots.nth(-2)).toHaveAttribute('aria-label', 'Dodatkowa oferta');
   await expect(dots.last()).toHaveAttribute('aria-label', 'Jak zamówić');
 
   const seasonalDot = page.getByRole('button', { name: 'Dodatkowa oferta', exact: true });

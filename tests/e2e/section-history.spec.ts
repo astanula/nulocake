@@ -201,14 +201,38 @@ test('direct section links select the target and the address follows later secti
   await expectSection(page, '.hero-section', 1);
 });
 
+for (const { oldIndex, oldHash, expectedHash, name } of [
+  { oldIndex: 0, oldHash: '', expectedHash: 'smaki', name: 'Smaki' },
+  { oldIndex: 1, oldHash: 'dekoracje', expectedHash: 'dekoracje', name: 'Dekoracje' },
+]) {
+  test(`keeps ${name} selected when reloading pre-Okazje offer history`, async ({ page }) => {
+    await page.goto(testConfig.routes.oferta);
+    await waitForHydration(page);
+    await page.evaluate(({ oldIndex, oldHash }) => {
+      const page = location.pathname + location.search;
+      history.replaceState(
+        { ...history.state, nulocakeSection: { page, section: oldIndex } },
+        '',
+        oldHash ? `${page}#${oldHash}` : page,
+      );
+    }, { oldIndex, oldHash });
+
+    await page.reload();
+    await waitForHydration(page);
+    await expect(page.getByRole('region', { name })).toBeVisible();
+    await expect(page.getByRole('button', { name })).toHaveAttribute('aria-current', 'true');
+    await expect(page).toHaveURL(new RegExp(`#${expectedHash}$`));
+  });
+}
+
 test('reduced motion restores only the section in normal document flow', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(testConfig.routes.oferta);
   await waitForHydration(page);
-  const section = page.locator('.oferta-section').nth(2);
+  const section = page.locator('#porcje-i-cennik');
   const y = await section.evaluate((element) => element.getBoundingClientRect().top + scrollY + 100);
   await scrollToDeterministicPosition(page, y);
-  await expect.poll(() => page.evaluate(() => history.state?.nulocakeSection?.section)).toBe(2);
+  await expect(page).toHaveURL(/#porcje-i-cennik$/);
   await followNav(page, 'kontakt');
   await page.goBack();
   await waitForHydration(page);

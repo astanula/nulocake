@@ -5,15 +5,19 @@
     if (
       document.readyState === 'loading' &&
       saved?.page === location.pathname + location.search &&
-      Number.isInteger(saved.section) && saved.section >= 0 &&
+      (typeof saved.anchor === 'string' || (Number.isInteger(saved.section) && saved.section >= 0)) &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
       const style = document.createElement('style');
       style.id = 'snap-section-bootstrap';
       const sections = ':is(.hero-section, .oferta-section, .about-section)';
+      const anchor = typeof saved.anchor === 'string' ? CSS.escape(saved.anchor) : null;
+      const active = anchor !== null
+        ? `${sections}:is([data-section-anchor="${anchor}"], :not([data-section-anchor])[id="${anchor}"])`
+        : `:nth-child(${saved.section + 1} of ${sections}:not([data-section-added-after-index-history]))`;
       style.textContent = `
-        ${sections} { display: none !important; }
-        :nth-child(${saved.section + 1} of ${sections}) {
+        html:has(${active}) ${sections}:not(${active}) { display: none !important; }
+        ${active} {
           display: flex !important;
           visibility: visible !important;
         }

@@ -4,11 +4,18 @@ const STATE_KEY = 'nulocakeSection';
 const pageKey = (url: URL) => url.pathname + url.search;
 const sectionAnchor = (section: HTMLElement) => section.dataset.sectionAnchor ?? section.id;
 
-function savedSection(url: URL): number | null {
+function savedSection(sections: HTMLElement[], url: URL): number | null {
   const saved = history.state?.[STATE_KEY];
-  return saved?.page === pageKey(url) && Number.isInteger(saved.section) && saved.section >= 0
-    ? saved.section
-    : null;
+  if (saved?.page !== pageKey(url)) return null;
+  if (typeof saved.anchor === 'string') {
+    const index = sections.findIndex((section) => sectionAnchor(section) === saved.anchor);
+    return index < 0 ? null : index;
+  }
+  if (!Number.isInteger(saved.section) || saved.section < 0) return null;
+  // Translate entries saved before anchors were stored, using the sections that existed then.
+  const legacySections = sections.filter((section) => !section.hasAttribute('data-section-added-after-index-history'));
+  const index = sections.indexOf(legacySections[saved.section]);
+  return index < 0 ? null : index;
 }
 
 function hashSection(sections: HTMLElement[], url: URL): number | null {
@@ -31,7 +38,7 @@ export function getInitialSection(sections: HTMLElement[]): number | null {
   const prepared = document.documentElement.dataset.snapInitialSection;
   if (prepared !== undefined) return prepared === 'fresh' ? null : Number(prepared);
   const url = new URL(location.href);
-  const index = savedSection(url) ?? hashSection(sections, url);
+  const index = savedSection(sections, url) ?? hashSection(sections, url);
   return index !== null && index < sections.length ? index : null;
 }
 
@@ -46,10 +53,11 @@ export function createSectionRecorder(sections: HTMLElement[]): (section: number
     // On popstate, history already points at the destination while the old DOM is alive.
     if (history.state?.index !== entry || pageKey(url) !== page) return;
     // The first section keeps the page's short URL; other sections have shareable fragments.
-    url.hash = section === 0 ? '' : sectionAnchor(target);
+    const anchor = sectionAnchor(target);
+    url.hash = section === 0 ? '' : anchor;
     const saved = history.state?.[STATE_KEY];
-    if (saved?.page === page && saved.section === section && url.href === location.href) return;
-    history.replaceState({ ...history.state, [STATE_KEY]: { page, section } }, '', url);
+    if (saved?.page === page && saved.anchor === anchor && saved.section === section && url.href === location.href) return;
+    history.replaceState({ ...history.state, [STATE_KEY]: { page, section, anchor } }, '', url);
   };
 }
 
@@ -61,7 +69,7 @@ export function finishSectionRestore() {
 function prepareSections(doc: Document, url: URL, restore: boolean) {
   const sections = Array.from(doc.querySelectorAll<HTMLElement>(SECTION_SELECTOR));
   if (!sections.length) return;
-  const candidate = (restore ? savedSection(url) : null) ?? hashSection(sections, url);
+  const candidate = (restore ? savedSection(sections, url) : null) ?? hashSection(sections, url);
   const index = candidate !== null && candidate < sections.length ? candidate : 0;
   doc.documentElement.dataset.snapInitialSection = candidate !== null ? String(index) : 'fresh';
   // A fresh Home visit keeps its server-rendered hidden state until Phase 1 starts.

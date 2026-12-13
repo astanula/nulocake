@@ -100,7 +100,9 @@ test('single CTA groups are left at their natural size', async ({ page }) => {
   await waitForHydration(page);
   await settle(page);
 
-  const groups = page.locator('.section-cta-group');
+  const groups = page.locator('.section-cta-group').filter({
+    hasNot: page.getByRole('link', { name: 'Zobacz dekoracje' }),
+  });
   expect(await groups.count()).toBeGreaterThan(0);
   for (const group of await groups.all()) {
     await expect(group).not.toHaveAttribute('data-cta-fit');

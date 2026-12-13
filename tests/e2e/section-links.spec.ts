@@ -16,7 +16,7 @@ const pages = [
     name: 'oferta',
     route: testConfig.routes.oferta,
     section: '.oferta-section',
-    anchors: ['smaki', 'dekoracje', 'porcje-i-cennik', 'dodatkowa-oferta', 'jak-zamowic'],
+    anchors: ['okazje', 'smaki', 'dekoracje', 'porcje-i-cennik', 'dodatkowa-oferta', 'jak-zamowic'],
   },
   {
     name: 'about',

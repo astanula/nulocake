@@ -1,10 +1,71 @@
 import { test, expect } from './fixtures/base-fixture';
 import { waitForHydration } from './helpers/hydration';
+import { useFallbackFonts } from './helpers/fonts';
 import { testConfig } from './test-config';
 import { CAKE_FLAVORS } from '../../src/config/cakeFlavors';
 
-test('selects the first flavor and updates its details when the selection changes', async ({ page }) => {
+const flavorsUrl = `${testConfig.routes.oferta}#smaki`;
+
+const offerSections = ['Okazje', 'Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa oferta', 'Jak zamówić'];
+
+for (const width of [375, 1280]) {
+  test(`opens the offer with the occasions section and contact link at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto(testConfig.routes.oferta);
+    await waitForHydration(page);
+
+    const occasions = page.getByRole('region', { name: 'Okazje' });
+    await expect(occasions.getByRole('heading', { name: 'Torty na każdą okazję' })).toBeInViewport();
+    const contact = occasions.getByRole('link', { name: 'Opisz swoją okazję' });
+    await expect(contact).toHaveAttribute('href', `${testConfig.routes.kontakt}/`);
+    await contact.scrollIntoViewIfNeeded();
+    await expect(contact).toBeInViewport({ ratio: 1 });
+    const dots = page.getByRole('navigation', { name: 'Sekcje' }).getByRole('button');
+    await expect(dots).toHaveText(offerSections);
+    await expect(dots.first()).toHaveAttribute('aria-current', 'true');
+  });
+}
+
+test('offers a gallery link alongside the existing decorations contact link', async ({ page }) => {
+  await page.goto(`${testConfig.routes.oferta}#dekoracje`);
+  await waitForHydration(page);
+
+  const decorations = page.getByRole('region', { name: 'Dekoracje' });
+  await expect(decorations.getByRole('link', { name: 'Mam pytanie o dekoracje' })).toHaveAttribute('href', testConfig.routes.kontakt);
+  await expect(decorations.getByRole('link', { name: 'Zobacz dekoracje' })).toHaveAttribute('href', `${testConfig.routes.galeria}/`);
+});
+
+test('opens Smaki from the ordering instructions and keeps its section URL', async ({ page }) => {
+  await page.goto(`${testConfig.routes.oferta}#jak-zamowic`);
+  await waitForHydration(page);
+
+  await expect(page.getByRole('button', { name: 'Jak zamówić' })).toHaveAttribute('aria-current', 'true');
+  const historyLength = await page.evaluate(() => history.length);
+  await page.getByRole('link', { name: 'listy dostępnych smaków' }).click();
+  await expect(page.getByRole('region', { name: 'Smaki' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Smaki' })).toHaveAttribute('aria-current', 'true');
+  await expect(page).toHaveURL(/#smaki$/);
+  expect(await page.evaluate(() => history.length)).toBe(historyLength);
+});
+
+test('keeps the offer sections accessible in order with reduced motion on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(testConfig.routes.oferta);
+  await waitForHydration(page);
+
+  await expect(page.getByRole('navigation', { name: 'Sekcje' })).toBeHidden();
+  const sections = page.getByRole('region').and(page.locator('main > section'));
+  await expect(sections).toHaveCount(offerSections.length);
+  for (const [index, name] of offerSections.entries()) {
+    await expect(sections.nth(index)).toHaveAccessibleName(name);
+  }
+  await page.getByRole('link', { name: 'listy dostępnych smaków' }).click();
+  await expect(page.getByRole('heading', { name: 'Co kryje się w środku?' })).toBeInViewport();
+});
+
+test('selects the first flavor and updates its details when the selection changes', async ({ page }) => {
+  await page.goto(flavorsUrl);
   await waitForHydration(page);
 
   const [first, second] = CAKE_FLAVORS;
@@ -25,7 +86,7 @@ test('selects the first flavor and updates its details when the selection change
 });
 
 test('uses the pink accent and keeps the details panel within its content area', async ({ page }) => {
-  await page.goto(testConfig.routes.oferta);
+  await page.goto(flavorsUrl);
   await waitForHydration(page);
 
   await expect(page.locator('#flavor-hint')).toHaveCSS('color', 'rgb(255, 170, 248)');
@@ -50,7 +111,7 @@ test('uses the pink accent and keeps the details panel within its content area',
 
 test('switches to an exclusive accordion without flavor titles on small screens', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto(testConfig.routes.oferta);
+  await page.goto(flavorsUrl);
   await waitForHydration(page);
 
   const [first, second] = CAKE_FLAVORS;
@@ -81,7 +142,7 @@ test('switches to an exclusive accordion without flavor titles on small screens'
 });
 
 test('sizes the small-screen accordion to the details panel width', async ({ page }) => {
-  await page.goto(testConfig.routes.oferta);
+  await page.goto(flavorsUrl);
   await waitForHydration(page);
   const cardWidth = await page.locator('#flavor-card').evaluate((card) => card.getBoundingClientRect().width);
 
@@ -91,7 +152,7 @@ test('sizes the small-screen accordion to the details panel width', async ({ pag
 });
 
 test('sizes the flavor list to its longest name', async ({ page }) => {
-  await page.goto(testConfig.routes.oferta);
+  await page.goto(flavorsUrl);
   await waitForHydration(page);
   await page.evaluate(() => document.fonts.ready);
 
@@ -117,7 +178,7 @@ test('sizes the flavor list to its longest name', async ({ page }) => {
 
 test('keeps the flavor note on one line when space allows', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 812 });
-  await page.goto(testConfig.routes.oferta);
+  await page.goto(flavorsUrl);
   await waitForHydration(page);
   await page.evaluate(() => document.fonts.ready);
 
@@ -139,7 +200,7 @@ for (const { width, selector } of [
 ]) {
   test(`uses the same compact flavor rows at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 });
-    await page.goto(testConfig.routes.oferta);
+    await page.goto(flavorsUrl);
     await waitForHydration(page);
 
     const [thumbnailWidth, thumbnailHeight, padding] = [32, 31, 6.5];
@@ -157,7 +218,7 @@ for (const { width, selector } of [
 for (const width of [375, 320]) {
   test(`keeps the cake drawing and accordion panel the same width for every flavor at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 });
-    await page.goto(testConfig.routes.oferta);
+    await page.goto(flavorsUrl);
     await waitForHydration(page);
 
     const widths: { cake: number; panel: number }[] = [];
@@ -182,7 +243,7 @@ for (const width of [375, 320]) {
 for (const width of [1280, 800]) {
   test(`keeps the cake drawing and details panel the same width for every flavor at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 });
-    await page.goto(testConfig.routes.oferta);
+    await page.goto(flavorsUrl);
     await waitForHydration(page);
 
     const cake = page.locator('.flavor-panel:not([hidden]) .layer-map-cake');
@@ -204,8 +265,26 @@ for (const width of [1280, 800]) {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('renders the first selection and its details immediately', async ({ page }) => {
+  test('renders the occasions heading, copy and contact CTA immediately', async ({ page, context }) => {
+    await useFallbackFonts(context);
     await page.goto(testConfig.routes.oferta);
+
+    const occasions = page.getByRole('region', { name: 'Okazje' });
+    await expect(occasions.getByRole('heading', { level: 1 })).toHaveText('Torty na każdą okazję');
+    await expect(occasions.getByText('Od roczku po jubileusz — przygotowuję torty na zamówienie. Wspólnie dobierzemy smak i dekorację do charakteru Twojego przyjęcia.', { exact: true })).toBeVisible();
+    await expect(occasions.getByRole('listitem')).toHaveText([
+      'Urodziny: roczek, 18. urodziny, urodziny dzieci i dorosłych.',
+      'Uroczystości rodzinne: chrzest, komunia, baby shower.',
+      'Zaręczyny i śluby: zaręczyny, wieczór panieński, wieczór kawalerski, ślub cywilny, wesele.',
+      'Inne okazje: rocznica, jubileusz, wydarzenia firmowe.',
+    ]);
+    await expect(occasions.getByText('Tort odbierzesz osobiście w mojej pracowni w Krzyszkowicach, w uzgodnionym terminie. Zapraszam klientów z Myślenic, Krakowa i okolic.', { exact: true })).toBeVisible();
+    await expect(occasions.getByRole('link', { name: 'Opisz swoją okazję' })).toHaveAttribute('href', `${testConfig.routes.kontakt}/`);
+  });
+
+  test('renders the first selection and its details immediately', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(flavorsUrl);
 
     const first = CAKE_FLAVORS[0];
     await expect(page.getByRole('radio', { name: first.name })).toBeChecked();
