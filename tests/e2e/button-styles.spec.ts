@@ -88,6 +88,7 @@ test('retains responsive button sizing and makes scaling respect reduced motion'
 });
 
 test('the design-system tooltip includes the shared normal button', async ({ page }) => {
+  test.skip(testConfig.isPreview, 'Developer tools are not published');
   await page.goto(testConfig.routes.kontakt);
   await waitForHydration(page);
   await page.locator('[data-ds-trigger]').click();

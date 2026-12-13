@@ -1,4 +1,5 @@
 // @ts-check
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
@@ -15,9 +16,27 @@ export default defineConfig({
   site: 'https://nulocake.pl',
   base: '/',
   integrations: [
-    sitemap({
-      filter: (page) => new URL(page).pathname.replace(/\/+$/, '') !== '/fonts-preview',
-    }),
+    sitemap(),
+    {
+      name: 'nulo-dev-tools',
+      hooks: {
+        'astro:config:setup': ({ command, injectRoute, updateConfig }) => {
+          if (command === 'dev') {
+            injectRoute({ pattern: '/fonts-preview', entrypoint: './src/dev/fonts-preview.astro' });
+            // Astro bundles scripts in statically imported components even when their markup is not rendered.
+            updateConfig({
+              vite: {
+                resolve: {
+                  alias: {
+                    './FooterIdentity.astro': fileURLToPath(new URL('./src/dev/FooterIdentity.astro', import.meta.url)),
+                  },
+                },
+              },
+            });
+          }
+        },
+      },
+    },
   ],
   server: {
     port: 4321,

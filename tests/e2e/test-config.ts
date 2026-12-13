@@ -7,6 +7,8 @@ const basePath = '';
  * Tests and fixtures import from here — never hardcode these values.
  */
 export const testConfig = {
+  isPreview: process.env.TEST_MODE === 'preview',
+
   /** Mirror astro.config.mjs `base` — all routes and assets live under this path */
   basePath,
 
@@ -27,6 +29,8 @@ export const testConfig = {
     oMnie: `${basePath}/o-mnie`,
     kontakt: `${basePath}/kontakt`,
   },
+
+  fontsPreview: `${basePath}/fonts-preview/`,
 } as const;
 
 /** CSS selector for a nav link pointing at a configured route */

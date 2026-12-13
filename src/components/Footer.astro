@@ -1,19 +1,18 @@
 ---
-import DesignSystemTooltip from './DesignSystemTooltip.astro';
+import FooterIdentity from './FooterIdentity.astro';
 import { CONTACT_DETAILS, CONTACT_LINKS } from '../config/contact';
 ---
 <footer class="footer">
   <div class="footer-inner">
-    <p class="footer-copy footer-identity">
-      <span class="footer-copy-trigger" data-ds-trigger>&copy; 2026 nulo.cake</span>
-    </p>
+    <div class="footer-identity">
+      <FooterIdentity>&copy; 2026 nulo.cake</FooterIdentity>
+    </div>
     <div class="footer-contact">
       <p>{CONTACT_DETAILS.address}</p>
       <span class="footer-separator" aria-hidden="true">&bull;</span>
       <a href={CONTACT_LINKS.email}>{CONTACT_DETAILS.email}</a>
     </div>
   </div>
-  <DesignSystemTooltip />
 </footer>
 
 <style>
@@ -35,7 +34,7 @@ import { CONTACT_DETAILS, CONTACT_LINKS } from '../config/contact';
     margin: 0 auto;
   }
 
-  .footer-copy,
+  .footer-identity > :global(p),
   .footer-contact {
     font-family: var(--font-family-body);
     font-size: 0.75rem;
@@ -66,11 +65,6 @@ import { CONTACT_DETAILS, CONTACT_LINKS } from '../config/contact';
     text-decoration: underline;
   }
 
-  .footer-copy-trigger {
-    color: inherit;
-    cursor: inherit;
-  }
-
   @media (--below-tablet) {
     .footer-inner {
       justify-content: center;
@@ -79,8 +73,15 @@ import { CONTACT_DETAILS, CONTACT_LINKS } from '../config/contact';
     .footer-identity,
     .footer-contact {
       width: 100%;
-      justify-content: center;
+    }
+
+    .footer-identity > :global(p),
+    .footer-contact {
       text-align: center;
+    }
+
+    .footer-contact {
+      justify-content: center;
     }
   }
 </style>

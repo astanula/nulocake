@@ -206,10 +206,12 @@ for (const [name, route] of [
     await page.keyboard.press('End');
     await expect(dock).toHaveJSProperty('inert', false);
     await expect(dock.locator('a[href="mailto:kontakt@nulocake.pl"]')).toBeVisible();
-    await dock.locator('[data-ds-trigger]').click();
-    await expect(page.locator('[data-ds-tooltip]')).toHaveJSProperty('popover', 'manual');
-    await expect.poll(() => page.locator('[data-ds-tooltip]').evaluate((node) => node.matches(':popover-open'))).toBe(true);
-    await page.keyboard.press('Escape');
+    if (!testConfig.isPreview) {
+      await dock.locator('[data-ds-trigger]').click();
+      await expect(page.locator('[data-ds-tooltip]')).toHaveJSProperty('popover', 'manual');
+      await expect.poll(() => page.locator('[data-ds-tooltip]').evaluate((node) => node.matches(':popover-open'))).toBe(true);
+      await page.keyboard.press('Escape');
+    }
   });
 }
 

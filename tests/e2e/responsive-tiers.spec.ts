@@ -56,6 +56,7 @@ test('uses the navigation logo width for each viewport tier', async ({ page }) =
 test('hydrates Design System clamp formulas and reports every viewport tier boundary', async ({
   page,
 }) => {
+  test.skip(testConfig.isPreview, 'Developer tools are not published');
   await page.goto(testConfig.routes.kontakt);
   await waitForHydration(page);
 
@@ -102,6 +103,7 @@ test('hydrates Design System clamp formulas and reports every viewport tier boun
 });
 
 test('groups identical section title formulas only across adjacent tiers', async ({ page }) => {
+  test.skip(testConfig.isPreview, 'Developer tools are not published');
   await page.goto(testConfig.routes.kontakt);
   await waitForHydration(page);
 
@@ -254,11 +256,12 @@ const pageLayoutCases = [
   { route: testConfig.routes.galeria, container: '.gallery-container' },
   { route: testConfig.routes.oMnie, container: '.about-split' },
   { route: testConfig.routes.kontakt, container: '.contact-page' },
-  { route: `${testConfig.basePath}/fonts-preview`, container: '.comparison' },
+  { route: testConfig.fontsPreview, container: '.comparison' },
 ];
 
 for (const { route, container } of pageLayoutCases) {
   test(`shares the layout width on ${route}`, async ({ page }) => {
+    test.skip(testConfig.isPreview && route === testConfig.fontsPreview, 'Developer tools are not published');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1600, height: 900 });
     await page.goto(route);
@@ -289,11 +292,12 @@ const pagePaddingCases = [
   { route: testConfig.routes.galeria, content: '.gallery-container' },
   { route: testConfig.routes.oMnie, content: '.about-section' },
   { route: testConfig.routes.kontakt, content: '.contact-page' },
-  { route: `${testConfig.basePath}/fonts-preview`, content: '.font-controls, .preview-text' },
+  { route: testConfig.fontsPreview, content: '.font-controls, .preview-text' },
 ];
 
 for (const { route, content } of pagePaddingCases) {
   test(`shares responsive horizontal padding on ${route}`, async ({ page }) => {
+    test.skip(testConfig.isPreview && route === testConfig.fontsPreview, 'Developer tools are not published');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(route);
     await waitForHydration(page);

@@ -594,6 +594,11 @@ Istotne ograniczenia przykladu:
   zwracac 404, o ile nowa wersja nie wprowadza dla niego przekierowania.
   Sprawdz tez znacznik przez FTPS i zachowanie plikow w `.well-known`,
   jesli byly obecne. Nigdy nie sprawdzaj ACME przez usuwanie plikow.
+- Po wdrozeniu wersji bez podgladu fontow sprawdz, czy
+  `/fonts-preview/` i `/fonts-preview/index.html` zwracaja 404.
+  Regula w `.htaccess` blokuje takze plik pozostawiony przez zwykle wdrozenie.
+  Jesli nadal jest dostepny, sprawdz wdrozona `.htaccess` i cache hosta.
+  Nie wlaczaj globalnego czyszczenia tylko po to, by usunac ten podglad.
 - Sam zielony deploy bez zaznaczenia parametru nie potwierdza usuniecia
   starej tresci. Awaria sprzatania moze pozostawic juz czesciowo usuniete
   pliki; nie ma automatycznego cofniecia kasowania.
