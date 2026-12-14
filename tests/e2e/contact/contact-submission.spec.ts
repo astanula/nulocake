@@ -7,6 +7,7 @@ import { CONTACT_IMAGES, CONTACT_SUBMISSION, MESSAGE_FALLBACK } from '../../../s
 
 const uploadUrl = `https://api.cloudinary.com/v1_1/${CONTACT_SUBMISSION.cloudinaryCloudName}/image/upload`;
 const uploadedImageUrl = 'https://res.cloudinary.com/gaywqckp/image/upload/inspiration.png';
+const turnstileUrl = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 const corsHeaders = { 'access-control-allow-origin': '*' };
 interface ImageFixture {
   name: string;
@@ -38,6 +39,40 @@ async function selectImages(page: Page, files: ImageFixture[]) {
 async function openContactPage(page: Page) {
   await page.goto(testConfig.routes.kontakt);
   await waitForHydration(page);
+}
+
+async function mockTurnstile(page: Page, interactive = false) {
+  await page.route(turnstileUrl, (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `(() => {
+      const widgets = new Map();
+      let count = 0;
+      window.turnstile = {
+        render(container, options) {
+          const id = String(++count);
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = 'Verify test challenge';
+          button.dataset.sitekey = options.sitekey;
+          button.dataset.size = options.size;
+          const verify = () => options.callback('test-token-' + id);
+          widgets.set(id, button);
+          if (${interactive}) {
+            container.append(button);
+            button.addEventListener('click', verify);
+            options['before-interactive-callback']();
+          } else {
+            queueMicrotask(verify);
+          }
+          return id;
+        },
+        remove(id) {
+          widgets.get(id).remove();
+          widgets.delete(id);
+        }
+      };
+    })();`,
+  }));
 }
 
 async function captureFormspark(page: Page, status = 200) {
@@ -86,8 +121,8 @@ async function holdProviderFetch(page: Page, url: string) {
 test.describe('Contact provider submission', () => {
   test.beforeEach(async ({ page }) => {
     // Fail closed: every provider request must be explicitly mocked by the test.
-    await page.route('https://submit-form.com/**', (route) => route.abort());
-    await page.route('https://api.cloudinary.com/**', (route) => route.abort());
+    await page.route(/^https:\/\//, (route) => route.abort());
+    await mockTurnstile(page);
   });
 
   test('email-only enquiry sends JSON metadata and resets only after acceptance', async ({ page }) => {
@@ -105,6 +140,7 @@ test.describe('Contact provider submission', () => {
     expect(payloads).toEqual([{
       email: 'anna@example.com',
       'Wiadomość': MESSAGE_FALLBACK,
+      'cf-turnstile-response': 'test-token-1',
       _language: 'pl',
       _email: { subject: 'Zapytanie o tort - nulo.cake' },
     }]);
@@ -118,6 +154,10 @@ test.describe('Contact provider submission', () => {
   test('blank and invalid emails do not upload or submit', async ({ page }) => {
     const payloads = await captureFormspark(page);
     const uploads = await captureUploads(page);
+    const challengeRequests: string[] = [];
+    page.on('request', (request) => {
+      if (request.url() === turnstileUrl) challengeRequests.push(request.url());
+    });
     await openContactPage(page);
     await selectImages(page, [image()]);
     await page.getByRole('button', { name: 'Wyślij wiadomość' }).click();
@@ -127,6 +167,62 @@ test.describe('Contact provider submission', () => {
     await expect(page.getByLabel('E-mail', { exact: true })).toHaveAttribute('aria-invalid', 'true');
     expect(payloads).toEqual([]);
     expect(uploads).toEqual([]);
+    expect(challengeRequests).toEqual([]);
+  });
+
+  test('Formspark waits for the interactive Turnstile challenge on small screens', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await mockTurnstile(page, true);
+    const payloads = await captureFormspark(page);
+    await openContactPage(page);
+    await sendEnquiry(page);
+
+    const challenge = page.getByRole('button', { name: 'Verify test challenge' });
+    await expect(challenge).toHaveAttribute('data-sitekey', CONTACT_SUBMISSION.turnstileSiteKey);
+    await expect(challenge).toHaveAttribute('data-size', 'compact');
+    await expect(page.locator('[data-form-status]')).toHaveText('Weryfikacja antyspamowa...');
+    expect(payloads).toEqual([]);
+
+    await challenge.click();
+    await expect(page.locator('[data-form-status]')).toHaveAttribute('data-state', 'success');
+    await expect(challenge).toHaveCount(0);
+    expect(payloads[0]['cf-turnstile-response']).toBe('test-token-1');
+  });
+
+  test('Turnstile script failure preserves the draft and allows retry', async ({ page }) => {
+    const payloads = await captureFormspark(page);
+    await page.route(turnstileUrl, (route) => route.abort('failed'));
+    await openContactPage(page);
+    await page.locator('#contact-message').fill('Proszę o poradę.');
+    await sendEnquiry(page);
+
+    const status = page.locator('[data-form-status]');
+    await expect(status).toHaveAttribute('data-state', 'error');
+    await expect(status).toContainText('weryfikacji antyspamowej');
+    await expect(page.locator('#contact-message')).toHaveValue('Proszę o poradę.');
+    expect(payloads).toEqual([]);
+
+    await mockTurnstile(page);
+    await page.getByRole('button', { name: 'Wyślij wiadomość' }).click();
+    await expect(status).toHaveAttribute('data-state', 'success');
+    expect(payloads).toHaveLength(1);
+  });
+
+  test('an unanswered Turnstile challenge times out without posting or clearing the draft', async ({ page }) => {
+    await mockTurnstile(page, true);
+    const payloads = await captureFormspark(page);
+    await openContactPage(page);
+    await page.clock.install();
+    await sendEnquiry(page);
+
+    const challenge = page.getByRole('button', { name: 'Verify test challenge' });
+    await expect(challenge).toBeVisible();
+    await page.clock.fastForward(120_001);
+    await expect(challenge).toHaveCount(0);
+    await expect(page.locator('[data-form-status]')).toHaveAttribute('data-state', 'error');
+    await expect(page.getByLabel('E-mail', { exact: true })).toHaveValue('anna@example.com');
+    await expect(page.getByRole('button', { name: 'Wyślij wiadomość' })).toBeEnabled();
+    expect(payloads).toEqual([]);
   });
 
   test('images upload before the structured enquiry and success clears all draft state', async ({ page }) => {
@@ -160,6 +256,7 @@ test.describe('Contact provider submission', () => {
       'Liczba osób': '25',
       'Smak tortu': CAKE_FLAVORS[1].name,
       Inspiracje: [uploadedImageUrl],
+      'cf-turnstile-response': 'test-token-1',
       _language: 'pl',
       _email: { subject: 'Zapytanie o tort - nulo.cake' },
     }]);
@@ -188,6 +285,7 @@ test.describe('Contact provider submission', () => {
     expect(payloads).toEqual([{
       email: 'anna@example.com',
       'Wiadomość': MESSAGE_FALLBACK,
+      'cf-turnstile-response': 'test-token-1',
       _language: 'pl',
       _email: { subject: 'Zapytanie o tort - nulo.cake' },
     }]);
@@ -202,6 +300,7 @@ test.describe('Contact provider submission', () => {
     await expect(page.getByLabel('E-mail', { exact: true })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Wyślij wiadomość' })).toBeDisabled();
     await expect(page.locator('a[data-channel="whatsapp"]')).toBeEnabled();
+    await page.waitForFunction(() => (window as any).__providerRequest.started === 1);
     await page.locator('[data-contact-form]').evaluate((form) => {
       form.dispatchEvent(new Event('submit', { cancelable: true }));
       form.dispatchEvent(new Event('input', { bubbles: true }));
@@ -340,12 +439,14 @@ test.describe('Contact provider submission', () => {
     await expect(page.locator('[data-form-status]')).toHaveAttribute('data-state', 'error');
     expect(uploads).toHaveLength(2);
     expect(payloads).toHaveLength(1);
+    expect(payloads[0]['cf-turnstile-response']).toBe('test-token-1');
     await page.getByRole('button', { name: 'Usuń remove.png' }).click();
     const retryPayloads = await captureFormspark(page);
     await page.getByRole('button', { name: 'Wyślij wiadomość' }).click();
     await expect(page.locator('[data-form-status]')).toHaveAttribute('data-state', 'success');
     expect(uploads).toHaveLength(2);
     expect(retryPayloads[0].Inspiracje).toEqual([uploadedImageUrl]);
+    expect(retryPayloads[0]['cf-turnstile-response']).toBe('test-token-2');
   });
 
   test('retry after a partial upload failure preserves earlier successful uploads', async ({ page }) => {
@@ -391,6 +492,7 @@ test.describe('Contact provider submission', () => {
       if (stage === 'upload') await selectImages(page, [image()]);
       await sendEnquiry(page);
       await expect(page.locator('[data-contact-form]')).toHaveAttribute('aria-busy', 'true');
+      await page.waitForFunction(() => (window as any).__providerRequest.started === 1);
       await page.clock.fastForward(CONTACT_SUBMISSION.requestTimeoutMs + 1);
       await expect(page.locator('[data-form-status]')).toHaveAttribute('data-state', 'error');
       expect(await page.evaluate(() => (window as any).__providerRequest.aborted)).toBe(1);
@@ -405,6 +507,7 @@ test.describe('Contact provider submission', () => {
       if (stage === 'upload') await selectImages(page, [image()]);
       await sendEnquiry(page);
       await expect(page.locator('[data-contact-form]')).toHaveAttribute('aria-busy', 'true');
+      await page.waitForFunction(() => (window as any).__providerRequest.started === 1);
       await page.click(navLinkSelector('oferta'));
       await page.waitForURL('**/oferta');
       await waitForHydration(page);

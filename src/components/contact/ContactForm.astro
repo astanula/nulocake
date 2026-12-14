@@ -162,6 +162,7 @@ import CakeCrossSection from '../offer/CakeCrossSection.astro';
         Wyślij wiadomość
       </button>
     </div>
+    <div class="contact-verification" data-contact-verification></div>
     <p class="field-error" id="contact-images-error" role="alert" data-image-error></p>
   </div>
 </form>
@@ -181,6 +182,7 @@ import CakeCrossSection from '../offer/CakeCrossSection.astro';
     type EnquiryDraft,
   } from '../../utils/contactEnquiry';
   import { ContactSubmissionError, imageSelectionError, submitContactEnquiry, uploadContactImage } from '../../utils/contactSubmission';
+  import { verifyContactSubmission } from '../../utils/contactTurnstile';
 
   interface SelectedImage {
     file: File;
@@ -262,6 +264,7 @@ import CakeCrossSection from '../offer/CakeCrossSection.astro';
     const imageInfoWrap = query<HTMLElement>('[data-image-info-wrap]');
     const imageList = query<HTMLUListElement>('[data-image-list]');
     const imageError = query<HTMLElement>('[data-image-error]');
+    const verification = query<HTMLElement>('[data-contact-verification]');
     const imagesNote = queryPage<HTMLElement>('[data-images-note]');
     const channelLinks = Array.from(page.querySelectorAll<HTMLAnchorElement>('a[data-channel]'));
     const handoff = queryPage<HTMLElement>('[data-handoff]');
@@ -640,8 +643,12 @@ import CakeCrossSection from '../offer/CakeCrossSection.astro';
             image.uploadedUrl ??= await uploadContactImage(image.file, signal);
             imageUrls.push(image.uploadedUrl);
           }
+          // Request a fresh, single-use token just before submitting, not before potentially slow uploads.
+          setStatus('Weryfikacja antyspamowa...');
+          const token = await verifyContactSubmission(verification, signal);
+          if (signal.aborted) return;
           setStatus('Wysyłanie wiadomości...');
-          await submitContactEnquiry(draft, imageUrls, signal);
+          await submitContactEnquiry(draft, imageUrls, token, signal);
           if (signal.aborted) return;
 
           form.reset();
@@ -662,10 +669,13 @@ import CakeCrossSection from '../offer/CakeCrossSection.astro';
           setStatus('Dziękuję! Twoje zapytanie zostało przyjęte. Odpowiem na podany adres e-mail.', 'success');
         } catch (error) {
           if (signal.aborted) return;
+          const stage = error instanceof ContactSubmissionError ? error.stage : 'submission';
           setStatus(
-            error instanceof ContactSubmissionError && error.stage === 'upload'
+            stage === 'upload'
               ? 'Nie udało się przesłać zdjęć. Dane zostały w formularzu. Spróbuj ponownie.'
-              : 'Nie udało się potwierdzić wysyłki. Dane zostały w formularzu. Spróbuj ponownie lub skontaktuj się bezpośrednio.',
+              : stage === 'verification'
+                ? 'Nie udało się ukończyć weryfikacji antyspamowej. Dane zostały w formularzu. Spróbuj ponownie lub skontaktuj się bezpośrednio.'
+                : 'Nie udało się potwierdzić wysyłki. Dane zostały w formularzu. Spróbuj ponownie lub skontaktuj się bezpośrednio.',
             'error',
           );
         } finally {
@@ -1251,6 +1261,10 @@ import CakeCrossSection from '../offer/CakeCrossSection.astro';
 
   .email-submit {
     margin-left: auto;
+  }
+
+  .contact-verification:empty {
+    display: none;
   }
 
   .email-icon {

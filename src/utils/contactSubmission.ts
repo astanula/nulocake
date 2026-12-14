@@ -2,7 +2,7 @@ import { CONTACT_IMAGES, CONTACT_SUBMISSION } from '../config/contact';
 import { formatEnquiryFields, type EnquiryDraft } from './contactEnquiry';
 
 export class ContactSubmissionError extends Error {
-  constructor(public readonly stage: 'upload' | 'submission') {
+  constructor(public readonly stage: 'upload' | 'verification' | 'submission') {
     super(`Contact ${stage} failed`);
     this.name = 'ContactSubmissionError';
   }
@@ -70,6 +70,7 @@ export async function uploadContactImage(file: File, signal: AbortSignal): Promi
 export async function submitContactEnquiry(
   draft: EnquiryDraft,
   imageUrls: readonly string[],
+  turnstileToken: string,
   signal: AbortSignal,
 ): Promise<void> {
   try {
@@ -82,6 +83,7 @@ export async function submitContactEnquiry(
           email: draft.email.trim(),
           ...formatEnquiryFields(draft),
           ...(imageUrls.length ? { Inspiracje: imageUrls } : {}),
+          'cf-turnstile-response': turnstileToken,
           _language: 'pl',
           _email: { subject: 'Zapytanie o tort - nulo.cake' },
         }),
