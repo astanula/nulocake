@@ -1,10 +1,12 @@
 import { test, expect } from './fixtures/base-fixture';
 import { waitForHydration } from './helpers/hydration';
+import { useFallbackFonts } from './helpers/fonts';
 import { testConfig } from './test-config';
 import { TIER_MIN_WIDTH_PX } from '../../src/config/responsive';
 
 for (const route of ['landing', 'oferta', 'oMnie', 'kontakt'] as const) {
-  test(`reserves the display font for main section headings on ${route}`, async ({ page }) => {
+  test(`reserves the display font for main section headings on ${route}`, async ({ page, context }) => {
+    await useFallbackFonts(context);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(testConfig.routes[route]);
     await waitForHydration(page);
@@ -21,7 +23,7 @@ for (const route of ['landing', 'oferta', 'oMnie', 'kontakt'] as const) {
     }
 
     const secondaryText = page.locator(
-      'main .body-lg, main h3, main .label-md, main .portion-price strong',
+      'main .body-lg, main h3, main .label-md, main .cake-size-guide__price strong',
     );
     expect(await secondaryText.count()).toBeGreaterThan(0);
     for (const element of await secondaryText.all()) {
@@ -30,7 +32,8 @@ for (const route of ['landing', 'oferta', 'oMnie', 'kontakt'] as const) {
   });
 }
 
-test('keeps Oferta smaller headings larger than body text at their existing sizes', async ({ page }) => {
+test('keeps Oferta smaller headings larger than body text at their existing sizes', async ({ page, context }) => {
+  await useFallbackFonts(context);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: TIER_MIN_WIDTH_PX.largeDesktop, height: 900 });
   await page.goto(testConfig.routes.oferta);

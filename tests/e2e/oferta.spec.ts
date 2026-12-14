@@ -35,6 +35,41 @@ test('offers a gallery link alongside the existing decorations contact link', as
   await expect(decorations.getByRole('link', { name: 'Zobacz dekoracje' })).toHaveAttribute('href', `${testConfig.routes.galeria}/`);
 });
 
+test('shows starting cake prices by diameter instead of per portion', async ({ page, context }) => {
+  await useFallbackFonts(context);
+  await page.goto(`${testConfig.routes.oferta}#porcje-i-cennik`);
+  await waitForHydration(page);
+
+  const pricing = page.getByRole('region', { name: 'Porcje i cennik' });
+  const table = pricing.getByRole('table', { name: 'Torty jednopiętrowe' });
+  await expect(table.getByRole('columnheader')).toHaveText(['Średnica', 'Liczba porcji', 'Cena']);
+  await expect(table.getByRole('rowheader')).toHaveText(['12 cm bento', '14 cm', '16 cm', '18 cm', '20 cm']);
+  await expect(table.getByRole('cell')).toHaveText([
+    'do 4', 'od 100 zł',
+    'do 10', 'od 250 zł',
+    'do 14', 'od 310 zł',
+    'do 18', 'od 370 zł',
+    'do 22', 'od 440 zł',
+  ]);
+  await expect(pricing.getByText(/za porcję/)).toHaveCount(0);
+  await expect(pricing.getByText('Podane ceny dotyczą tortu bez dekoracji. Ostateczna cena zależy od stopnia skomplikowania dekoracji.')).toBeVisible();
+
+  const multiTier = pricing.getByRole('region', { name: 'Torty piętrowe' });
+  await expect(multiTier.getByRole('img')).toHaveCount(2);
+  await expect(multiTier.getByText('Konstrukcja, wymiary i cena tortów piętrowych są ustalane indywidualnie.')).toBeVisible();
+
+  await page.setViewportSize({ width: 320, height: 720 });
+  const singleTier = pricing.getByRole('region', { name: 'Torty jednopiętrowe' });
+  const panelBox = (await singleTier.boundingBox())!;
+  const tableBox = (await table.boundingBox())!;
+  expect(tableBox.x + tableBox.width).toBeLessThan(panelBox.x + panelBox.width);
+
+  const diameterBox = (await table.getByText('12 cm', { exact: true }).boundingBox())!;
+  const bentoBox = (await table.getByText('bento', { exact: true }).boundingBox())!;
+  expect(bentoBox.x).toBeGreaterThan(diameterBox.x + diameterBox.width);
+  expect(bentoBox.y).toBeLessThan(diameterBox.y + diameterBox.height);
+});
+
 test('opens Smaki from the ordering instructions and keeps its section URL', async ({ page }) => {
   await page.goto(`${testConfig.routes.oferta}#jak-zamowic`);
   await waitForHydration(page);

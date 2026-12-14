@@ -118,13 +118,6 @@ const sectionLabels = {
         <h2 class="display-lg section-title-lg section-heading">
           <span class="word">Przewodnik</span> <span class="word">po</span> <span class="word">porcjach</span> <span class="word">i</span> <span class="word section-heading-accent">cennik</span>
         </h2>
-        <div class="portion-pricing blur-in">
-          <p class="portion-price">
-            <strong>20 <span class="portion-price-currency">zł</span></strong>
-            <span class="portion-price-label">za porcję</span>
-          </p>
-          <p class="body-lg portion-price-note">Ostateczna cena tortu zależy od liczby porcji oraz stopnia skomplikowania dekoracji.</p>
-        </div>
         <div class="oferta-block blur-in">
           <CakeSizeGuide />
         </div>
@@ -375,45 +368,6 @@ const sectionLabels = {
 
   .occasion-list li::marker {
     color: var(--color-primary);
-  }
-
-  .portion-pricing {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 2.5rem;
-    margin-bottom: 2rem;
-  }
-
-  .portion-price {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 0.875rem;
-  }
-
-  .portion-price strong {
-    color: var(--color-primary);
-    font-family: var(--font-family-body);
-    font-size: clamp(1.715rem, 2.94vw, 2.45rem);
-    font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -0.04em;
-    white-space: nowrap;
-  }
-
-  .portion-price-currency {
-    font-size: 0.45em;
-    letter-spacing: -0.02em;
-  }
-
-  .portion-price-label {
-    color: var(--color-on-surface-variant);
-    font-size: 1rem;
-  }
-
-  .portion-price-note {
-    max-width: 38ch;
   }
 
   .section-body ul, .section-body ol:not(.steps-list) {
