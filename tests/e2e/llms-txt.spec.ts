@@ -11,7 +11,7 @@ test('llms.txt describes the cake studio and links to its public pages', { tag: 
   const text = await response.text();
   expect(text).toMatch(/^# nulo\.cake\r?\n/);
   expect(text).toContain('tortów na zamówienie');
-  expect(text).toMatch(/odbiór osobisty w Krzyszkowicach/i);
+  expect(text).toMatch(/odbiór osobisty w Krzyszkowicach w ustalonym terminie/i);
   const customerArea = text.match(/klientów z ([^\r\n.]+)/i)?.[1] ?? '';
   expect(customerArea).toContain('Myślenic');
   expect(customerArea).toContain('Krakowa');

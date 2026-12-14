@@ -208,10 +208,12 @@ test('direct section links select the target and the address follows later secti
 });
 
 for (const { oldIndex, oldHash, expectedHash, name } of [
-  { oldIndex: 0, oldHash: '', expectedHash: 'smaki', name: 'Smaki' },
-  { oldIndex: 1, oldHash: 'dekoracje', expectedHash: 'dekoracje', name: 'Dekoracje' },
+  { oldIndex: 0, oldHash: '', expectedHash: '', name: 'Smaki' },
+  { oldIndex: 1, oldHash: 'dekoracje', expectedHash: '#dekoracje', name: 'Dekoracje' },
+  { oldIndex: 2, oldHash: 'porcje-i-cennik', expectedHash: '#porcje-i-cennik', name: 'Porcje i cennik' },
 ]) {
-  test(`keeps ${name} selected when reloading pre-Okazje offer history`, async ({ page }) => {
+  test(`keeps ${name} selected when reloading index-only offer history`, async ({ page, context }) => {
+    await useFallbackFonts(context);
     await page.goto(testConfig.routes.oferta);
     await waitForHydration(page);
     await page.evaluate(({ oldIndex, oldHash }) => {
@@ -227,18 +229,19 @@ for (const { oldIndex, oldHash, expectedHash, name } of [
     await waitForHydration(page);
     await expect(page.getByRole('region', { name })).toBeVisible();
     await expect(page.getByRole('button', { name })).toHaveAttribute('aria-current', 'true');
-    await expect(page).toHaveURL(new RegExp(`#${expectedHash}$`));
+    await expect.poll(() => page.evaluate(() => location.hash)).toBe(expectedHash);
   });
 }
 
-test('reduced motion restores only the section in normal document flow', async ({ page }) => {
+test('reduced motion restores only the section in normal document flow', async ({ page, context }) => {
+  await useFallbackFonts(context);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(testConfig.routes.oferta);
   await waitForHydration(page);
-  const section = page.locator('#porcje-i-cennik');
+  const section = page.locator('#dekoracje');
   const y = await section.evaluate((element) => element.getBoundingClientRect().top + scrollY + 100);
   await scrollToDeterministicPosition(page, y);
-  await expect(page).toHaveURL(/#porcje-i-cennik$/);
+  await expect(page).toHaveURL(/#dekoracje$/);
   await followNav(page, 'kontakt');
   await page.goBack();
   await waitForHydration(page);

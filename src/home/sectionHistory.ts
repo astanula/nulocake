@@ -13,9 +13,9 @@ function savedSection(sections: HTMLElement[], url: URL): number | null {
     return index < 0 ? null : index;
   }
   if (!Number.isInteger(saved.section) || saved.section < 0) return null;
-  // Translate entries saved before anchors were stored, using the sections that existed then.
-  const legacySections = sections.filter((section) => !section.hasAttribute('data-section-added-after-index-history'));
-  const index = sections.indexOf(legacySections[saved.section]);
+  // Index-only entries predate anchor storage and may use a different section order.
+  const legacyIndex = String(saved.section);
+  const index = sections.findIndex((section, i) => (section.dataset.sectionLegacyIndex ?? String(i)) === legacyIndex);
   return index < 0 ? null : index;
 }
 

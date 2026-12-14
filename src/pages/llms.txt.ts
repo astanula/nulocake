@@ -6,7 +6,7 @@ export const prerender = true;
 
 export const GET: APIRoute = ({ site }) => {
   const pages = [
-    { title: 'Oferta', path: 'oferta/', description: 'Poznaj okazje, smaki i dekoracje tortów na zamówienie.' },
+    { title: 'Oferta', path: 'oferta/', description: 'Sprawdź porcje, ceny, smaki i dekoracje tortów na zamówienie.' },
     { title: 'Galeria', path: 'galeria/', description: 'Zobacz zdjęcia zrealizowanych tortów.' },
     { title: 'O mnie', path: 'o-mnie/', description: 'Poznaj Magdę i jej podejście do tworzenia tortów.' },
     { title: 'Kontakt', path: 'kontakt/', description: 'Sprawdź, jak złożyć zamówienie i gdzie odebrać tort.' },
@@ -18,7 +18,7 @@ export const GET: APIRoute = ({ site }) => {
   const document = [
     `# ${CAKE_STUDIO.name}`,
     '',
-    `> ${CAKE_STUDIO.summary} ${CAKE_STUDIO.pickup}. ${CONTACT_SERVICE_AREA.description}`,
+    `> ${CAKE_STUDIO.summary} ${CAKE_STUDIO.pickup} w ustalonym terminie. ${CONTACT_SERVICE_AREA.description}`,
     '',
     '## Najważniejsze strony',
     '',

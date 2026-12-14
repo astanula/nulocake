@@ -14,7 +14,7 @@
       const anchor = typeof saved.anchor === 'string' ? CSS.escape(saved.anchor) : null;
       const active = anchor !== null
         ? `${sections}:is([data-section-anchor="${anchor}"], :not([data-section-anchor])[id="${anchor}"])`
-        : `:nth-child(${saved.section + 1} of ${sections}:not([data-section-added-after-index-history]))`;
+        : `${sections}:is([data-section-legacy-index="${saved.section}"], :nth-child(${saved.section + 1} of ${sections}):not([data-section-legacy-index]))`;
       style.textContent = `
         html:has(${active}) ${sections}:not(${active}) { display: none !important; }
         ${active} {

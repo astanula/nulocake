@@ -6,18 +6,21 @@ import { CAKE_FLAVORS } from '../../src/config/cakeFlavors';
 
 const flavorsUrl = `${testConfig.routes.oferta}#smaki`;
 
-const offerSections = ['Okazje', 'Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa oferta', 'Jak zamówić'];
+const offerSections = ['Smaki', 'Dekoracje', 'Porcje i cennik', 'Dodatkowa oferta', 'Jak zamówić'];
+const flavorsHeading = 'Co kryje się w środku?';
 
 for (const width of [375, 1280]) {
-  test(`opens the offer with the occasions section and contact link at ${width}px`, async ({ page }) => {
+  test(`opens the offer with flavors and a contact link at ${width}px`, async ({ page, context }) => {
+    await useFallbackFonts(context);
     await page.setViewportSize({ width, height: 720 });
     await page.goto(testConfig.routes.oferta);
     await waitForHydration(page);
 
-    const occasions = page.getByRole('region', { name: 'Okazje' });
-    await expect(occasions.getByRole('heading', { name: 'Torty na każdą okazję' })).toBeInViewport();
-    const contact = occasions.getByRole('link', { name: 'Opisz swoją okazję' });
-    await expect(contact).toHaveAttribute('href', `${testConfig.routes.kontakt}/`);
+    const flavors = page.getByRole('region', { name: 'Smaki' });
+    await expect(flavors.getByRole('heading', { name: flavorsHeading, level: 1 })).toBeInViewport();
+    await expect(flavors.getByText('Wybierz smak, aby zobaczyć szczegóły.')).toBeVisible();
+    const contact = flavors.getByRole('link', { name: 'Mam pytanie o smaki' });
+    await expect(contact).toHaveAttribute('href', testConfig.routes.kontakt);
     await contact.scrollIntoViewIfNeeded();
     await expect(contact).toBeInViewport({ ratio: 1 });
     const dots = page.getByRole('navigation', { name: 'Sekcje' }).getByRole('button');
@@ -70,7 +73,8 @@ test('shows starting cake prices by diameter instead of per portion', async ({ p
   expect(bentoBox.y).toBeLessThan(diameterBox.y + diameterBox.height);
 });
 
-test('opens Smaki from the ordering instructions and keeps its section URL', async ({ page }) => {
+test('opens Smaki from the ordering instructions without adding a history entry', async ({ page, context }) => {
+  await useFallbackFonts(context);
   await page.goto(`${testConfig.routes.oferta}#jak-zamowic`);
   await waitForHydration(page);
 
@@ -79,11 +83,12 @@ test('opens Smaki from the ordering instructions and keeps its section URL', asy
   await page.getByRole('link', { name: 'listy dostępnych smaków' }).click();
   await expect(page.getByRole('region', { name: 'Smaki' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Smaki' })).toHaveAttribute('aria-current', 'true');
-  await expect(page).toHaveURL(/#smaki$/);
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('');
   expect(await page.evaluate(() => history.length)).toBe(historyLength);
 });
 
-test('keeps the offer sections accessible in order with reduced motion on mobile', async ({ page }) => {
+test('keeps the offer sections accessible in order with reduced motion on mobile', async ({ page, context }) => {
+  await useFallbackFonts(context);
   await page.setViewportSize({ width: 375, height: 720 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(testConfig.routes.oferta);
@@ -96,7 +101,7 @@ test('keeps the offer sections accessible in order with reduced motion on mobile
     await expect(sections.nth(index)).toHaveAccessibleName(name);
   }
   await page.getByRole('link', { name: 'listy dostępnych smaków' }).click();
-  await expect(page.getByRole('heading', { name: 'Co kryje się w środku?' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: flavorsHeading })).toBeInViewport();
 });
 
 test('selects the first flavor and updates its details when the selection changes', async ({ page }) => {
@@ -300,21 +305,16 @@ for (const width of [1280, 800]) {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('renders the occasions heading, copy and contact CTA immediately', async ({ page, context }) => {
+  test('renders flavors immediately without keeping the removed occasions section', async ({ page, context }) => {
     await useFallbackFonts(context);
     await page.goto(testConfig.routes.oferta);
 
-    const occasions = page.getByRole('region', { name: 'Okazje' });
-    await expect(occasions.getByRole('heading', { level: 1 })).toHaveText('Torty na każdą okazję');
-    await expect(occasions.getByText('Od roczku po jubileusz — przygotowuję torty na zamówienie. Wspólnie dobierzemy smak i dekorację do charakteru Twojego przyjęcia.', { exact: true })).toBeVisible();
-    await expect(occasions.getByRole('listitem')).toHaveText([
-      'Urodziny: roczek, 18. urodziny, urodziny dzieci i dorosłych.',
-      'Uroczystości rodzinne: chrzest, komunia, baby shower.',
-      'Zaręczyny i śluby: zaręczyny, wieczór panieński, wieczór kawalerski, ślub cywilny, wesele.',
-      'Inne okazje: rocznica, jubileusz, wydarzenia firmowe.',
-    ]);
-    await expect(occasions.getByText('Tort odbierzesz osobiście w mojej pracowni w Krzyszkowicach, w uzgodnionym terminie. Zapraszam klientów z Myślenic, Krakowa i okolic.', { exact: true })).toBeVisible();
-    await expect(occasions.getByRole('link', { name: 'Opisz swoją okazję' })).toHaveAttribute('href', `${testConfig.routes.kontakt}/`);
+    const flavors = page.getByRole('region', { name: 'Smaki' });
+    await expect(flavors.getByRole('heading', { name: flavorsHeading, level: 1 })).toBeVisible();
+    await expect(flavors.getByRole('radio', { name: CAKE_FLAVORS[0].name })).toBeChecked();
+    await expect(flavors.getByRole('link', { name: 'Mam pytanie o smaki' })).toBeVisible();
+    await expect(page.locator('#okazje')).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText('wydarzenia firmowe');
   });
 
   test('renders the first selection and its details immediately', async ({ page }) => {

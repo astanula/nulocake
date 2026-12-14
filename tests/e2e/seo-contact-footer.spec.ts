@@ -1,7 +1,10 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures/base-fixture';
+import { useFallbackFonts } from './helpers/fonts';
 import { waitForHydration } from './helpers/hydration';
 import { navLinkSelector, testConfig } from './test-config';
+
+const offerDescription = 'Torty na zamówienie dla klientów z Myślenic, Krakowa i okolic. Odbiór osobisty w Krzyszkowicach w ustalonym terminie. Porcje, ceny, smaki i dekoracje. Okazje: urodziny, roczek, 18. urodziny, chrzest, komunia, baby shower, ślub, wesele, rocznica, wydarzenia firmowe.';
 
 const publicPages = [
   {
@@ -12,7 +15,7 @@ const publicPages = [
   {
     route: testConfig.routes.oferta,
     title: 'Torty: oferta i cennik — Krzyszkowice, Myślenice, Kraków | nulo.cake',
-    description: 'Smaki, dekoracje i ceny tortów na zamówienie dla klientów z Krzyszkowic, Myślenic, Krakowa i okolic. Sprawdź porcje i zasady odbioru osobistego.',
+    description: offerDescription,
   },
   {
     route: testConfig.routes.galeria,
@@ -31,7 +34,8 @@ const publicPages = [
   },
 ] as const;
 
-test('public pages have unique titles and descriptions that update during navigation', async ({ page }) => {
+test('public pages have unique titles and descriptions that update during navigation', async ({ page, context }) => {
+  await useFallbackFonts(context);
   for (const expected of publicPages) {
     await page.goto(expected.route);
     await waitForHydration(page);
@@ -49,10 +53,7 @@ test('public pages have unique titles and descriptions that update during naviga
   await page.locator(navLinkSelector('oferta')).click();
   await expect(page).toHaveURL(new RegExp(`${testConfig.routes.oferta}/?$`));
   await expect(page).toHaveTitle('Torty: oferta i cennik — Krzyszkowice, Myślenice, Kraków | nulo.cake');
-  await expect(page.locator('head meta[name="description"]')).toHaveAttribute(
-    'content',
-    'Smaki, dekoracje i ceny tortów na zamówienie dla klientów z Krzyszkowic, Myślenic, Krakowa i okolic. Sprawdź porcje i zasady odbioru osobistego.',
-  );
+  await expect(page.locator('head meta[name="description"]')).toHaveAttribute('content', offerDescription);
 });
 
 test('home hero keeps its original copy without the local search details', async ({ page }) => {

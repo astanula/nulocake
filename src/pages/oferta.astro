@@ -12,7 +12,6 @@ import { CUSTOM_MEDIA } from '../config/responsive';
 import { withBase } from '../utils/withBase';
 
 const sectionLabels = {
-  okazje: 'Okazje',
   smaki: 'Smaki',
   dekoracje: 'Dekoracje',
   'porcje-i-cennik': 'Porcje i cennik',
@@ -21,36 +20,17 @@ const sectionLabels = {
 };
 ---
 
-<Layout title="Torty: oferta i cennik — Krzyszkowice, Myślenice, Kraków | nulo.cake" description="Smaki, dekoracje i ceny tortów na zamówienie dla klientów z Krzyszkowic, Myślenic, Krakowa i okolic. Sprawdź porcje i zasady odbioru osobistego." studioSchemaMode="reference">
+<Layout title="Torty: oferta i cennik — Krzyszkowice, Myślenice, Kraków | nulo.cake" description="Torty na zamówienie dla klientów z Myślenic, Krakowa i okolic. Odbiór osobisty w Krzyszkowicach w ustalonym terminie. Porcje, ceny, smaki i dekoracje. Okazje: urodziny, roczek, 18. urodziny, chrzest, komunia, baby shower, ślub, wesele, rocznica, wydarzenia firmowe." studioSchemaMode="reference">
   <Navigation />
 
   <main id="hero-scroll-container" class="oferta-container" tabindex="-1">
     <SectionDots labels={Object.values(sectionLabels)} class="oferta-dots" />
 
-    <section id="okazje" class="oferta-section is-active" aria-label={sectionLabels.okazje} data-section-added-after-index-history tabindex="-1">
+    <section id="smaki" class="oferta-section is-active" aria-label={sectionLabels.smaki} data-section-legacy-index="0" tabindex="-1">
       <div class="content-section-inner" data-snap-content>
         <h1 class="display-lg section-title-lg section-heading">
-          <span class="word">Torty</span> <span class="word">na</span> <span class="section-heading-accent"><span class="word">każdą</span> <span class="word">okazję</span></span>
-        </h1>
-        <p class="body-lg section-body blur-in">Od roczku po jubileusz — przygotowuję torty na zamówienie. Wspólnie dobierzemy smak i dekorację do charakteru Twojego przyjęcia.</p>
-        <ul class="body-lg occasion-list blur-in">
-          <li><strong>Urodziny:</strong> roczek, 18. urodziny, urodziny dzieci i dorosłych.</li>
-          <li><strong>Uroczystości rodzinne:</strong> chrzest, komunia, baby shower.</li>
-          <li><strong>Zaręczyny i śluby:</strong> zaręczyny, wieczór panieński, wieczór kawalerski, ślub cywilny, wesele.</li>
-          <li><strong>Inne okazje:</strong> rocznica, jubileusz, wydarzenia firmowe.</li>
-        </ul>
-        <p class="body-lg section-body blur-in">Tort odbierzesz osobiście w mojej pracowni w Krzyszkowicach, w uzgodnionym terminie. Zapraszam klientów z Myślenic, Krakowa i okolic.</p>
-        <div class="section-cta-group blur-in">
-          <a href={withBase('kontakt/')} class="btn btn-cta btn-primary btn-scale">Opisz swoją okazję</a>
-        </div>
-      </div>
-    </section>
-
-    <section id="smaki" class="oferta-section" aria-label={sectionLabels.smaki} tabindex="-1">
-      <div class="content-section-inner" data-snap-content>
-        <h2 class="display-lg section-title-lg section-heading">
           <span class="word">Co</span> <span class="word">kryje</span> <span class="word">się</span> <span class="section-heading-accent"><span class="word">w</span> <span class="word">środku<span class="section-heading-punct">?</span></span></span>
-        </h2>
+        </h1>
         <p class="body-lg section-body blur-in">W moich tortach nie znajdziesz gotowych mieszanek – używam tylko prawdziwego masła, belgijskiej czekolady i świeżych owoców.</p>
         <div class="oferta-block blur-in">
           <FlavorSelector />
@@ -61,7 +41,7 @@ const sectionLabels = {
       </div>
     </section>
 
-    <section id="dekoracje" class="oferta-section" aria-label={sectionLabels.dekoracje} tabindex="-1">
+    <section id="dekoracje" class="oferta-section" aria-label={sectionLabels.dekoracje} data-section-legacy-index="1" tabindex="-1">
       <div class="content-section-inner" data-snap-content>
         <h2 class="display-lg section-title-lg section-heading">
           <span class="word">Jak</span> <span class="word section-heading-accent">dekoruję<span class="section-heading-punct">?</span></span>
@@ -113,7 +93,7 @@ const sectionLabels = {
       </div>
     </section>
 
-    <section id="porcje-i-cennik" class="oferta-section" aria-label={sectionLabels['porcje-i-cennik']} tabindex="-1">
+    <section id="porcje-i-cennik" class="oferta-section" aria-label={sectionLabels['porcje-i-cennik']} data-section-alias="okazje" data-section-legacy-index="2" tabindex="-1">
       <div class="content-section-inner" data-snap-content>
         <h2 class="display-lg section-title-lg section-heading">
           <span class="word">Przewodnik</span> <span class="word">po</span> <span class="word">porcjach</span> <span class="word">i</span> <span class="word section-heading-accent">cennik</span>
@@ -127,7 +107,7 @@ const sectionLabels = {
       </div>
     </section>
 
-    <section id="dodatkowa-oferta" class="oferta-section oferta-section--seasonal" aria-label={sectionLabels['dodatkowa-oferta']} tabindex="-1">
+    <section id="dodatkowa-oferta" class="oferta-section oferta-section--seasonal" aria-label={sectionLabels['dodatkowa-oferta']} data-section-legacy-index="3" tabindex="-1">
       <div class="content-section-inner seasonal-offer" data-snap-content>
         <h2 class="display-lg section-title-lg section-heading">
           <span class="word">Coś</span> <span class="word section-heading-accent">więcej</span> <span class="word">niż</span> <span class="word">torty?</span>
@@ -151,7 +131,7 @@ const sectionLabels = {
       </div>
     </section>
 
-    <section id="jak-zamowic" class="oferta-section oferta-section--last" aria-label={sectionLabels['jak-zamowic']} tabindex="-1">
+    <section id="jak-zamowic" class="oferta-section oferta-section--last" aria-label={sectionLabels['jak-zamowic']} data-section-legacy-index="4" tabindex="-1">
       <div class="content-section-inner">
         <h2 class="display-lg section-title-lg section-heading">
           <span class="word section-heading-accent">Jak</span> <span class="word section-heading-accent">zamówić</span> <span class="word">wymarzony</span> <span class="word">tort?</span>
@@ -354,20 +334,6 @@ const sectionLabels = {
 
   .section-body:last-of-type {
     margin-bottom: 2rem;
-  }
-
-  .occasion-list {
-    list-style: disc;
-    padding-inline-start: 1.25em;
-    margin-bottom: 1rem;
-  }
-
-  .occasion-list li + li {
-    margin-top: 0.375rem;
-  }
-
-  .occasion-list li::marker {
-    color: var(--color-primary);
   }
 
   .section-body ul, .section-body ol:not(.steps-list) {

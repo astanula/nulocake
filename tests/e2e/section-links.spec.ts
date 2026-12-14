@@ -16,7 +16,7 @@ const pages = [
     name: 'oferta',
     route: testConfig.routes.oferta,
     section: '.oferta-section',
-    anchors: ['okazje', 'smaki', 'dekoracje', 'porcje-i-cennik', 'dodatkowa-oferta', 'jak-zamowic'],
+    anchors: ['smaki', 'dekoracje', 'porcje-i-cennik', 'dodatkowa-oferta', 'jak-zamowic'],
   },
   {
     name: 'about',
@@ -101,7 +101,17 @@ for (const { route, previous, current, section, index } of [
   });
 }
 
+test('keeps #okazje links working by opening the pricing guide', async ({ page, context }) => {
+  await useFallbackFonts(context);
+  await page.goto(`${testConfig.routes.oferta}#okazje`);
+  await waitForHydration(page);
+  await expectSectionReady(page, '.oferta-section', 2);
+  await expect(page.locator('#porcje-i-cennik')).toHaveClass(/is-active/);
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#porcje-i-cennik');
+});
+
 test('reduced motion updates shareable section addresses during native scrolling', async ({ page, context }) => {
+  await useFallbackFonts(context);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(testConfig.routes.oferta);
   await waitForHydration(page);

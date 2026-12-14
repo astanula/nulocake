@@ -27,7 +27,7 @@ import { CAKE_FLAVORS, CREAM_HEIGHT_CM, SPONGE_HEIGHT_CM } from '../../config/ca
     <div class="flavor-card panel" id="flavor-card">
       {CAKE_FLAVORS.map((flavor, index) => (
         <article class="flavor-panel" data-flavor-panel={flavor.id} data-flavor-name={flavor.name} aria-labelledby={`flavor-${flavor.id}-title`} hidden={index !== 0}>
-          <h3 class="flavor-card-title" id={`flavor-${flavor.id}-title`}>{flavor.name}</h3>
+          <h2 class="flavor-card-title" id={`flavor-${flavor.id}-title`}>{flavor.name}</h2>
           <FlavorLayerMap flavor={flavor} />
         </article>
       ))}
