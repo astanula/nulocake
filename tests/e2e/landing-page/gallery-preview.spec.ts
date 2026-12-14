@@ -58,6 +58,9 @@ test('only background clicks away from photos and controls dismiss the preview',
   await waitForHydration(page);
 
   const photo = page.locator('#gallery-track').getByRole('button').first();
+  // The preview uses this grid image while the larger version decodes.
+  await photo.scrollIntoViewIfNeeded();
+  await photo.locator('img').evaluate((image: HTMLImageElement) => image.decode());
   await photo.click();
 
   const preview = page.getByRole('dialog', { name: 'Podgląd galerii' });

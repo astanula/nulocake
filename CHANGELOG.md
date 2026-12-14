@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 For detailed release notes, see the corresponding file in the `.changelog/` directory.
 Each version's details are stored in `.changelog/<version>.<date>.md`.
 
+- [1.6.0] - 2026-12-14: Complete E2E coverage and history fix
 - [1.5.0] - 2026-12-14: Shared studio structured data #seo
 - [1.4.0] - 2026-12-13: Developer tools and version tooltip #seo
 - [1.3.0] - 2026-12-13: Cake occasions and gallery discovery #seo

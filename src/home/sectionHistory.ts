@@ -1,5 +1,6 @@
 const SECTION_SELECTOR = '.hero-section, .oferta-section, .about-section';
 const STATE_KEY = 'nulocakeSection';
+let renderedPage: string | undefined;
 
 const pageKey = (url: URL) => url.pathname + url.search;
 const sectionAnchor = (section: HTMLElement) => section.dataset.sectionAnchor ?? section.id;
@@ -44,7 +45,8 @@ export function getInitialSection(sections: HTMLElement[]): number | null {
 
 /** Keep Astro's index and scroll fields; never add an entry for a section change. */
 export function createSectionRecorder(sections: HTMLElement[]): (section: number) => void {
-  const page = pageKey(new URL(location.href));
+  // A late page-load can initialize the outgoing DOM after Back changes the URL.
+  const page = renderedPage ?? pageKey(new URL(location.href));
   const entry = history.state?.index;
   return (section) => {
     const target = sections[section];
@@ -89,7 +91,9 @@ function prepareSections(doc: Document, url: URL, restore: boolean) {
 
 export function initSectionHistory() {
   let restoreOnSwap = false;
-  prepareSections(document, new URL(location.href), true);
+  const initialUrl = new URL(location.href);
+  renderedPage = pageKey(initialUrl);
+  prepareSections(document, initialUrl, true);
   document.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
@@ -113,7 +117,9 @@ export function initSectionHistory() {
   });
   document.addEventListener('astro:after-swap', () => {
     // Astro commits the destination URL/history after swapping the DOM, before this event.
-    prepareSections(document, new URL(location.href), restoreOnSwap);
+    const url = new URL(location.href);
+    renderedPage = pageKey(url);
+    prepareSections(document, url, restoreOnSwap);
     const sections = Array.from(document.querySelectorAll<HTMLElement>(SECTION_SELECTOR));
     if (!sections.length) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

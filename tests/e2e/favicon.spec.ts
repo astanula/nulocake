@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures/base-fixture';
+import { useFallbackFonts } from './helpers/fonts';
 import { testConfig } from './test-config';
 
 const icons = [
@@ -11,16 +12,20 @@ const icons = [
 test.describe('favicon declarations without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('all public pages declare the shared favicon assets in their initial HTML', async ({ page }) => {
-    for (const route of Object.values(testConfig.routes)) {
-      await page.goto(route);
+  test('all public pages declare the shared favicon assets in their initial HTML', async ({ page, context }) => {
+    await useFallbackFonts(context);
 
-      for (const { file, rel, type, sizes } of icons) {
-        const icon = page.locator(`head link[rel="${rel}"][href="${testConfig.basePath}/${file}"]`);
-        await expect(icon).toHaveCount(1);
-        await expect(icon).toHaveAttribute('type', type);
-        await expect(icon).toHaveAttribute('sizes', sizes);
-      }
+    for (const route of Object.values(testConfig.routes)) {
+      await test.step(`Check favicon declarations on ${route}`, async () => {
+        await page.goto(route, { waitUntil: 'domcontentloaded' });
+
+        for (const { file, rel, type, sizes } of icons) {
+          const icon = page.locator(`head link[rel="${rel}"][href="${testConfig.basePath}/${file}"]`);
+          await expect(icon).toHaveCount(1);
+          await expect(icon).toHaveAttribute('type', type);
+          await expect(icon).toHaveAttribute('sizes', sizes);
+        }
+      });
     }
   });
 });

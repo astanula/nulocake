@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures/base-fixture';
 import { testConfig, navLinkSelector } from './test-config';
+import { useFallbackFonts } from './helpers/fonts';
 import { waitForAstroPageLoad, waitForHydration } from './helpers/hydration';
 import { scrollToDeterministicPosition } from './helpers/scroll';
 
@@ -102,17 +103,22 @@ for (const { name, route, section } of snapPages) {
   });
 }
 
-test('the story CTA returns immediately to the story rather than the home hero', async ({ page }) => {
+test('the story CTA returns immediately to the story rather than the home hero', async ({ page, context }) => {
+  await useFallbackFonts(context);
   await page.goto(testConfig.routes.landing);
   await waitForHydration(page);
   await expectSection(page, '.hero-section', 0);
   await chooseSection(page, '.hero-section', 1);
   await expect.poll(() => page.evaluate(() => history.state?.nulocakeSection?.section)).toBe(1);
-  await page.locator('#cta-historia').click();
+  await Promise.all([waitForAstroPageLoad(page), page.locator('#cta-historia').click()]);
   await expect(page).toHaveURL(new RegExp(`${testConfig.routes.oMnie}/?$`));
   await waitForHydration(page);
 
   await page.evaluate(() => {
+    // Reproduce a late page-load from About after Back changes the URL but before it swaps the DOM.
+    window.addEventListener('popstate', () => {
+      document.dispatchEvent(new Event('astro:page-load'));
+    }, { once: true });
     document.addEventListener('astro:after-swap', () => {
       const story = document.querySelector('#section-story');
       document.documentElement.dataset.storyAtSwap = String(

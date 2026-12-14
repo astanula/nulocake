@@ -11,6 +11,8 @@ import { testConfig } from './test-config';
 
 const isCI = !!process.env.CI;
 const mode = (process.env.TEST_MODE ?? 'dev') as 'dev' | 'preview';
+const partitionByMode = process.env.NULO_E2E_FULL === '1';
+const previewOnly = /(?:^|\s)@preview-only(?:\s|$)/;
 const port = 4350;
 
 const webServerByMode = {
@@ -27,6 +29,7 @@ export default defineConfig({
   testDir: '.',
   timeout: 30_000,
   retries: isCI ? 2 : 0,
+  workers: 4,
   reporter: isCI ? 'html' : 'list',
 
   use: {
@@ -37,6 +40,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      ...(partitionByMode && (mode === 'preview' ? { grep: previewOnly } : { grepInvert: previewOnly })),
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 720 },

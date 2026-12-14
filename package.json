@@ -11,7 +11,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test:e2e": "playwright test --config=tests/e2e/playwright.config.ts"
+    "test:e2e": "playwright test --config=tests/e2e/playwright.config.ts",
+    "test:e2e-full": "node tests/run-e2e-full.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",

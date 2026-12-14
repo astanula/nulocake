@@ -30,7 +30,9 @@ optimizations at startup in `node_modules/.vite-e2e`, separate from the normal
 dev server's cache. It also disables Astro's dev toolbar so it cannot cover
 site controls. Startup can take longer, and dependencies discovered later
 can still trigger re-optimization. `TEST_MODE=preview` uses a production build
-instead and does not use this test dev-server cache.
+instead and does not use this test dev-server cache. Both modes default to
+four workers to limit contention during browser startup and page loads.
+Override this with Playwright's `--workers` option when needed.
 
 Tests that do not require the production font files can use
 `useFallbackFonts(context)` before navigation. It serves an empty Google Fonts
@@ -49,8 +51,26 @@ still allowing the browser to finish loading and Astro to initialize normally.
 ### Run specific test file
 `npx playwright test tests/e2e/landing-page/smoke.spec.ts --config=tests/e2e/playwright.config.ts`
 
-### Run all tests
+### Run tests in dev mode
 `npm run test:e2e`
+
+By default, this runs against the development server and skips production-only
+tests. Set `TEST_MODE=preview` to run against a production build instead.
+
+### Run every E2E test once
+`npm run test:e2e-full`
+
+This runs regular tests in dev mode, then runs only tests tagged `@preview-only`
+against a production build. Tag new production-only tests so the combined
+command sends them to preview instead of dev. The command attempts both modes
+even if one fails and exits unsuccessfully if either fails. Pass Playwright
+options after `--` to apply them to both runs, for example
+`npm run test:e2e-full -- developer-tools.spec.ts`. An empty selection in one
+mode is allowed when filtering.
+The combined command keeps results under `test-results-full/` and HTML reports
+under `playwright-report-full/`, each with `dev` and `preview` subdirectories.
+Pass `--output <dir>` to use a custom results root with the same split. HTML
+reports do not auto-open, so the next mode can start after a failed run.
 
 ## Hostido deployment regression tests
 

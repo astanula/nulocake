@@ -24,7 +24,7 @@ test('opens the working font preview from the dev token inspector', async ({ pag
   await expect(fontSets.getByRole('button').nth(1)).toHaveAttribute('aria-pressed', 'true');
 });
 
-test.describe('production developer tools exclusion', () => {
+test.describe('production developer tools exclusion', { tag: '@preview-only' }, () => {
   test.skip(!testConfig.isPreview, 'Requires the production build');
 
   test('does not publish the font preview or token inspector', async ({ request }) => {

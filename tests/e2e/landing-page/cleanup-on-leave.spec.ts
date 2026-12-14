@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures/base-fixture';
 import { testConfig, navLinkSelector } from '../test-config';
+import { useFallbackFonts } from '../helpers/fonts';
 import { waitForHydration } from '../helpers/hydration';
 
 /**
@@ -13,6 +14,10 @@ import { waitForHydration } from '../helpers/hydration';
  * 5. Re-visiting homepage creates fresh state (no zombie instances)
  */
 test.describe('Homepage cleanup on leave', () => {
+  test.beforeEach(async ({ context }) => {
+    await useFallbackFonts(context);
+  });
+
   /**
    * Helper: Navigate and wait for hydration
    */
