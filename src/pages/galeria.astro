@@ -42,7 +42,7 @@ allImages.forEach((img, i) => {
 });
 ---
 
-<Layout title="Galeria tortów artystycznych | nulo.cake" description="Galeria artystycznych tortów na zamówienie. Torty weselne, urodzinowe i okolicznościowe." isSubpage={true}>
+<Layout title="Galeria tortów artystycznych | nulo.cake" description="Galeria artystycznych tortów na zamówienie. Torty weselne, urodzinowe i okolicznościowe." isSubpage={true} studioSchemaMode="reference">
   <main class="gallery-page" id="gallery-page">
     <div class="gallery-container" id="gallery-container" style={`gap: ${IMAGE_GAP}; --gallery-image-radius: ${IMAGE_BORDER_RADIUS}; --gallery-fade-height: ${GALLERY_FADE_HEIGHT}; --gallery-fade-midpoint-ratio: ${GALLERY_FADE_MIDPOINT_RATIO};`}>
       {columns.map((colImages, colIndex) => (

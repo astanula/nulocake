@@ -1,0 +1,48 @@
+---
+import { CAKE_STUDIO, CONTACT_DETAILS, CONTACT_SERVICE_AREA, CONTACT_SOCIAL_PROFILES } from '../config/contact';
+
+interface Props {
+  mode: 'home' | 'contact' | 'reference';
+  canonicalUrl: URL;
+}
+
+const { mode, canonicalUrl } = Astro.props;
+const homeUrl = new URL('/', Astro.site).href;
+const studioRef = { '@id': new URL('#bakery', homeUrl).href };
+const studio = {
+  '@type': 'FoodEstablishment',
+  ...studioRef,
+  url: homeUrl,
+  name: CAKE_STUDIO.name,
+  description: `${CAKE_STUDIO.summary} ${CONTACT_SERVICE_AREA.description} ${CAKE_STUDIO.pickup}.`,
+  telephone: CONTACT_DETAILS.phone,
+  email: CONTACT_DETAILS.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: CONTACT_DETAILS.streetAddress,
+    postalCode: CONTACT_DETAILS.postalCode,
+    addressLocality: CONTACT_DETAILS.locality,
+    addressRegion: CONTACT_DETAILS.region,
+    addressCountry: CONTACT_DETAILS.country,
+  },
+  areaServed: CONTACT_SERVICE_AREA.places,
+  sameAs: Object.values(CONTACT_SOCIAL_PROFILES),
+};
+
+const website = {
+  '@type': 'WebSite',
+  '@id': new URL('#website', homeUrl).href,
+  url: homeUrl,
+  name: CAKE_STUDIO.name,
+  publisher: studioRef,
+};
+
+const pageData = {
+  home: { '@graph': [website, studio] },
+  contact: studio,
+  reference: { '@type': 'WebPage', url: canonicalUrl.href, about: studioRef },
+}[mode];
+const data = { '@context': 'https://schema.org', ...pageData };
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} is:inline></script>

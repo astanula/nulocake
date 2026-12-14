@@ -1,10 +1,28 @@
 export const MESSAGE_FALLBACK = 'Chcę zapytać o tort.';
 
+const locality = 'Krzyszkowice';
+const localityLocative = 'Krzyszkowicach';
+const studioLocation = `w ${localityLocative} koło Myślenic`;
+const postalCode = '32-445';
+const streetAddress = `${locality} 756`;
+const region = 'małopolskie';
+
 export const CONTACT_DETAILS = {
   phone: '+48 500 268 600',
   email: 'kontakt@nulocake.pl',
-  locality: 'Krzyszkowice',
-  address: '32-445 Krzyszkowice 756',
+  locality,
+  postalCode,
+  streetAddress,
+  region,
+  country: 'PL',
+  address: `${postalCode} ${streetAddress}`,
+} as const;
+
+export const CAKE_STUDIO = {
+  name: 'nulo.cake',
+  location: studioLocation,
+  summary: `Domowa pracownia tortów na zamówienie ${studioLocation}.`,
+  pickup: `Odbiór osobisty w ${localityLocative}`,
 } as const;
 
 export const CONTACT_SOCIAL_PROFILES = {
@@ -18,7 +36,7 @@ export const CONTACT_SERVICE_AREA = {
     { '@type': 'Place', name: CONTACT_DETAILS.locality },
     { '@type': 'City', name: 'Myślenice' },
     { '@type': 'City', name: 'Kraków' },
-    { '@type': 'AdministrativeArea', name: 'województwo małopolskie' },
+    { '@type': 'AdministrativeArea', name: `województwo ${CONTACT_DETAILS.region}` },
   ],
 } as const;
 

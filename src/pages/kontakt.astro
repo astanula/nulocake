@@ -3,38 +3,10 @@ import Layout from '../layouts/Layout.astro';
 import ContactChannels from '../components/contact/ContactChannels.astro';
 import ContactForm from '../components/contact/ContactForm.astro';
 import ContactMap from '../components/contact/ContactMap.astro';
-import { CONTACT_DETAILS, CONTACT_LINKS, CONTACT_SERVICE_AREA, CONTACT_SOCIAL_PROFILES } from '../config/contact';
-
-const bakeryStructuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Bakery',
-  '@id': new URL('/#bakery', Astro.site).href,
-  url: new URL('/', Astro.site).href,
-  name: 'nulo.cake',
-  description: `Domowa pracownia tortów na zamówienie w Krzyszkowicach koło Myślenic. ${CONTACT_SERVICE_AREA.description} Odbiór osobisty w Krzyszkowicach.`,
-  telephone: CONTACT_DETAILS.phone,
-  email: CONTACT_DETAILS.email,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Krzyszkowice 756',
-    postalCode: '32-445',
-    addressLocality: CONTACT_DETAILS.locality,
-    addressRegion: 'małopolskie',
-    addressCountry: 'PL',
-  },
-  areaServed: CONTACT_SERVICE_AREA.places,
-  sameAs: Object.values(CONTACT_SOCIAL_PROFILES),
-};
+import { CAKE_STUDIO, CONTACT_DETAILS, CONTACT_LINKS, CONTACT_SERVICE_AREA } from '../config/contact';
 ---
 
-<Layout title="Kontakt i odbiór — Krzyszkowice koło Myślenic | nulo.cake" description="Zamów tort w nulo.cake. Odbiór w Krzyszkowicach koło Myślenic. Zapraszam klientów z Krakowa i Małopolski. Sprawdź kontakt i dojazd." isSubpage={true}>
-  <Fragment slot="head">
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify(bakeryStructuredData).replace(/</g, '\\u003c')}
-      is:inline
-    ></script>
-  </Fragment>
+<Layout title="Kontakt i odbiór — Krzyszkowice koło Myślenic | nulo.cake" description="Zamów tort w nulo.cake. Odbiór w Krzyszkowicach koło Myślenic. Zapraszam klientów z Krakowa i Małopolski. Sprawdź kontakt i dojazd." isSubpage={true} studioSchemaMode="contact">
   <main class="contact-page" data-contact-page>
     <div class="contact-column">
       <section class="contact-intro" aria-labelledby="contact-heading">
@@ -77,11 +49,11 @@ const bakeryStructuredData = {
 
       <section class="contact-map-section" aria-label="Lokalizacja">
         <p class="contact-pickup-note">
-          Torty przygotowuję w domowej pracowni w Krzyszkowicach koło Myślenic.
+          Torty przygotowuję w domowej pracowni {CAKE_STUDIO.location}.
           {CONTACT_SERVICE_AREA.description}
         </p>
         <p class="contact-pickup-note">
-          Odbiór osobisty w Krzyszkowicach — termin i godzinę ustalimy przy zamówieniu.
+          {CAKE_STUDIO.pickup} — termin i godzinę ustalimy przy zamówieniu.
         </p>
         <ContactMap />
       </section>

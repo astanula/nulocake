@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures/base-fixture';
 import { waitForHydration } from './helpers/hydration';
 import { navLinkSelector, testConfig } from './test-config';
@@ -87,12 +88,20 @@ test('contact location and existing contact methods remain available around map 
   await page.getByRole('button', { name: 'Wczytaj mapę Google' }).click();
   await expect(page.locator('contact-location-map iframe')).toHaveCount(1);
   await expect(address).toBeVisible();
+});
 
-  const structuredData = await page
-    .locator('script[type="application/ld+json"]')
-    .evaluate((node) => JSON.parse(node.textContent ?? '{}'));
-  expect(structuredData).toMatchObject({
-    '@type': 'Bakery',
+test.describe('studio structured data without JavaScript', () => {
+  // Inspect the initial HTML rather than waiting for client-side hydration.
+  test.use({ javaScriptEnabled: false });
+
+  async function readStructuredData(page: Page) {
+    const scripts = await page.locator('head script[type="application/ld+json"]').allTextContents();
+    expect(scripts).toHaveLength(1);
+    return JSON.parse(scripts[0]);
+  }
+
+  const studio = {
+    '@type': 'FoodEstablishment',
     '@id': 'https://nulocake.pl/#bakery',
     url: 'https://nulocake.pl/',
     name: 'nulo.cake',
@@ -116,10 +125,47 @@ test('contact location and existing contact methods remain available around map 
       'https://www.instagram.com/nulo.cake/',
       'https://www.facebook.com/profile.php?id=61583364552840',
     ],
+  };
+
+  test('home and contact publish the same studio, linked to the website on home', async ({ page }) => {
+    await page.goto(testConfig.routes.landing);
+    const homeData = await readStructuredData(page);
+    expect(homeData['@context']).toBe('https://schema.org');
+    expect(homeData['@graph']).toHaveLength(2);
+    expect(homeData['@graph']).toContainEqual(expect.objectContaining({
+      '@type': 'WebSite',
+      '@id': 'https://nulocake.pl/#website',
+      url: 'https://nulocake.pl/',
+      publisher: { '@id': studio['@id'] },
+    }));
+    const homeStudio = homeData['@graph'].find((node: { '@id': string }) => node['@id'] === studio['@id']);
+    expect(homeStudio).toMatchObject(studio);
+
+    await page.goto(testConfig.routes.kontakt);
+    const { '@context': context, ...contactStudio } = await readStructuredData(page);
+    expect(context).toBe('https://schema.org');
+    expect(contactStudio).toEqual(homeStudio);
+
+    for (const profileUrl of studio.sameAs) {
+      await expect(page.locator(`.nav-actions a[href="${profileUrl}"]`)).toHaveCount(1);
+    }
   });
 
-  for (const profileUrl of structuredData.sameAs) {
-    await expect(page.locator(`.nav-actions a[href="${profileUrl}"]`)).toHaveCount(1);
+  for (const [route, canonical] of [
+    [testConfig.routes.oferta, 'https://nulocake.pl/oferta/'],
+    [testConfig.routes.galeria, 'https://nulocake.pl/galeria/'],
+    [testConfig.routes.oMnie, 'https://nulocake.pl/o-mnie/'],
+  ] as const) {
+    test(`${route} references the studio without republishing its details`, async ({ page }) => {
+      await page.goto(route);
+      const data = await readStructuredData(page);
+      expect(data).toMatchObject({
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        url: canonical,
+      });
+      expect(data.about).toEqual({ '@id': studio['@id'] });
+    });
   }
 });
 

@@ -1,8 +1,10 @@
 ---
+import type { ComponentProps } from 'astro/types';
 import { ClientRouter } from 'astro:transitions';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
 import SectionHistory from '../components/SectionHistory.astro';
+import StudioStructuredData from '../components/StudioStructuredData.astro';
 import { getGlobalFontFamilies, googleFontsUrl } from '../config/fonts';
 import globalCss from '../styles/global.css?raw';
 import { withBase } from '../utils/withBase';
@@ -11,12 +13,14 @@ interface Props {
   title: string;
   description?: string;
   isSubpage?: boolean;
+  studioSchemaMode?: ComponentProps<typeof StudioStructuredData>['mode'];
 }
 
 const { 
   title, 
   description = 'Artystyczne torty na zamówienie tworzone z pasją. nulo.cake — jadalne dzieła sztuki.',
-  isSubpage = false
+  isSubpage = false,
+  studioSchemaMode,
 } = Astro.props;
 const fontStylesheets = getGlobalFontFamilies(globalCss).map((font) => googleFontsUrl([font]));
 const canonicalPath = `${Astro.url.pathname.replace(/\/+$/, '')}/`;
@@ -40,6 +44,7 @@ const canonicalUrl = new URL(canonicalPath, Astro.site);
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     {fontStylesheets.map((href) => <link rel="stylesheet" href={href} />)}
+    {studioSchemaMode && <StudioStructuredData mode={studioSchemaMode} canonicalUrl={canonicalUrl} />}
     <slot name="head" />
     <title>{title}</title>
   </head>
