@@ -9,8 +9,8 @@
 
 import {
   GALLERY_COLUMNS_BY_TIER,
+  GALLERY_IMAGE_GAP_BY_TIER,
   IMAGE_BORDER_RADIUS,
-  IMAGE_GAP,
 } from './gallery';
 import {
   LAYOUT_METRICS,
@@ -409,7 +409,7 @@ const RESPONSIVE_TIER_ORDER_DESCENDING: readonly ViewportTierId[] = [
 ];
 
 function galleryHighlight(tier: ViewportTierId): string {
-  return `${GALLERY_COLUMNS_BY_TIER[tier]}-column infinite gallery (shared --layout-inline-padding, ${IMAGE_GAP} gap, ${IMAGE_BORDER_RADIUS} radius)`;
+  return `${GALLERY_COLUMNS_BY_TIER[tier]}-column infinite gallery (shared --layout-inline-padding, ${GALLERY_IMAGE_GAP_BY_TIER[tier]}px gap, ${IMAGE_BORDER_RADIUS} radius)`;
 }
 
 function splitHighlight(tier: 'tablet' | 'laptop' | 'desktop' | 'large-desktop'): string {

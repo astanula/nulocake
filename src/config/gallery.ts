@@ -6,10 +6,17 @@
 import { CUSTOM_MEDIA, type ViewportTierId } from './responsive';
 
 /** Duration (seconds) for one full loop cycle per column. */
-export const COLUMN_SPEEDS = [200, 220, 250, 150] as const;
+export const COLUMN_SPEEDS = [400, 400, 250, 250] as const;
 
-/** Vertical gap between images in a column. */
-export const IMAGE_GAP = '16px';
+/** Gap between gallery images (px) by viewport tier. */
+export const GALLERY_IMAGE_GAP_BY_TIER: Record<ViewportTierId, number> = {
+  'small-mobile': 16,
+  mobile: 16,
+  tablet: 24,
+  laptop: 24,
+  desktop: 32,
+  'large-desktop': 32,
+};
 
 /** Border radius for the gallery images. E.g. '8px', '12px', '16px' etc. */
 export const IMAGE_BORDER_RADIUS = '8px';

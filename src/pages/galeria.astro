@@ -4,7 +4,7 @@ import Layout from '../layouts/Layout.astro';
 import GalleryPreview from '../components/gallery/GalleryPreview.astro';
 import { GALLERY_IMAGE_DESCRIPTIONS } from '../config/galleryDescriptions';
 
-import { COLUMN_SPEEDS, IMAGE_GAP, IMAGE_BORDER_RADIUS, GALLERY_IMAGE_SIZES, GALLERY_FADE_HEIGHT, GALLERY_FADE_MIDPOINT_RATIO } from '../config/gallery';
+import { COLUMN_SPEEDS, GALLERY_IMAGE_GAP_BY_TIER, IMAGE_BORDER_RADIUS, GALLERY_IMAGE_SIZES, GALLERY_FADE_HEIGHT, GALLERY_FADE_MIDPOINT_RATIO } from '../config/gallery';
 
 // ── Fetch all gallery images at build time ──────────────
 const imageModules = import.meta.glob<{ default: ImageMetadata }>(
@@ -44,7 +44,7 @@ allImages.forEach((img, i) => {
 
 <Layout title="Galeria tortów artystycznych | nulo.cake" description="Galeria artystycznych tortów na zamówienie. Torty weselne, urodzinowe i okolicznościowe." isSubpage={true} studioSchemaMode="reference">
   <main class="gallery-page" id="gallery-page">
-    <div class="gallery-container" id="gallery-container" style={`gap: ${IMAGE_GAP}; --gallery-image-radius: ${IMAGE_BORDER_RADIUS}; --gallery-fade-height: ${GALLERY_FADE_HEIGHT}; --gallery-fade-midpoint-ratio: ${GALLERY_FADE_MIDPOINT_RATIO};`}>
+    <div class="gallery-container" id="gallery-container" style={`--gallery-gap-mobile: ${GALLERY_IMAGE_GAP_BY_TIER.mobile}px; --gallery-gap-tablet: ${GALLERY_IMAGE_GAP_BY_TIER.tablet}px; --gallery-gap-desktop: ${GALLERY_IMAGE_GAP_BY_TIER.desktop}px; --gallery-image-radius: ${IMAGE_BORDER_RADIUS}; --gallery-fade-height: ${GALLERY_FADE_HEIGHT}; --gallery-fade-midpoint-ratio: ${GALLERY_FADE_MIDPOINT_RATIO};`}>
       {columns.map((colImages, colIndex) => (
         <div
           class="gallery-column"
@@ -54,7 +54,7 @@ allImages.forEach((img, i) => {
         >
           <div class="gallery-column-inner">
             {/* Original set */}
-            <div class="gallery-set-original" style={`gap: ${IMAGE_GAP}; padding-bottom: ${IMAGE_GAP};`}>
+            <div class="gallery-set-original">
               {colImages.map((img, imgIndex) => (
                 <div class="gallery-image-wrapper" data-original-index={imgIndex * 4 + colIndex} data-gallery-preview-index={imgIndex * 4 + colIndex} tabindex="-1">
                   <Image
@@ -69,7 +69,7 @@ allImages.forEach((img, i) => {
               ))}
             </div>
             {/* Duplicated set for seamless loop */}
-            <div class="gallery-set-duplicate" aria-hidden="true" style={`gap: ${IMAGE_GAP}; padding-bottom: ${IMAGE_GAP};`}>
+            <div class="gallery-set-duplicate" aria-hidden="true">
               {colImages.map((img) => (
                 <div class="gallery-image-wrapper" aria-hidden="true">
                   <Image
@@ -100,7 +100,9 @@ allImages.forEach((img, i) => {
   }
 
   .gallery-container {
+    --gallery-image-gap: var(--gallery-gap-mobile);
     display: flex;
+    gap: var(--gallery-image-gap);
     width: 100%;
     max-width: var(--layout-max-width);
     margin: 0 auto;
@@ -180,6 +182,20 @@ allImages.forEach((img, i) => {
   .gallery-set-duplicate {
     display: flex;
     flex-direction: column;
+    gap: var(--gallery-image-gap);
+    padding-bottom: var(--gallery-image-gap);
+  }
+
+  @media (--from-tablet) {
+    .gallery-container {
+      --gallery-image-gap: var(--gallery-gap-tablet);
+    }
+  }
+
+  @media (--from-desktop) {
+    .gallery-container {
+      --gallery-image-gap: var(--gallery-gap-desktop);
+    }
   }
 
   .gallery-image-wrapper {
@@ -227,7 +243,7 @@ allImages.forEach((img, i) => {
     FLOAT_ZOOM_AMOUNT,
     FLOAT_ANIMATION_DURATION,
     FLOAT_EASE,
-    IMAGE_GAP,
+    GALLERY_IMAGE_GAP_BY_TIER,
   } from '../config/gallery';
   import { getViewportTier } from '../config/responsive';
 
@@ -356,7 +372,8 @@ allImages.forEach((img, i) => {
       ? scrollContainer.getBoundingClientRect()
       : { top: 0, bottom: window.innerHeight };
 
-    const gapVal = parseInt(IMAGE_GAP, 10) || 16;
+    const gapVal = parseFloat(getComputedStyle(wrapper.parentElement as HTMLElement).rowGap)
+      || GALLERY_IMAGE_GAP_BY_TIER[getViewportTier(window.innerWidth).id];
 
     let topGap = 40;
     if (scrollContainer) {

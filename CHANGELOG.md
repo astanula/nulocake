@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 For detailed release notes, see the corresponding file in the `.changelog/` directory.
 Each version's details are stored in `.changelog/<version>.<date>.md`.
 
+- [1.11.0] - 2026-12-15: Responsive gallery spacing and slower column speeds
 - [1.10.1] - 2026-12-14: Offer section and search description updates #seo
 - [1.10.0] - 2026-12-14: Cake size and pricing guide
 - [1.9.0] - 2026-12-14: Contact form bot protection
