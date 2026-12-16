@@ -467,8 +467,8 @@ test.describe('Contact enquiry form', () => {
     await expect(submit).toHaveClass(/btn-primary/);
     await expect(submit).toHaveCSS('background-image', 'none');
     await expect(submit).toHaveCSS('background-color', 'rgb(235, 101, 235)');
-    await page.locator('[data-image-input]').setInputFiles('src/assets/gallery/1-1.jpeg');
-    await expect(page.locator('[data-image-list]')).toContainText('1-1.jpeg');
+    await page.locator('[data-image-input]').setInputFiles('src/assets/gallery/1.jpeg');
+    await expect(page.locator('[data-image-list]')).toContainText('1.jpeg');
     await page.evaluate(() => document.fonts.ready);
 
     await expect(async () => {
@@ -484,7 +484,7 @@ test.describe('Contact enquiry form', () => {
           submitLeft: submitBox.left,
         };
       });
-      expect(geometry.photo).toContain('1-1.jpeg');
+      expect(geometry.photo).toContain('1.jpeg');
       expect(Math.abs(geometry.imageCenter - geometry.submitCenter)).toBeLessThan(1);
       expect(geometry.submitLeft).toBeGreaterThan(geometry.imageRight);
     }).toPass({ timeout: 5000 });
@@ -561,11 +561,11 @@ test.describe('Contact enquiry form', () => {
     await expect(trigger).toHaveCSS('color', 'rgb(229, 226, 225)');
     await expect(page.getByText('Inspiracje — opcjonalnie', { exact: true })).toHaveCount(0);
 
-    await page.locator('[data-image-input]').setInputFiles('src/assets/gallery/1-1.jpeg');
-    await expect(list).toContainText('1-1.jpeg');
+    await page.locator('[data-image-input]').setInputFiles('src/assets/gallery/1.jpeg');
+    await expect(list).toContainText('1.jpeg');
     await expect(note).toBeVisible();
 
-    await page.getByRole('button', { name: 'Usuń 1-1.jpeg' }).click();
+    await page.getByRole('button', { name: 'Usuń 1.jpeg' }).click();
     await expect(list.locator('li')).toHaveCount(0);
     await expect(note).toBeHidden();
   });

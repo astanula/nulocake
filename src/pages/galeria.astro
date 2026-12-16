@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import GalleryPreview from '../components/gallery/GalleryPreview.astro';
-import { GALLERY_IMAGE_DESCRIPTIONS } from '../config/galleryDescriptions';
+import { getGalleryImageDescription } from '../config/galleryDescriptions';
 
 import { COLUMN_SPEEDS, GALLERY_IMAGE_GAP_BY_TIER, IMAGE_BORDER_RADIUS, GALLERY_IMAGE_SIZES, GALLERY_FADE_HEIGHT, GALLERY_FADE_MIDPOINT_RATIO } from '../config/gallery';
 
@@ -12,30 +12,30 @@ const imageModules = import.meta.glob<{ default: ImageMetadata }>(
   { eager: true }
 );
 
-// ── Parse filenames and sort by column-row ──────────────
+// ── Parse filenames and sort by number (newest first) ──────────────
 type GalleryImage = {
   src: ImageMetadata;
   alt: string;
-  column: number;
-  row: number;
+  number: number;
 };
 
 const allImages: GalleryImage[] = Object.entries(imageModules)
   .map(([path, mod]) => {
     const filename = path.split('/').pop()!.replace(/\.[^.]+$/, '');
-    const [colStr, rowStr] = filename.split('-');
-    const alt = GALLERY_IMAGE_DESCRIPTIONS[filename];
+    if (!/^(0|[1-9]\d*)$/.test(filename)) {
+      throw new Error(`Gallery filename must be a number without leading zeros: ${filename}`);
+    }
+    const alt = getGalleryImageDescription(filename);
     if (!alt) throw new Error(`Missing gallery image description: ${filename}`);
     return {
       src: mod.default,
       alt,
-      column: parseInt(colStr, 10),
-      row: parseInt(rowStr, 10),
+      number: parseInt(filename, 10),
     };
   })
-  .sort((a, b) => a.column - b.column || a.row - b.row);
+  .sort((a, b) => b.number - a.number);
 
-// ── Distribute images into 4 columns (round-robin by original column) ──
+// ── Distribute images into 4 columns (round-robin) ──
 const columns: GalleryImage[][] = [[], [], [], []];
 allImages.forEach((img, i) => {
   columns[i % 4].push(img);

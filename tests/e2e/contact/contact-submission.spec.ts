@@ -380,15 +380,15 @@ test.describe('Contact provider submission', () => {
   test('selection count and duplicate detection apply across file picker uses', async ({ page }) => {
     await openContactPage(page);
     const input = page.locator('[data-image-input]');
-    await input.setInputFiles('src/assets/gallery/1-1.jpeg');
-    await input.setInputFiles('src/assets/gallery/1-1.jpeg');
+    await input.setInputFiles('src/assets/gallery/1.jpeg');
+    await input.setInputFiles('src/assets/gallery/1.jpeg');
     await expect(page.locator('[data-image-list] li')).toHaveCount(1);
     await selectImages(page, Array.from({ length: CONTACT_IMAGES.maxCount - 1 }, (_, index) => image(`${index}.png`)));
     await expect(page.locator('[data-image-list] li')).toHaveCount(CONTACT_IMAGES.maxCount);
     await selectImages(page, [image('extra.png')]);
     await expect(page.locator('[data-image-error]')).toContainText(`maksymalnie ${CONTACT_IMAGES.maxCount}`);
     await expect(page.locator('[data-image-list] li')).toHaveCount(CONTACT_IMAGES.maxCount);
-    await page.getByRole('button', { name: 'Usuń 1-1.jpeg' }).click();
+    await page.getByRole('button', { name: 'Usuń 1.jpeg' }).click();
     await selectImages(page, [image('extra.png')]);
     await expect(page.locator('[data-image-error]')).toHaveText('');
     await expect(page.locator('[data-image-list] li')).toHaveCount(CONTACT_IMAGES.maxCount);

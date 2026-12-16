@@ -87,6 +87,7 @@ Target recommendations at chosen Plan A only. Do not produce parallel hosting va
 - Build output uses the directory format (`dist/kontakt/index.html`), which the deployment guides assume.
 - Routes: `/`, `/oferta/`, `/galeria/`, `/o-mnie/`, `/kontakt/`, plus the technical page `/fonts-preview/`.
 - Language: Polish only (`<html lang="pl">`).
+- Gallery photo naming (changed 2026-12-16): photos in `src/assets/gallery/` are numbered sequentially (`1.jpeg`, `2.jpeg`, …) and `src/config/galleryDescriptions.ts` is keyed by that number. Audit data collected earlier (`.audits/2026-11-30-aiso/`) refers to the old `column-row` names (`1-1.jpeg` … `4-4.jpeg`).
 
 #### Code conventions (proposals must follow them)
 - `<head>` lives in `src/layouts/Layout.astro` (props `title` and `description`, plus `<slot name="head" />`).

@@ -208,7 +208,7 @@ test('gallery images have descriptive alternatives shared with the preview manif
   expect(new Set(tiles.map(({ alt }) => alt)).size).toBe(tiles.length);
   for (const tile of tiles) {
     expect(tile.alt).toBeTruthy();
-    expect(tile.alt).not.toMatch(/^Tort \d+-\d+$/);
+    expect(tile.alt).not.toMatch(/^Tort \d+$/);
     expect(entries.find(({ index }) => index === tile.index)?.alt).toBe(tile.alt);
   }
 });
