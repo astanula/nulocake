@@ -194,7 +194,7 @@ test('gallery images have descriptive alternatives shared with the preview manif
   await waitForHydration(page);
 
   const images = page.locator('.gallery-set-original .gallery-image');
-  await expect(images).toHaveCount(16);
+  await expect(images).toHaveCount(65);
   const entries = await page.locator('#gallery-manifest').evaluate((node) =>
     JSON.parse(node.textContent ?? '[]') as { index: number; alt: string }[],
   );

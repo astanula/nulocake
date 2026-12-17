@@ -6,7 +6,7 @@
 import { CUSTOM_MEDIA, type ViewportTierId } from './responsive';
 
 /** Duration (seconds) for one full loop cycle per column. */
-export const COLUMN_SPEEDS = [400, 400, 250, 250] as const;
+export const COLUMN_SPEEDS = [1000, 900, 900, 1000] as const;
 
 /** Gap between gallery images (px) by viewport tier. */
 export const GALLERY_IMAGE_GAP_BY_TIER: Record<ViewportTierId, number> = {

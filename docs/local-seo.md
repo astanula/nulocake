@@ -26,7 +26,7 @@ wymieniania pojedynczych nazw.
   `src/config/contact.ts`.
 - Informacje o cenie, porcjach, smakach, dekoracjach oraz zamawianiu
   i odbiorze w Ofercie, bez obiecywania niepotwierdzonych terminów.
-- Opisy alternatywne wszystkich 16 zdjęć galerii na podstawie ich zawartości,
+- Opisy alternatywne wszystkich zdjęć galerii na podstawie ich zawartości,
   wspólne dla galerii, podglądu i zdjęć używanych na stronie głównej.
 - Spójny kontakt mailowy, również na stronie O mnie.
 
