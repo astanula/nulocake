@@ -11,6 +11,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "opinions:fetch": "node --env-file-if-exists=.env scripts/opinions/fetch.ts",
+    "opinions:generate": "node scripts/opinions/generate.ts",
     "test:e2e": "playwright test --config=tests/e2e/playwright.config.ts",
     "test:e2e-full": "node tests/run-e2e-full.mjs"
   },

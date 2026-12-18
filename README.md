@@ -56,6 +56,11 @@ Testy uruchamiamy tylko na wyrazna prosbe wlasciciela projektu.
 Przed ich uruchomieniem lub zmiana przeczytaj [docs/testing.md](docs/testing.md).
 Testy Playwright korzystaja z osobnego portu `4350`.
 
+## Opinie
+
+Reczne pobieranie i generowanie danych do przyszlej strony Opinie:
+[instrukcja i konfiguracja API](docs/opinions-workflow.md).
+
 ## Dokumentacja migracji
 
 - [Instrukcja wdrozenia Hostido - obowiazujacy Plan A](docs/instrukcja-wdrozenia-hostido.md)
