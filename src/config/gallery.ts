@@ -66,11 +66,11 @@ export const FLOAT_SAFETY_BUFFER = 16;
 // ── Gallery preview mode ────────────────────────────────
 // Layout & chrome (CSS strings unless noted).
 
-/** Viewport top edge → hero top edge (also min top for the close button). */
-export const PREVIEW_MARGIN_TOP = '1.5rem';
+/** Viewport top inset for the preview stage (also min top for the close button). */
+export const PREVIEW_MARGIN_TOP = '0.75rem';
 
-/** Hero bottom edge → viewport bottom edge (counter + its gap live inside this band). */
-export const PREVIEW_MARGIN_BOTTOM = '1.5rem';
+/** Viewport bottom inset for the preview stage. */
+export const PREVIEW_MARGIN_BOTTOM = '0.75rem';
 
 /** Minimum inline inset for the preview image and side peeks. */
 export const PREVIEW_MARGIN_INLINE = '1rem';

@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 For detailed release notes, see the corresponding file in the `.changelog/` directory.
 Each version's details are stored in `.changelog/<version>.<date>.md`.
 
+- [1.15.1] - 2026-12-18: Gallery preview caption and spacing fixes
 - [1.15.0] - 2026-12-18: Gallery search, sharing, and image loading #seo
 - [1.14.0] - 2026-12-18: Gallery preview gestures, accessibility, and original photos #seo
 - [1.13.3] - 2026-12-17: Gallery preview arrow spacing

@@ -387,6 +387,10 @@ test('preview opens as a group and navigation waits for the entrance', async ({ 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(testConfig.routes.galeria);
   await waitForHydration(page);
+  const photos = await page.locator('#gallery-manifest').evaluate((manifest): Photo[] => JSON.parse(manifest.textContent!));
+  const urls = new Set(photos.slice(0, 3).flatMap((photo) => [photo.gridSrc, photo.originalSrc, photo.peekSrc])
+    .map((src) => new URL(src, page.url()).href));
+  await page.route((url) => urls.has(url.href), (route) => route.fulfill(previewPhotoResponse));
   await page.evaluate(() => { window.gsap.globalTimeline.timeScale(0.000001); });
   await page.locator('.gallery-set-original [data-original-index="0"]').dispatchEvent('click');
 

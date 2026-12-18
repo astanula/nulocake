@@ -98,7 +98,7 @@ test.describe('Gallery preview layout', () => {
     }).toBeCloseTo(0.08, 3);
   });
 
-  test('keeps the preview centered and sizes the thumbnail strip across viewports', async ({ page, context }) => {
+  test('keeps the preview within the viewport and sizes the thumbnail strip across viewports', async ({ page, context }) => {
     await useFallbackFonts(context);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 390, height: 844 });
@@ -107,18 +107,21 @@ test.describe('Gallery preview layout', () => {
 
     const tile = page.locator('.gallery-set-original .gallery-image-wrapper').first();
     const index = Number(await tile.getAttribute('data-original-index'));
-    const entry = await page.locator('#gallery-manifest').evaluate((manifest, index) => {
-      const entries = JSON.parse(manifest.textContent || '[]') as {
+    const manifest = await page.locator('#gallery-manifest').evaluate((manifest) => {
+      return JSON.parse(manifest.textContent || '[]') as {
         index: number;
         gridSrc: string;
         originalSrc: string;
+        peekSrc: string;
       }[];
-      return entries.find((item) => item.index === index);
-    }, index);
+    });
+    const entry = manifest.find((item) => item.index === index);
     if (!entry) throw new Error(`Missing gallery manifest entry for index ${index}`);
 
     // Layout should not depend on cold image optimization or image server timing.
-    const imageUrls = new Set([entry.gridSrc, entry.originalSrc].map((src) => new URL(src, page.url()).href));
+    const imageUrls = new Set(manifest
+      .flatMap(({ gridSrc, originalSrc, peekSrc }) => [gridSrc, originalSrc, peekSrc])
+      .map((src) => new URL(src, page.url()).href));
     await page.route((url) => imageUrls.has(url.href), (route) => route.fulfill({
       contentType: 'image/svg+xml',
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600"></svg>',
@@ -138,6 +141,7 @@ test.describe('Gallery preview layout', () => {
     const description = await tile.locator('img').getAttribute('alt');
     expect(description).toBeTruthy();
     await expect(caption).toHaveText(description!);
+    await expect(caption).toHaveCSS('overflow', 'hidden');
     await expect.poll(() => hero.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1200);
 
     const nextPeek = preview.locator('.gp-peek-next');
@@ -169,6 +173,7 @@ test.describe('Gallery preview layout', () => {
       { width: 500, height: 900, thumbSize: 44 },
       { width: 700, height: 900, thumbSize: 44 },
       { width: 820, height: 1180, thumbSize: 64 },
+      { width: 1019, height: 632, thumbSize: 64 },
       { width: 1032, height: 1376, thumbSize: 64 },
       { width: 1365, height: 1024, thumbSize: 64 },
       { width: 1920, height: 1080, thumbSize: 64 },
@@ -176,12 +181,12 @@ test.describe('Gallery preview layout', () => {
       await page.setViewportSize(viewport);
       await expect.poll(async () => {
         const box = await hero.boundingBox();
-        return box ? Math.abs(box.y + box.height / 2 - viewport.height / 2) : Infinity;
-      }).toBeLessThan(1);
+        return box ? box.y : -Infinity;
+      }).toBeGreaterThanOrEqual(12 - 1);
 
       const counterBox = await counter.boundingBox();
       expect(counterBox).not.toBeNull();
-      expect(counterBox!.y + counterBox!.height).toBeLessThanOrEqual(viewport.height);
+      expect(counterBox!.y + counterBox!.height).toBeLessThanOrEqual(viewport.height - 12 + 1);
       const captionBox = (await caption.boundingBox())!;
       const heroBox = (await hero.boundingBox())!;
       expect(captionBox.y + captionBox.height).toBeLessThan(heroBox.y);
@@ -192,6 +197,10 @@ test.describe('Gallery preview layout', () => {
         expect(slotBox.width).toBeCloseTo(viewport.width - 32);
         expect(captionBox.y).toBeGreaterThan(closeBox.y + closeBox.height);
         expect(captionBox.height).toBeLessThanOrEqual(60);
+      }
+      if (viewport.width === 1019) {
+        expect(viewport.height - (counterBox!.y + counterBox!.height)).toBeCloseTo(12, 1);
+        expect((await captionSlot.boundingBox())!.y).toBeCloseTo(12, 1);
       }
 
       await expect(centerThumb).toHaveCSS('width', `${thumbSize}px`);
@@ -205,5 +214,32 @@ test.describe('Gallery preview layout', () => {
     const widePeekBox = await nextPeek.boundingBox();
     const wideArrowBox = await next.boundingBox();
     expect(wideArrowBox!.x).toBeGreaterThan(widePeekBox!.x + widePeekBox!.width);
+  });
+
+  test('clamps truncated captions and exposes their full text as a tooltip', async ({ page, context }) => {
+    await useFallbackFonts(context);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(testConfig.routes.galeria);
+    await waitForHydration(page);
+    await page.locator('.gallery-set-original [data-gallery-preview-index="0"]').dispatchEvent('click');
+
+    const preview = page.locator('#gallery-preview');
+    const caption = preview.locator('.gp-caption');
+    await expect(preview).toBeVisible();
+
+    const longText = 'Bardzo długi opis zdjęcia tortu z wieloma dekoracjami, figurkami, kwiatami i napisem, który nie mieści się w dozwolonej liczbie linii podglądu galerii.';
+    await caption.evaluate((node, text) => {
+      node.textContent = text;
+      window.dispatchEvent(new Event('resize'));
+    }, longText);
+    await expect(caption).toHaveAttribute('title', longText);
+    expect(await caption.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
+
+    await caption.evaluate((node) => {
+      node.textContent = 'Krótki opis';
+      window.dispatchEvent(new Event('resize'));
+    });
+    await expect(caption).not.toHaveAttribute('title');
   });
 });

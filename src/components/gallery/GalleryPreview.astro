@@ -152,7 +152,8 @@ const styleVars = [
     --gp-close-size: 2.75rem;
     --gp-close-right: max(1.25rem, env(safe-area-inset-right));
     --gp-caption-line-height: 1.25rem;
-    --gp-caption-block-size: calc(3 * var(--gp-caption-line-height));
+    --gp-caption-lines: 3;
+    --gp-caption-block-size: calc(var(--gp-caption-lines) * var(--gp-caption-line-height));
     --gp-caption-gap: 0.5rem;
     --gp-caption-inset: var(--gp-inline-inset);
     /* On phones, give the caption its own row instead of reserving inline space for Close. */
@@ -160,7 +161,6 @@ const styleVars = [
     --gp-caption-band: calc(var(--gp-caption-close-clearance) + var(--gp-caption-block-size) + var(--gp-caption-gap));
     --gp-counter-block-size: calc(var(--gp-counter-font-size) * 1.4);
     --gp-counter-band: calc(var(--gp-counter-block-size) + var(--gp-counter-gap));
-    --gp-vertical-band: max(var(--gp-caption-band), var(--gp-counter-band));
   }
 
   .gp-content {
@@ -176,8 +176,7 @@ const styleVars = [
 
   @media (--from-tablet) {
     .gallery-preview[open] {
-      --gp-caption-block-size: calc(2 * var(--gp-caption-line-height));
-      --gp-caption-max-width: 32rem;
+      --gp-caption-lines: 2;
       --gp-caption-inset: max(var(--gp-inline-inset), var(--gp-close-right) + var(--gp-close-size) + var(--gp-caption-gap));
       --gp-caption-close-clearance: 0px;
     }
@@ -223,7 +222,8 @@ const styleVars = [
       100dvh
       - var(--gp-top-inset)
       - var(--gp-bottom-inset)
-      - 2 * var(--gp-vertical-band)
+      - var(--gp-caption-band)
+      - var(--gp-counter-band)
     );
     --gp-fixed-peek-inset: calc((100% - var(--gp-peek-total-width)) / 2);
     --gp-fixed-peek-w: calc((var(--gp-peek-total-width) - var(--gp-frame-width)) / 2);
@@ -254,9 +254,6 @@ const styleVars = [
     display: flex;
     flex-direction: column;
     align-items: center;
-    /* Balance both caption and counter so the photo stays centered. */
-    padding-block: calc(var(--gp-vertical-band) - var(--gp-caption-band))
-      calc(var(--gp-vertical-band) - var(--gp-counter-band));
     max-width: 100%;
     min-width: 0;
     max-height: 100%;
@@ -264,7 +261,6 @@ const styleVars = [
 
   .gp-caption-slot {
     width: calc(100dvw - 2 * var(--gp-caption-inset));
-    max-width: var(--gp-caption-max-width, none);
     height: var(--gp-caption-block-size);
     margin: var(--gp-caption-close-clearance) 0 var(--gp-caption-gap);
     flex: none;
@@ -276,10 +272,15 @@ const styleVars = [
   }
 
   .gp-caption {
+    max-width: 100%;
     max-height: 100%;
     min-width: 0;
     margin: 0;
-    overflow-y: auto;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--gp-caption-lines);
+    overflow: hidden;
+    text-overflow: ellipsis;
     overflow-wrap: anywhere;
     text-align: center;
     color: var(--color-on-surface);
@@ -747,6 +748,13 @@ const styleVars = [
     }
   }
 
+  function updateCaptionTooltip(): void {
+    if (!captionEl) return;
+    const isTruncated = captionEl.scrollHeight > captionEl.clientHeight + 1;
+    if (isTruncated) captionEl.title = captionEl.textContent ?? '';
+    else captionEl.removeAttribute('title');
+  }
+
   function render(entry: ManifestEntry, fallback?: string): void {
     const { index } = entry;
     const restoreHeroFocus = !!heroEl && document.activeElement === heroEl;
@@ -764,6 +772,7 @@ const styleVars = [
     if (counterFractionEl) counterFractionEl.textContent = `${index + 1} / ${state.total}`;
     if (counterSrEl) counterSrEl.textContent = `${index + 1} / ${state.total}`;
     if (captionEl) captionEl.textContent = entry.alt;
+    updateCaptionTooltip();
     updateFrameVars();
     updateControls();
     if (restoreHeroFocus) heroEl.focus({ preventScroll: true });
@@ -1290,7 +1299,11 @@ const styleVars = [
       settleSwapBeforeLayoutChange();
       updatePeekLayout();
       updateFrameVars();
+      updateCaptionTooltip();
     }, { signal });
+    void document.fonts?.ready.then(() => {
+      if (!signal.aborted) updateCaptionTooltip();
+    });
     reduceMotion.addEventListener('change', (event) => {
       if (event.matches) {
         if (state.isClosing) finishClose();

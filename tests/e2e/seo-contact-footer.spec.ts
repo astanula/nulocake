@@ -20,7 +20,7 @@ const publicPages = [
   {
     route: testConfig.routes.galeria,
     title: 'Galeria tortów artystycznych | nulo.cake',
-    description: 'Galeria artystycznych tortów na zamówienie. Torty weselne, urodzinowe i okolicznościowe.',
+    description: 'Galeria tortów na zamówienie z pracowni nulo.cake koło Myślenic. Zobacz torty na urodziny, chrzest i komunię. W ofercie są także torty weselne.',
   },
   {
     route: testConfig.routes.oMnie,
