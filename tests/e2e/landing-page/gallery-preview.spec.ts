@@ -34,6 +34,7 @@ test('Home preview opens the selected photo and Back preserves the section and c
   await page.keyboard.press('Home');
   await expect(counter).toHaveText('1 / 5');
   await expect(preview.locator('.gp-hero')).toHaveAttribute('aria-label', firstPhotoAlt);
+  await expect(preview.locator('.gp-caption')).toHaveText(firstPhotoAlt);
   await page.keyboard.press('PageDown');
   await page.goBack();
 
@@ -70,6 +71,7 @@ test('only background clicks away from photos and controls dismiss the preview',
   const next = preview.getByRole('button', { name: 'Następne zdjęcie' });
   const nextPeek = preview.locator('.gp-peek-next');
   const clickAt = async (target: Locator, position: 'center' | 'above') => {
+    await expect(target).toBeVisible();
     const box = await target.boundingBox();
     if (!box) throw new Error('Missing preview hit target');
     await page.mouse.click(box.x + box.width / 2, box.y + (position === 'above' ? -6 : box.height / 2));
@@ -82,6 +84,7 @@ test('only background clicks away from photos and controls dismiss the preview',
   await clickAt(next, 'above');
   await clickAt(nextPeek, 'above');
   await clickAt(hero, 'above');
+  await clickAt(preview.locator('.gp-caption'), 'center');
   await clickAt(preview.getByRole('button', { name: 'Zamknij podgląd' }), 'above');
   await expect(counter).toHaveText('1 / 5');
 
@@ -102,7 +105,8 @@ test('only background clicks away from photos and controls dismiss the preview',
   await prev.click();
   await expect(counter).toHaveText('4 / 5');
 
-  await preview.locator('.gp-stage').click({ position: { x: 12, y: 12 } });
+  const captionSlot = (await preview.locator('.gp-caption-slot').boundingBox())!;
+  await page.mouse.click(captionSlot.x + captionSlot.width / 2, captionSlot.y + 2);
   await expect(preview).not.toBeVisible();
   await expect(photo).toBeFocused();
 });

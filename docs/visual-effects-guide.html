@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sharp, Soft &amp; See-Through | A Visual Effects Field Guide</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #e5e2e1;
+      --muted: #c4c0bf;
+      --accent: #ffaaf8;
+      --base: #131313;
+      --panel: #1c1c1c;
+      --line: #4d414b;
+      --display: 'Kaushan Script', Georgia, serif;
+      --body: 'Source Sans 3', 'Trebuchet MS', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 84% 0%, #3b2433 0%, transparent 38rem), var(--base);
+      color: var(--ink);
+      font: 1rem/1.6 var(--body);
+    }
+    a { color: var(--accent); text-underline-offset: .22em; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .wrap { width: min(100% - 2rem, 74rem); margin-inline: auto; }
+    .mast { padding-block: clamp(1.75rem, 5vw, 4rem) 2rem; }
+    .mast h1 {
+      font: italic 400 clamp(2.7rem, 7.5vw, 6rem)/.99 var(--display);
+      letter-spacing: -.05em;
+      margin: .5rem 0 1rem;
+    }
+    .mast h1 span { color: var(--accent); }
+    .mast .intro { max-width: 55ch; font-size: 1.13rem; margin: 0; }
+    .kicker, .eyebrow {
+      margin: 0;
+      color: var(--accent);
+      font: 600 .73rem/1.5 ui-monospace, Consolas, monospace;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .mast nav, .pills { display: flex; flex-wrap: wrap; gap: .6rem 1.15rem; }
+    .mast nav { margin-top: 1.1rem; font-size: .9rem; }
+    section { padding-block: clamp(1.6rem, 4vw, 2.75rem); border-top: 1px solid var(--line); }
+    h2, h3 { line-height: 1.15; }
+    h2 { font: 400 clamp(1.75rem, 4vw, 2.75rem)/1.12 var(--display); margin: .3rem 0 .5rem; }
+    h3 { font-size: 1.07rem; margin: .3rem 0 .5rem; }
+    .lead { color: var(--muted); max-width: 72ch; margin: 0 0 1.2rem; }
+    .bench {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+      gap: 1rem;
+      align-items: start;
+    }
+    .specimens, .pair, .cards, .recipes { display: grid; gap: .8rem; }
+    .specimens, .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .specimens {
+      position: sticky;
+      z-index: 1;
+      top: 0;
+      justify-self: center;
+      width: min(100%, 36rem, max(10rem, 64svh));
+      padding-top: .35rem;
+      background: var(--base);
+    }
+    .controls :is(button, input) { scroll-margin-top: min(43svh + 4rem, 27rem); }
+    figure { margin: 0; min-width: 0; }
+    figcaption { padding-block: .55rem; color: var(--muted); font-size: .88rem; }
+    figcaption strong { display: block; color: var(--ink); }
+    .specimen {
+      --ground: #302431;
+      --mark: #d4a8c4;
+      --grid: #705c6b;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      aspect-ratio: 5 / 6;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      color: var(--mark);
+      background-color: var(--ground);
+      background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+    [data-ground="paper"] .specimen { --ground: #f3e4d6; --mark: #704757; --grid: #c8acb5; }
+    [data-ground="checker"] .specimen {
+      --ground: #5a4958;
+      --mark: #fff1fa;
+      background-image: conic-gradient(#9d8594 25%, #5a4958 0 50%, #9d8594 0 75%, #5a4958 0);
+      background-size: 20px 20px;
+    }
+    .ground-mark {
+      position: absolute;
+      inset-inline: 0;
+      top: 4%;
+      text-align: center;
+      font: 700 clamp(.5rem, 1.4vw, .8rem)/1.1 ui-monospace, Consolas, monospace;
+      letter-spacing: .15em;
+    }
+    .ground-mark + .ground-mark { top: auto; bottom: 4%; }
+    .veil {
+      position: absolute;
+      inset: 9% 4%;
+      border-radius: 3px;
+      pointer-events: none;
+    }
+    #result .veil {
+      background: rgb(19 19 19 / var(--tint, 0));
+      -webkit-backdrop-filter: blur(var(--backdrop, 0px));
+      backdrop-filter: blur(var(--backdrop, 0px));
+    }
+    .subject { position: absolute; inset: 18% 12%; }
+    .subject svg { display: block; width: 100%; height: 100%; }
+    #result .subject {
+      opacity: var(--opacity, 1);
+      filter: blur(var(--blur, 0px)) brightness(var(--brightness, 1)) saturate(var(--saturation, 1));
+      -webkit-mask-image: var(--mask, none);
+      mask-image: var(--mask, none);
+    }
+    .panel {
+      min-width: 0;
+      padding: clamp(.85rem, 2vw, 1.2rem);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+    }
+    .pills { gap: .4rem; }
+    .pills button {
+      min-height: 2.75rem;
+      padding: .32rem .65rem;
+      border: 1px solid #8e7889;
+      border-radius: 3px;
+      color: var(--ink);
+      background: #262124;
+      font-size: .85rem;
+    }
+    .pills button:hover, .pills button[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--base);
+      border-color: var(--accent);
+    }
+    .settings {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .7rem 1rem;
+      margin-block: 1rem;
+    }
+    .setting { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .4rem; align-items: center; }
+    .setting label, legend { font-size: .9rem; }
+    output { font: .83rem ui-monospace, Consolas, monospace; color: var(--accent); }
+    input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 0; min-height: 1.85rem; }
+    input { accent-color: var(--accent); }
+    fieldset { min-width: 0; margin: .8rem 0 .5rem; border: 0; padding: 0; }
+    legend { padding: 0; }
+    .choices { display: flex; flex-wrap: wrap; gap: 0 .8rem; }
+    .choices label, .check { display: inline-flex; align-items: center; gap: .3rem; min-height: 2.75rem; }
+    .check input, .choices input { margin: 0; }
+    .hint, .note { color: var(--muted); font-size: .9rem; }
+    .hint { margin: .65rem 0 0; }
+    .codebox { grid-column: 1 / -1; }
+    .codebox summary { cursor: pointer; color: var(--accent); }
+    pre, code { font-family: ui-monospace, Consolas, monospace; }
+    code { color: #ffcae7; overflow-wrap: anywhere; }
+    pre {
+      padding: .7rem;
+      margin: .6rem 0;
+      background: var(--base);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: .8rem;
+    }
+    .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+    .recipes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+    .panel p:not(.eyebrow, .hint) { margin: .5rem 0 0; }
+    .pair { margin-top: .8rem; }
+    .chip-back {
+      display: grid;
+      place-items: center;
+      min-height: 5rem;
+      padding: .4rem;
+      background: conic-gradient(#7d6777 25%, #3e303d 0 50%, #7d6777 0 75%, #3e303d 0) 0 0 / 16px 16px;
+    }
+    .chip {
+      padding: .3rem .65rem;
+      border-radius: 3px;
+      background: #131313;
+      color: white;
+      font-weight: 700;
+    }
+    .chip-group { opacity: .5; }
+    .chip-fill { background: rgb(19 19 19 / .5); }
+    .rule {
+      margin: 1rem 0 0;
+      padding: .65rem .9rem;
+      border-inline-start: 3px solid var(--accent);
+      background: #2c2229;
+    }
+    footer { border-top: 1px solid var(--line); color: var(--muted); padding-block: 1rem 2rem; }
+    .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="paper" x2="1" y2="1" gradientUnits="objectBoundingBox">
+        <stop stop-color="#fbdebb"/><stop offset="1" stop-color="#eaa3a7"/>
+      </linearGradient>
+      <linearGradient id="icing" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+        <stop stop-color="#ffb7b9"/><stop offset="1" stop-color="#af416b"/>
+      </linearGradient>
+      <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+        <path d="M0 0v4" stroke="#542942" stroke-width=".8"/>
+      </pattern>
+    </defs>
+    <symbol id="cake-print" viewBox="0 0 200 196">
+      <rect width="200" height="196" rx="3" fill="url(#paper)"/>
+      <rect x="8" y="8" width="184" height="180" rx="1" fill="none" stroke="#542942" stroke-width="1"/>
+      <path d="M14 32h172M14 154h172" stroke="#542942" stroke-width="1"/>
+      <text x="100" y="25" text-anchor="middle" fill="#542942" font-family="monospace" font-size="8" letter-spacing="2">PATISSERIE / 01</text>
+      <path d="M37 48h125v90H37z" fill="url(#hatch)" opacity=".28"/>
+      <circle cx="100" cy="91" r="51" fill="#fbe1ac"/>
+      <ellipse cx="100" cy="137" rx="77" ry="9" fill="#78475d" opacity=".38"/>
+      <ellipse cx="100" cy="132" rx="68" ry="9" fill="#6b6c40"/>
+      <ellipse cx="100" cy="129" rx="68" ry="8" fill="#9da067"/>
+      <path d="M50 82h100v41c0 14-100 14-100 0z" fill="url(#icing)" stroke="#542942" stroke-width="1.5"/>
+      <path d="M50 99q50 18 100 0v7q-50 18-100 0zm0 15q50 18 100 0v4q-50 18-100 0z" fill="#f8d08d"/>
+      <ellipse cx="100" cy="82" rx="50" ry="13" fill="#ffd1bb" stroke="#542942" stroke-width="1.5"/>
+      <ellipse cx="100" cy="82" rx="39" ry="7" fill="none" stroke="#af416b" stroke-width="1.5" stroke-dasharray="1.5 3"/>
+      <path d="M99 76q1-17 13-23m-13 23q-4-12-15-15" fill="none" stroke="#5b663e" stroke-width="2"/>
+      <path d="M103 66q11-12 21-5-10 10-21 5m-10 2q-15 2-19-9 11-4 19 9" fill="#6e7850"/>
+      <circle cx="101" cy="73" r="6" fill="#a53258"/><circle cx="109" cy="77" r="5" fill="#c74b63"/>
+      <circle cx="92" cy="76" r="5.5" fill="#853354"/>
+      <path d="M18 162v17m4-17v17m5-17v17m3-17v17m5-17v17m4-17v17m5-17v17m3-17v17m5-17v17" stroke="#542942" stroke-width="1.5"/>
+      <text x="182" y="171" text-anchor="end" fill="#542942" font-family="Georgia, serif" font-size="15" font-style="italic">Rose &amp; pistachio</text>
+      <text x="181" y="181" text-anchor="end" fill="#542942" font-family="monospace" font-size="5.5" letter-spacing="1.4">FINE DETAIL SAMPLE</text>
+    </symbol>
+  </svg>
+  <header class="mast wrap">
+    <p class="kicker">nulo.cake / Visual effects field guide</p>
+    <h1>Sharp, Soft <span>&amp; See-Through</span></h1>
+    <p class="intro">A faded photo and a blurred photo can both recede, but they do it for different reasons. Learn to spot the difference, then choose the smallest effect that solves your problem.</p>
+    <nav aria-label="On this page">
+      <a href="#lab">Try the lab</a>
+      <a href="#definitions">Learn the effects</a>
+      <a href="#recipes">Choose a recipe</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section id="lab" aria-labelledby="lab-title">
+      <p class="eyebrow">01 / Compare</p>
+      <h2 id="lab-title">The effect lab</h2>
+      <p class="lead">Both samples start identical. Watch the fine text on the cake print for sharpness, and the grid behind it for transparency and backdrop blur. Start with one control, then combine effects.</p>
+      <div class="bench">
+        <div class="specimens" id="specimens" data-ground="dark">
+          <figure>
+            <div class="specimen" aria-hidden="true">
+              <span class="ground-mark">Background / Grid</span><span class="ground-mark">Outside effect area</span>
+              <div class="subject"><svg viewBox="0 0 200 196" preserveAspectRatio="xMidYMid slice"><use href="#cake-print"/></svg></div>
+            </div>
+            <figcaption><strong>Reference</strong> Opaque and sharp</figcaption>
+          </figure>
+          <figure>
+            <div class="specimen" id="result" aria-hidden="true">
+              <span class="ground-mark">Background / Grid</span><span class="ground-mark">Outside effect area</span>
+              <div class="veil"></div>
+              <div class="subject"><svg viewBox="0 0 200 196" preserveAspectRatio="xMidYMid slice"><use href="#cake-print"/></svg></div>
+            </div>
+            <figcaption><strong>Result</strong> Effects applied here</figcaption>
+          </figure>
+        </div>
+        <div class="panel controls">
+          <p class="eyebrow" id="presets-label">Starting points</p>
+          <div class="pills" role="group" aria-labelledby="presets-label">
+            <button type="button" data-preset="reset">Reset</button>
+            <button type="button" data-preset="fade" aria-pressed="false">Only opacity</button>
+            <button type="button" data-preset="soft" aria-pressed="false">Only blur</button>
+            <button type="button" data-preset="gallery" aria-pressed="false">Gallery peek</button>
+            <button type="button" data-preset="glass" aria-pressed="false">Frosted glass</button>
+            <button type="button" data-preset="mute" aria-pressed="false">Muted, still sharp</button>
+            <button type="button" data-preset="edge" aria-pressed="false">Fade one edge</button>
+          </div>
+          <div class="settings">
+            <div class="setting"><label for="opacity">Image opacity</label><output for="opacity" id="opacity-value">100%</output><input id="opacity" type="range" min="0" max="100" value="100"></div>
+            <div class="setting"><label for="blur">Image blur</label><output for="blur" id="blur-value">0 px</output><input id="blur" type="range" min="0" max="20" value="0"></div>
+            <div class="setting"><label for="backdrop">Backdrop blur</label><output for="backdrop" id="backdrop-value">0 px</output><input id="backdrop" type="range" min="0" max="24" value="0"></div>
+            <div class="setting"><label for="tint">Dark veil opacity</label><output for="tint" id="tint-value">0%</output><input id="tint" type="range" min="0" max="100" value="0"></div>
+            <div class="setting"><label for="brightness">Image brightness</label><output for="brightness" id="brightness-value">100%</output><input id="brightness" type="range" min="0" max="150" value="100"></div>
+            <div class="setting"><label for="saturation">Image saturation</label><output for="saturation" id="saturation-value">100%</output><input id="saturation" type="range" min="0" max="180" value="100"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="mask"> Fade the image's right edge with a mask</label>
+          <fieldset>
+            <legend>Background for both samples</legend>
+            <div class="choices">
+              <label><input type="radio" name="ground" value="dark" checked> Dark grid</label>
+              <label><input type="radio" name="ground" value="paper"> Light grid</label>
+              <label><input type="radio" name="ground" value="checker"> Checkerboard</label>
+            </div>
+          </fieldset>
+          <p class="hint" id="experiment" role="status">Try <strong>Only opacity</strong>, then switch from dark to light. Same opacity, different appearance.</p>
+          <p class="hint" id="backdrop-warning" hidden>This browser does not support backdrop filters. The dark veil still works, but the grid will not blur.</p>
+          <noscript><p class="hint">Enable JavaScript to use the lab. The definitions and recipes are still available.</p></noscript>
+        </div>
+        <details class="codebox">
+          <summary>See the current CSS</summary>
+          <p class="hint">Place <code>.veil</code> over the background and under <code>.subject</code>. The two layers are siblings, so changing one does not fade or blur the other.</p>
+          <pre><code id="live-css">.veil {
+  background: rgb(19 19 19 / 0);
+  backdrop-filter: none;
+}
+.subject {
+  opacity: 1;
+  filter: none;
+  mask-image: none;
+}</code></pre>
+        </details>
+      </div>
+    </section>
+    <section id="definitions" aria-labelledby="definitions-title">
+      <p class="eyebrow">02 / Identify</p>
+      <h2 id="definitions-title">What actually changes?</h2>
+      <p class="lead">Ask three questions: Can I see through it? Are its edges still sharp? Am I changing the subject or what's behind it?</p>
+      <div class="cards">
+        <article class="panel">
+          <p class="eyebrow">Coverage</p><h3>Opacity &amp; transparency</h3>
+          <p><strong>Opacity</strong> is how much a layer hides what's behind it. <strong>Transparency</strong> is the see-through result: <code>opacity: .35</code> is 35% opaque (65% transparent on an otherwise opaque image). Edges are not smeared, but can be harder to see.</p>
+          <p><strong>Use for:</strong> secondary images, fades and diminishing emphasis. The same value can look dark on black and washed out on white.</p>
+        </article>
+        <article class="panel">
+          <p class="eyebrow">Edges</p><h3>Foreground blur</h3>
+          <p><code>filter: blur(4px)</code> mixes neighboring pixels of the element so fine detail softens. It doesn't make the whole photo see-through, though blur can feather its outer edges.</p>
+          <p><strong>Use for:</strong> depth, an out-of-focus look or a decorative layer. Avoid blurring text people need to read. A small image enlarged too far can also look soft, even with no CSS blur.</p>
+        </article>
+        <article class="panel">
+          <p class="eyebrow">Layers</p><h3>Backdrop blur</h3>
+          <p><code>backdrop-filter: blur(12px)</code> softens pixels <em>behind</em> an element, within its footprint. Text placed on the panel stays sharp. The fill needs to be at least partly see-through for the blur to show.</p>
+          <p><strong>Use for:</strong> frosted glass and modals. A flat background gives blur nothing visible to soften. A tint can provide contrast even when blur isn't supported.</p>
+        </article>
+        <article class="panel">
+          <p class="eyebrow">Fill vs. group</p><h3>Color alpha</h3>
+          <p>The alpha in <code>background: rgb(19 19 19 / .5)</code> fades only that paint. <code>opacity: .5</code> on the element fades its entire rendered group, including its text and children.</p>
+          <div class="pair">
+            <figure><div class="chip-back"><span class="chip chip-group">Label</span></div><figcaption>Group opacity</figcaption></figure>
+            <figure><div class="chip-back"><span class="chip chip-fill">Label</span></div><figcaption>Background alpha</figcaption></figure>
+          </div>
+        </article>
+        <article class="panel">
+          <p class="eyebrow">Color &amp; light</p><h3>Dimming, tint &amp; saturation</h3>
+          <p><code>brightness(.7)</code> darkens a layer without fading it. <code>saturate(.35)</code> reduces color intensity; <code>saturate(0)</code> gives grayscale. Neither exposes the backdrop or softens edges.</p>
+          <p>A <strong>tint</strong> is a separate colored layer with alpha. Black dims what's underneath; other colors shift its look. Place it <em>behind</em> labels to leave them untouched.</p>
+        </article>
+        <article class="panel">
+          <p class="eyebrow">Shape &amp; direction</p><h3>Mask, crop &amp; contrast</h3>
+          <p>A gradient <code>mask-image</code> varies transparency by position: one edge can fade while the rest stays solid. A crop such as <code>object-fit: cover</code> in a narrow box shows a smaller slice without fading it.</p>
+          <p><code>contrast(.8)</code> brings light and dark tones closer together. That can look flatter or less crisp, but it neither spreads edges nor reveals the backdrop.</p>
+        </article>
+      </div>
+      <p class="rule"><strong>Quick check:</strong> Background shows through? That's transparency. Details smudge into their neighbors? That's blur or low resolution. Same sharp edges but less light or color? Think brightness, tint, contrast or saturation.</p>
+    </section>
+    <section id="recipes" aria-labelledby="recipes-title">
+      <p class="eyebrow">03 / Decide</p>
+      <h2 id="recipes-title">Choose by intent</h2>
+      <p class="lead">These values are starting points, not rules. Try the darkest and brightest images the design will actually show.</p>
+      <div class="recipes">
+        <article class="panel">
+          <h3>Make a side image recede</h3>
+          <p><strong>Keep detail:</strong> start with image opacity alone if the backdrop can show through. Use <code>brightness(.7)</code> instead if it must stay opaque and look dark against both light and dark backgrounds.</p>
+          <p><strong>nulo.cake gallery:</strong> the narrow peek uses 35% opacity, 1 px of image blur, 80% brightness, and 70% saturation. The page behind the dialog gets <code>blur(20px)</code> plus a 72% dark tint. The <em>Gallery peek</em> preset shows the resting effect settings, not the narrow crop or the swap animation.</p>
+        </article>
+        <article class="panel">
+          <h3>Separate a modal from the page</h3>
+          <p><strong>Start with a dark overlay.</strong> Keep the modal itself on a separate layer at full opacity. Add backdrop blur if the shapes behind it are still distracting. Darkening and blurring solve different problems.</p>
+        </article>
+        <article class="panel">
+          <h3>Make frosted glass readable</h3>
+          <p>Combine a translucent fill with <code>backdrop-filter: blur(12px)</code>. Then tune the fill for text contrast, including when blur is off. Don't lower the opacity of the panel if its label needs to stay solid.</p>
+        </article>
+        <article class="panel">
+          <h3>Make an image look out of focus</h3>
+          <p>Start with <code>filter: blur(3px)</code> on the image alone. Lower opacity as well only if it should blend into the background. A sharp but understated image is usually better served by brightness or saturation.</p>
+        </article>
+        <article class="panel">
+          <h3>Fade one edge, not the whole image</h3>
+          <p>Use <code>mask-image: linear-gradient(to right, #000 52%, transparent)</code>. On this alpha mask, opaque black keeps the image visible; transparent hides it. Use a plain crop if you want an abrupt edge instead.</p>
+        </article>
+        <article class="panel">
+          <h3>Keep labels legible over a photo</h3>
+          <p>Put a dark gradient overlay between the photo and light text, or use a solid label background. A gradient overlay adds color; a gradient mask removes visibility. Check contrast on real images, not just one example.</p>
+        </article>
+      </div>
+      <p class="rule"><strong>Combine with purpose:</strong> choose the layer, apply one effect, then add a second only if something still needs fixing. In CSS, filters in one <code>filter</code> declaration run left to right; separate <code>filter</code> declarations on the same element override each other.</p>
+      <p class="note"><strong>Interaction gotcha:</strong> <code>opacity: 0</code> alone makes something invisible, not inert. It can still take up space, receive clicks, and be keyboard-focusable. Use <code>hidden</code> or <code>display: none</code> if it shouldn't be present or interactive.</p>
+    </section>
+  </main>
+  <footer class="wrap"><small>A standalone reference from nulo.cake &middot; Works offline &middot; <a href="#lab">Back to the lab</a></small></footer>
+  <script>
+    const result = document.getElementById('result');
+    const specimens = document.getElementById('specimens');
+    const mask = document.getElementById('mask');
+    const experiment = document.getElementById('experiment');
+    const liveCss = document.getElementById('live-css');
+    const controls = ['opacity', 'blur', 'backdrop', 'tint', 'brightness', 'saturation']
+      .map((id) => document.getElementById(id));
+    const buttons = [...document.querySelectorAll('[data-preset]')];
+    const dark = document.querySelector('[name="ground"][value="dark"]');
+    const revealEdge = 'linear-gradient(to right, #000 52%, transparent)';
+    const presets = {
+      reset: { tip: 'Try Only opacity, then switch from dark to light. Same opacity, different appearance.' },
+      fade: { opacity: 35, tip: 'The background grid shows through the photo. Its printed text stays sharp, even if it is harder to see.' },
+      soft: { blur: 4, tip: 'The printed text smears, but the grid does not show through the solid center of the photo.' },
+      gallery: { opacity: 35, blur: 1, brightness: 80, saturation: 70, backdrop: 20, tint: 72, tip: 'The photo fades, softens, darkens, and loses some color. The page behind it blurs and dims separately. Set image opacity to 100% to see the image filters without background bleed-through.' },
+      glass: { backdrop: 10, tint: 32, tip: 'Watch the grid soften in the inset veil. The photo sits in front and stays sharp. Move the veil opacity to 100% to see the blur disappear behind solid paint.' },
+      mute: { brightness: 77, saturation: 38, tip: 'The photo is darker and less colorful, but still opaque and sharp. Switch backgrounds to compare this with Only opacity.' },
+      edge: { mask: true, tip: 'Read the image from left to right: the left side stays solid and the grid gradually shows through on the right.' },
+    };
+
+    function render() {
+      const [opacity, blur, backdrop, tint, brightness, saturation] = controls.map((input) => {
+        const value = input.valueAsNumber;
+        const isBlur = input.id === 'blur' || input.id === 'backdrop';
+        const description = isBlur ? `${value} px` : `${value}%`;
+        document.getElementById(`${input.id}-value`).value = description;
+        input.setAttribute('aria-valuetext', isBlur ? `${value} pixels` : `${value} percent`);
+        return isBlur ? value : value / 100;
+      });
+      const maskImage = mask.checked ? revealEdge : 'none';
+      const properties = { opacity, blur: `${blur}px`, backdrop: `${backdrop}px`, tint, brightness, saturation, mask: maskImage };
+      for (const [name, value] of Object.entries(properties)) {
+        result.style.setProperty(`--${name}`, value);
+      }
+      const filters = [
+        blur !== 0 && `blur(${blur}px)`,
+        brightness !== 1 && `brightness(${brightness})`,
+        saturation !== 1 && `saturate(${saturation})`,
+      ].filter(Boolean).join(' ') || 'none';
+      liveCss.textContent = `.veil {\n  background: rgb(19 19 19 / ${tint});\n  backdrop-filter: ${backdrop ? `blur(${backdrop}px)` : 'none'};\n}\n.subject {\n  opacity: ${opacity};\n  filter: ${filters};\n  mask-image: ${maskImage};\n}`;
+      for (const button of buttons) {
+        if (!button.hasAttribute('aria-pressed')) continue;
+        const preset = presets[button.dataset.preset];
+        const matches = controls.every((input) => input.valueAsNumber === (preset[input.id] ?? Number(input.defaultValue)))
+          && mask.checked === Boolean(preset.mask);
+        button.setAttribute('aria-pressed', String(matches));
+      }
+    }
+
+    for (const input of [...controls, mask]) {
+      input.addEventListener('input', () => {
+        render();
+        const matching = buttons.find((button) => button.getAttribute('aria-pressed') === 'true');
+        const tip = matching ? presets[matching.dataset.preset].tip :
+          'Custom mix. Reset to isolate one effect, or open the current CSS to see every active setting.';
+        if (experiment.textContent !== tip) experiment.textContent = tip;
+      });
+    }
+    for (const radio of document.querySelectorAll('[name="ground"]')) {
+      radio.addEventListener('change', () => { specimens.dataset.ground = radio.value; });
+    }
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const preset = presets[button.dataset.preset];
+        for (const input of controls) input.value = preset[input.id] ?? input.defaultValue;
+        mask.checked = Boolean(preset.mask);
+        if (button.dataset.preset === 'reset') {
+          dark.checked = true;
+          specimens.dataset.ground = dark.value;
+        }
+        render();
+        experiment.textContent = preset.tip;
+      });
+    }
+    document.getElementById('backdrop-warning').hidden =
+      CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)');
+    specimens.dataset.ground = document.querySelector('[name="ground"]:checked').value;
+    render();
+  </script>
+</body>
+</html>

@@ -4,7 +4,13 @@ import Layout from '../layouts/Layout.astro';
 import GalleryPreview from '../components/gallery/GalleryPreview.astro';
 import { getGalleryImageDescription } from '../config/galleryDescriptions';
 
-import { COLUMN_SPEEDS, GALLERY_IMAGE_GAP_BY_TIER, IMAGE_BORDER_RADIUS, GALLERY_IMAGE_SIZES, GALLERY_FADE_HEIGHT, GALLERY_FADE_MIDPOINT_RATIO } from '../config/gallery';
+import { COLUMN_SPEEDS, GALLERY_COLUMNS_BY_TIER, GALLERY_IMAGE_GAP_BY_TIER, IMAGE_BORDER_RADIUS, GALLERY_IMAGE_SIZES, GALLERY_FADE_HEIGHT, GALLERY_FADE_MIDPOINT_RATIO } from '../config/gallery';
+import { VIEWPORT_TIER_ORDER } from '../config/responsive';
+
+const galleryTierStyles = Object.fromEntries(VIEWPORT_TIER_ORDER.flatMap((tier) => [
+  [`--gallery-columns-${tier}`, GALLERY_COLUMNS_BY_TIER[tier]],
+  [`--gallery-gap-${tier}`, `${GALLERY_IMAGE_GAP_BY_TIER[tier]}px`],
+]));
 
 // ── Fetch all gallery images at build time ──────────────
 const imageModules = import.meta.glob<{ default: ImageMetadata }>(
@@ -35,72 +41,120 @@ const allImages: GalleryImage[] = Object.entries(imageModules)
   })
   .sort((a, b) => b.number - a.number);
 
-// ── Distribute images into 4 columns (round-robin) ──
-const columns: GalleryImage[][] = [[], [], [], []];
+// Render enough tracks for any tier; the client redistributes the tiles round-robin.
+const maxColumnCount = Math.max(...Object.values(GALLERY_COLUMNS_BY_TIER));
+const columns = Array.from({ length: maxColumnCount }, (): GalleryImage[] => []);
 allImages.forEach((img, i) => {
-  columns[i % 4].push(img);
+  columns[i % maxColumnCount].push(img);
 });
 ---
 
 <Layout title="Galeria tortów artystycznych | nulo.cake" description="Galeria artystycznych tortów na zamówienie. Torty weselne, urodzinowe i okolicznościowe." isSubpage={true} studioSchemaMode="reference">
   <main class="gallery-page" id="gallery-page">
-    <div class="gallery-container" id="gallery-container" style={`--gallery-gap-mobile: ${GALLERY_IMAGE_GAP_BY_TIER.mobile}px; --gallery-gap-tablet: ${GALLERY_IMAGE_GAP_BY_TIER.tablet}px; --gallery-gap-desktop: ${GALLERY_IMAGE_GAP_BY_TIER.desktop}px; --gallery-image-radius: ${IMAGE_BORDER_RADIUS}; --gallery-fade-height: ${GALLERY_FADE_HEIGHT}; --gallery-fade-midpoint-ratio: ${GALLERY_FADE_MIDPOINT_RATIO};`}>
+    <h1 class="display-lg section-title-lg gallery-heading" id="hero-scroll-container" tabindex="-1">
+      Torty <span>w obiektywie</span>
+    </h1>
+    <div class="gallery-container" id="gallery-container" tabindex="-1" style={{
+      ...galleryTierStyles,
+      '--gallery-image-radius': IMAGE_BORDER_RADIUS,
+      '--gallery-fade-height': GALLERY_FADE_HEIGHT,
+      '--gallery-fade-midpoint-ratio': GALLERY_FADE_MIDPOINT_RATIO,
+    }}>
       {columns.map((colImages, colIndex) => (
         <div
           class="gallery-column"
           data-col-index={colIndex}
           data-col-direction={colIndex % 2 === 0 ? 'up' : 'down'}
-          data-col-speed={COLUMN_SPEEDS[colIndex]}
+          data-col-speed={COLUMN_SPEEDS[colIndex % COLUMN_SPEEDS.length]}
         >
           <div class="gallery-column-inner">
             {/* Original set */}
             <div class="gallery-set-original">
               {colImages.map((img, imgIndex) => (
-                <div class="gallery-image-wrapper" data-original-index={imgIndex * 4 + colIndex} data-gallery-preview-index={imgIndex * 4 + colIndex} tabindex="-1">
-                  <Image
-                    src={img.src}
-                    alt={img.alt}
-                    widths={[300, 500]}
-                    sizes={GALLERY_IMAGE_SIZES}
-                    loading="lazy"
-                    class="gallery-image"
-                  />
-                </div>
+                <button
+                  type="button"
+                  class="gallery-image-wrapper"
+                  data-original-index={imgIndex * maxColumnCount + colIndex}
+                  data-gallery-preview-index={imgIndex * maxColumnCount + colIndex}
+                  style={`--gallery-image-order: ${imgIndex * maxColumnCount + colIndex}`}
+                  aria-label={`Otwórz zdjęcie: ${img.alt}`}
+                  aria-haspopup="dialog"
+                  aria-controls="gallery-preview"
+                >
+                  <span class="gallery-image-frame">
+                    <Image
+                      src={img.src}
+                      alt={img.alt}
+                      aria-hidden="true"
+                      widths={[300, 500]}
+                      sizes={GALLERY_IMAGE_SIZES}
+                      loading="lazy"
+                      class="gallery-image"
+                    />
+                  </span>
+                  <span class="gallery-hover-caption-slot" aria-hidden="true">
+                    <span class="panel gallery-hover-caption">{img.alt}</span>
+                  </span>
+                </button>
               ))}
             </div>
-            {/* Duplicated set for seamless loop */}
-            <div class="gallery-set-duplicate" aria-hidden="true">
-              {colImages.map((img) => (
-                <div class="gallery-image-wrapper" aria-hidden="true">
-                  <Image
-                    src={img.src}
-                    alt=""
-                    widths={[300, 500]}
-                    sizes={GALLERY_IMAGE_SIZES}
-                    loading="lazy"
-                    class="gallery-image"
-                  />
-                </div>
-              ))}
-            </div>
+            <div class="gallery-set-duplicate" aria-hidden="true"></div>
           </div>
         </div>
       ))}
     </div>
-    <GalleryPreview images={allImages} gridWidth={500} focusLastViewed />
+    <GalleryPreview images={allImages} gridWidth={500} />
   </main>
+  <script is:inline>
+    // Arrange the original tiles before waiting on GSAP or image loads.
+    if (!window.__arrangeGalleryColumns) {
+      window.__arrangeGalleryColumns = (container, count) => {
+        if (container.dataset.columnCount === String(count)) return;
+        const columns = [...container.querySelectorAll('.gallery-column')];
+        const originals = columns.map((column) => column.querySelector('.gallery-set-original'));
+        const tiles = [...container.querySelectorAll('.gallery-set-original > .gallery-image-wrapper')];
+        tiles.sort((a, b) => Number(a.dataset.originalIndex) - Number(b.dataset.originalIndex));
+
+        tiles.forEach((tile, i) => originals[i % count].append(tile));
+        columns.forEach((column, i) => column.classList.toggle('is-hidden', i >= count));
+        container.dataset.columnCount = String(count);
+      };
+      document.addEventListener('astro:after-swap', prepareGalleryLayout);
+    }
+
+    function prepareGalleryLayout() {
+      const container = document.getElementById('gallery-container');
+      if (container) {
+        const count = Number(getComputedStyle(container).getPropertyValue('--gallery-columns'));
+        if (count > 0) window.__arrangeGalleryColumns(container, count);
+      }
+    }
+    prepareGalleryLayout();
+  </script>
 </Layout>
 
 <style>
   .gallery-page {
     width: 100%;
     position: relative;
-    padding-top: var(--gallery-top-gap, 2.5rem);
+    padding-top: 2.5rem;
     padding-bottom: 4rem;
   }
 
+  .gallery-heading {
+    max-width: var(--layout-max-width);
+    margin: 0 auto 3rem;
+    padding-inline: var(--layout-inline-padding);
+  }
+
+  .gallery-heading span {
+    color: var(--color-primary);
+  }
+
   .gallery-container {
-    --gallery-image-gap: var(--gallery-gap-mobile);
+    --gallery-columns: var(--gallery-columns-small-mobile);
+    --gallery-image-gap: var(--gallery-gap-small-mobile);
+    --gallery-top-fade-height: 60px;
     display: flex;
     gap: var(--gallery-image-gap);
     width: 100%;
@@ -110,44 +164,22 @@ allImages.forEach((img, i) => {
     position: relative;
     overflow: clip;
 
-    /* Hardware-accelerated non-linear transparency fade mask at bottom only */
-    mask-image: linear-gradient(
+    /* Fade the photos without masking the heading or footer. */
+    --gallery-mask: linear-gradient(
       to bottom,
-      black 0px,
+      transparent 0px,
+      calc(var(--gallery-top-fade-height) * 0.3),
+      black var(--gallery-top-fade-height),
       black calc(100% - var(--gallery-fade-height)),
       calc(100% - var(--gallery-fade-height) * var(--gallery-fade-midpoint-ratio)),
       transparent 100%
     );
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      black 0px,
-      black calc(100% - var(--gallery-fade-height)),
-      calc(100% - var(--gallery-fade-height) * var(--gallery-fade-midpoint-ratio)),
-      transparent 100%
-    );
+    -webkit-mask-image: var(--gallery-mask);
+    mask-image: var(--gallery-mask);
   }
 
-  :global(body.gallery-page-active) :global(.scroll-container) {
-    --gallery-top-gap: 2.5rem;
-    --gallery-fade-height: 60px;
-    --gallery-fade-midpoint-ratio: 0.3;
-    /* Hardware-accelerated non-linear transparency fade mask at top only, offset by the gap */
-    mask-image: linear-gradient(
-      to bottom,
-      transparent 0px,
-      transparent var(--gallery-top-gap),
-      calc(var(--gallery-top-gap) + var(--gallery-fade-height) * var(--gallery-fade-midpoint-ratio)),
-      black calc(var(--gallery-top-gap) + var(--gallery-fade-height)),
-      black 100%
-    );
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      transparent 0px,
-      transparent var(--gallery-top-gap),
-      calc(var(--gallery-top-gap) + var(--gallery-fade-height) * var(--gallery-fade-midpoint-ratio)),
-      black calc(var(--gallery-top-gap) + var(--gallery-fade-height)),
-      black 100%
-    );
+  .gallery-container:has(.gallery-image-wrapper:focus-visible) {
+    --gallery-mask: none;
   }
 
   .gallery-column {
@@ -166,16 +198,38 @@ allImages.forEach((img, i) => {
     z-index: 5;
   }
 
-  /* Columns hidden on smaller viewports get display:none via JS class */
-  .gallery-column.is-hidden {
-    display: none;
+  .gallery-column:has(.gallery-image-wrapper:focus-visible) {
+    z-index: 6;
+  }
+
+  .gallery-container.is-looping .gallery-column {
+    height: var(--gallery-loop-height);
+  }
+
+  /* Also keep the initial/no-script layout usable before the masonry tracks are arranged. */
+  .gallery-container:not([data-column-count]) {
+    display: grid;
+    grid-template-columns: repeat(var(--gallery-columns), minmax(0, 1fr));
+  }
+
+  .gallery-container:not([data-column-count]) :is(.gallery-column, .gallery-column-inner, .gallery-set-original) {
+    display: contents;
+  }
+
+  .gallery-container:not([data-column-count]) .gallery-image-wrapper {
+    order: var(--gallery-image-order);
   }
 
   .gallery-column-inner {
     display: flex;
     flex-direction: column;
     gap: 0;
+  }
+
+  .gallery-container.is-looping .gallery-column-inner {
     will-change: transform;
+    /* Moving photos should not become scroll anchors when the preview closes. */
+    overflow-anchor: none;
   }
 
   .gallery-set-original,
@@ -186,30 +240,82 @@ allImages.forEach((img, i) => {
     padding-bottom: var(--gallery-image-gap);
   }
 
-  @media (--from-tablet) {
+  .gallery-set-duplicate:empty {
+    display: none;
+  }
+
+  @media (--mobile-only) {
     .gallery-container {
+      --gallery-columns: var(--gallery-columns-mobile);
+      --gallery-image-gap: var(--gallery-gap-mobile);
+    }
+  }
+
+  @media (--tablet-only) {
+    .gallery-container {
+      --gallery-columns: var(--gallery-columns-tablet);
       --gallery-image-gap: var(--gallery-gap-tablet);
     }
   }
 
-  @media (--from-desktop) {
+  @media (--laptop-only) {
     .gallery-container {
+      --gallery-columns: var(--gallery-columns-laptop);
+      --gallery-image-gap: var(--gallery-gap-laptop);
+    }
+  }
+
+  @media (--desktop-only) {
+    .gallery-container {
+      --gallery-columns: var(--gallery-columns-desktop);
       --gallery-image-gap: var(--gallery-gap-desktop);
     }
   }
 
+  @media (--large-desktop-only) {
+    .gallery-container {
+      --gallery-columns: var(--gallery-columns-large-desktop);
+      --gallery-image-gap: var(--gallery-gap-large-desktop);
+    }
+  }
+
   .gallery-image-wrapper {
-    flex-shrink:0;
-    overflow: hidden;
+    display: block;
+    flex-shrink: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
     border-radius: var(--gallery-image-radius, 0px);
+    background: none;
+    text-align: start;
     cursor: pointer;
     position: relative;
-    will-change: transform;
-    backface-visibility: hidden;
+  }
+
+  .gallery-image-wrapper:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: -3px;
+    /* A pointer float must not cover the keyboard focus ring or caption. */
+    z-index: 11;
+  }
+
+  .gallery-image-wrapper:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 2px solid var(--color-background);
+    border-radius: max(0px, var(--gallery-image-radius) - 3px);
+    pointer-events: none;
   }
 
   .gallery-image-wrapper.is-floating {
     z-index: 10;
+  }
+
+  .gallery-image-frame {
+    display: block;
+    overflow: hidden;
+    border-radius: inherit;
   }
 
   .gallery-image {
@@ -218,16 +324,36 @@ allImages.forEach((img, i) => {
     height: auto;
     object-fit: cover;
     border-radius: inherit;
-    will-change: transform;
-    backface-visibility: hidden;
+  }
+
+  .gallery-hover-caption-slot {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: var(--gallery-image-radius, 0px);
+    padding-block-start: 2px;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .gallery-hover-caption {
+    display: block;
+    margin: 0;
+    padding: 0.375rem 0.625rem;
+    color: var(--color-on-surface);
+    font: 400 0.875rem / 1.3 var(--font-family-body);
+    overflow-wrap: anywhere;
+  }
+
+  .gallery-image-wrapper:focus-visible .gallery-hover-caption-slot {
+    /* Keep the keyboard caption inside the tile, even at the clipped end of a column. */
+    inset-block: auto var(--gallery-image-radius);
+    opacity: 1;
+    visibility: visible;
   }
 
   @media (--below-tablet) {
-    :global(body.gallery-page-active) :global(.scroll-container) {
-      --gallery-top-gap: 1.5rem;
-    }
-
     .gallery-page {
+      padding-top: 1.5rem;
       padding-bottom: 3rem;
     }
   }
@@ -248,90 +374,103 @@ allImages.forEach((img, i) => {
   import { getViewportTier } from '../config/responsive';
 
   let activeTweens: gsap.core.Tween[] = [];
-  let resizeTimer: ReturnType<typeof setTimeout> | null = null;
-  let imageLoadTimer: ReturnType<typeof setTimeout> | null = null;
-  let cleanupController: AbortController | null = null;
+  let loopRamp: gsap.core.Tween | null = null;
+  let loopObserver: ResizeObserver | null = null;
+  let loopLayout: HTMLElement | null = null;
+  let disposeGallery: (() => void) | null = null;
+  let previewOpen = false;
+  let waitForPointerMove = false;
+  let keyboardTile: HTMLButtonElement | null = null;
 
   let activeFloatWrapper: HTMLElement | null = null;
   let activeFloatTimeline: gsap.core.Timeline | null = null;
   let pendingWrapper: HTMLElement | null = null;
   let pendingTimer: ReturnType<typeof setTimeout> | null = null;
 
-  /**
-   * Determine how many columns should be visible based on viewport width.
-   */
-  function getColumnCount(): number {
-    return GALLERY_COLUMNS_BY_TIER[getViewportTier(window.innerWidth).id];
-  }
-
-  /**
-   * Smoothly decelerate all loop tweens to pause.
-   */
-  function pauseGallery(): void {
-    activeTweens.forEach((tween) => {
-      gsap.to(tween, {
-        timeScale: 0,
+  function setLoopSpeed(speed: 0 | 1, immediate = false): void {
+    loopRamp?.kill();
+    loopRamp = null;
+    if (immediate) {
+      activeTweens.forEach((tween) => tween.timeScale(speed));
+    } else if (activeTweens.length) {
+      loopRamp = gsap.to(activeTweens, {
+        timeScale: speed,
         duration: HOVER_TRANSITION_DURATION,
-        ease: 'power2.out',
+        ease: speed ? 'power2.in' : 'power2.out',
       });
-    });
+    }
   }
 
-  /**
-   * Smoothly accelerate all loop tweens back to normal speed.
-   */
-  function resumeGallery(): void {
-    activeTweens.forEach((tween) => {
-      gsap.to(tween, {
-        timeScale: 1,
-        duration: HOVER_TRANSITION_DURATION,
-        ease: 'power2.in',
-      });
-    });
+  function revealKeyboardTile(container: HTMLElement, tile: HTMLButtonElement): void {
+    const column = tile.closest<HTMLElement>('.gallery-column');
+    const tween = activeTweens[Number(column?.dataset.colIndex)];
+    if (tween && column) {
+      const clip = container.getBoundingClientRect();
+      const rect = tile.getBoundingClientRect();
+      const shift = Math.max(clip.top - rect.top, Math.min(0, clip.bottom - rect.bottom));
+      if (shift) {
+        // Move to the nearest phase that exposes the original, not its visual duplicate.
+        const travel = column.querySelector('.gallery-column-inner')!.getBoundingClientRect().height / 2;
+        const direction = column.dataset.colDirection === 'down' ? 1 : -1;
+        if (travel > 0) tween.progress(gsap.utils.clamp(0, 1, tween.progress() + direction * shift / travel), true);
+      }
+    }
+
+    const scroller = container.closest('.scroll-container');
+    const target = scroller && tile.offsetHeight > scroller.clientHeight
+      ? tile.querySelector('.gallery-hover-caption-slot') ?? tile
+      : tile;
+    if (scroller) {
+      const { top, bottom, left, right } = scroller.getBoundingClientRect();
+      const rect = target.getBoundingClientRect();
+      // Scroll offsets round to pixels. Don't nudge a visible opener after restoring its snapshot.
+      const tolerance = target === tile ? 1 : 0;
+      if (rect.top >= top - tolerance && rect.bottom <= bottom + tolerance &&
+        rect.left >= left - tolerance && rect.right <= right + tolerance) return;
+    }
+    target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   }
 
-  /**
-   * Reset float DOM/state WITHOUT resuming the loop.
-   * Used by the preview open path (the loop is about to be paused).
-   */
-  function cancelActiveFloat(): void {
+  function revealFocusedTile(container: HTMLElement): void {
+    if (!previewOpen && keyboardTile && keyboardTile === document.activeElement) {
+      revealKeyboardTile(container, keyboardTile);
+    }
+  }
+
+  function cancelPendingFloat(): void {
     if (pendingTimer) {
       clearTimeout(pendingTimer);
       pendingTimer = null;
     }
     pendingWrapper = null;
+  }
 
-    if (activeFloatTimeline) {
-      activeFloatTimeline.kill();
-      activeFloatTimeline = null;
-    }
+  function resetFloatStyles(wrapper: HTMLElement): void {
+    const col = wrapper.closest<HTMLElement>('.gallery-column');
+    const img = wrapper.querySelector('.gallery-image');
+    const captionSlot = wrapper.querySelector('.gallery-hover-caption-slot');
 
-    if (activeFloatWrapper) {
-      const col = activeFloatWrapper.closest('.gallery-column') as HTMLElement;
-      const img = activeFloatWrapper.querySelector('.gallery-image') as HTMLElement;
+    gsap.set(wrapper, { clearProps: 'transform,zIndex' });
+    wrapper.classList.remove('is-floating');
+    if (img) gsap.set(img, { clearProps: 'scale' });
+    if (captionSlot) gsap.set(captionSlot, { clearProps: 'opacity,visibility' });
 
-      gsap.set(activeFloatWrapper, { clearProps: 'scale,zIndex,y' });
-      activeFloatWrapper.classList.remove('is-floating');
-      if (img) gsap.set(img, { clearProps: 'scale' });
-
-      if (col) {
-        col.classList.remove('is-elevated');
-        col.style.zIndex = '';
-        const colWrappers = col.querySelectorAll('.gallery-image-wrapper');
-        gsap.set(colWrappers, { clearProps: 'y' });
-      }
-
-      activeFloatWrapper = null;
+    if (col) {
+      col.classList.remove('is-elevated');
+      col.style.zIndex = '';
+      gsap.set(col.querySelectorAll('.gallery-image-wrapper'), { clearProps: 'y' });
     }
   }
 
-  /**
-   * Immediately kill any running float animation, restore all state,
-   * and resume the loop. (Used by hover-out, resize, and cleanup.)
-   */
-  function forceResetActiveFloat(): void {
-    cancelActiveFloat();
-    resumeGallery();
+  function cancelActiveFloat(): void {
+    cancelPendingFloat();
+
+    const timeline = activeFloatTimeline;
+    activeFloatTimeline = null;
+    timeline?.kill();
+
+    if (activeFloatWrapper) resetFloatStyles(activeFloatWrapper);
+    activeFloatWrapper = null;
   }
 
   /**
@@ -340,50 +479,33 @@ allImages.forEach((img, i) => {
    * Builds a reversible GSAP timeline that:
    * 1. Pauses the gallery loop
    * 2. Elevates the parent column's stacking context
-   * 3. Scales the wrapper + shifts it vertically to stay in view
+   * 3. Scales the wrapper and shifts it to stay in view
    * 4. Zooms the inner image
    * 5. Shifts adjacent wrappers in the same column to maintain spacing
    *
    * The timeline's onReverseComplete cleans up all state.
    */
   function triggerFloat(wrapper: HTMLElement): void {
-    // If there's already an active float on a different element, force-reset it
-    if (activeFloatWrapper && activeFloatWrapper !== wrapper) {
-      forceResetActiveFloat();
-    }
+    if (previewOpen || wrapper === keyboardTile || wrapper === activeFloatWrapper) return;
+    if (activeFloatWrapper) cancelActiveFloat();
 
     const col = wrapper.closest('.gallery-column') as HTMLElement;
     const img = wrapper.querySelector('.gallery-image') as HTMLElement;
-    if (!col || !img) return;
-
-    // ── Pause the gallery loop ──
-    pauseGallery();
+    const captionSlot = wrapper.querySelector<HTMLElement>('.gallery-hover-caption-slot');
+    if (!col || !img || !captionSlot) return;
 
     // ── Viewport boundary shift calculation ──
     const colRect = col.getBoundingClientRect();
     const wrapperRect = wrapper.getBoundingClientRect();
-    const scaledHeight = wrapperRect.height * FLOAT_SCALE_AMOUNT;
-    const yCenter = (wrapperRect.top + wrapperRect.bottom) / 2;
-    const projectedTop = yCenter - scaledHeight / 2;
-    const projectedBottom = yCenter + scaledHeight / 2;
+    const captionSlotHeight = captionSlot.getBoundingClientRect().height;
 
     const scrollContainer = document.querySelector('.scroll-container') as HTMLElement;
     const scrollRect = scrollContainer
       ? scrollContainer.getBoundingClientRect()
-      : { top: 0, bottom: window.innerHeight };
+      : { top: 0, bottom: window.innerHeight, left: 0, right: document.documentElement.clientWidth };
 
     const gapVal = parseFloat(getComputedStyle(wrapper.parentElement as HTMLElement).rowGap)
       || GALLERY_IMAGE_GAP_BY_TIER[getViewportTier(window.innerWidth).id];
-
-    let topGap = 40;
-    if (scrollContainer) {
-      const style = getComputedStyle(scrollContainer);
-      const topGapStr = style.getPropertyValue('--gallery-top-gap').trim() || '2.5rem';
-      const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      topGap = topGapStr.includes('rem')
-        ? parseFloat(topGapStr) * rootFontSize
-        : parseFloat(topGapStr) || 40;
-    }
 
     const galleryContainer = document.getElementById('gallery-container');
     const galleryRect = galleryContainer
@@ -397,31 +519,35 @@ allImages.forEach((img, i) => {
       bottomFade = parseFloat(fadeHeightStr) || 10;
     }
 
-    const limitTop = Math.max(colRect.top, scrollRect.top + topGap + gapVal);
+    const limitTop = Math.max(colRect.top, scrollRect.top) + gapVal;
     const limitBottom = Math.min(
       colRect.bottom,
       scrollRect.bottom - gapVal,
       galleryRect.bottom - bottomFade - gapVal,
     );
 
-    let offset = 0;
-    if (projectedTop < limitTop) {
-      // Cut off at the top — shift down
-      offset = limitTop - projectedTop;
-    } else if (projectedBottom > limitBottom) {
-      // Cut off at the bottom — shift up
-      offset = limitBottom - projectedBottom;
-    }
+    // The caption is out of flow, but it still has to fit inside the gallery mask.
+    const scale = Math.min(FLOAT_SCALE_AMOUNT, (limitBottom - limitTop) / (wrapperRect.height + captionSlotHeight));
+    if (scale <= 0) return;
+    const shiftAmount = wrapperRect.height * (scale - 1) / 2;
+    const captionExtent = captionSlotHeight * scale;
+    const projectedTop = wrapperRect.top - shiftAmount;
+    const projectedBottom = wrapperRect.bottom + shiftAmount + captionExtent;
+    const offsetY = Math.max(limitTop - projectedTop, Math.min(0, limitBottom - projectedBottom));
 
-    // ── Spacing preservation ──
-    const shiftAmount = (wrapperRect.height * (FLOAT_SCALE_AMOUNT - 1)) / 2;
+    const horizontalGrowth = wrapperRect.width * (scale - 1) / 2;
+    const projectedLeft = wrapperRect.left - horizontalGrowth;
+    const projectedRight = wrapperRect.right + horizontalGrowth;
+    const offsetX = Math.max(galleryRect.left - projectedLeft, Math.min(0, galleryRect.right - projectedRight));
+
+    if (!keyboardTile) setLoopSpeed(0);
 
     // Identify ALL wrappers in the entire column (both original and duplicate sets)
     const allWrappersInColumn = Array.from(col.querySelectorAll('.gallery-image-wrapper')) as HTMLElement[];
     const wrapperIndex = allWrappersInColumn.indexOf(wrapper);
 
-    const above = allWrappersInColumn.filter((_, i) => i < wrapperIndex);
-    const below = allWrappersInColumn.filter((_, i) => i > wrapperIndex);
+    const above = allWrappersInColumn.filter((tile, i) => tile !== keyboardTile && i < wrapperIndex);
+    const below = allWrappersInColumn.filter((tile, i) => tile !== keyboardTile && i > wrapperIndex);
 
     // ── Build the reversible timeline ──
     activeFloatWrapper = wrapper;
@@ -436,44 +562,40 @@ allImages.forEach((img, i) => {
         ease: FLOAT_EASE,
       },
       onReverseComplete: () => {
-        // Cleanup after full reverse
-        col.classList.remove('is-elevated');
-        wrapper.classList.remove('is-floating');
+        // A cancelled or superseded timeline no longer owns the column's styles.
+        if (activeFloatTimeline !== tl) return;
 
-        gsap.set(wrapper, { clearProps: 'scale,zIndex,y' });
-        gsap.set(img, { clearProps: 'scale' });
-        gsap.set(allWrappersInColumn, { clearProps: 'y' });
-
+        resetFloatStyles(wrapper);
         activeFloatWrapper = null;
         activeFloatTimeline = null;
 
-        resumeGallery();
+        if (!previewOpen && !keyboardTile) setLoopSpeed(1);
       },
     });
 
     // Wrapper: scale up + apply viewport offset
-    tl.to(wrapper, { scale: FLOAT_SCALE_AMOUNT, y: offset }, 0);
+    tl.to(wrapper, { scale, x: offsetX, y: offsetY }, 0);
 
     // Inner image: zoom
     tl.to(img, { scale: FLOAT_ZOOM_AMOUNT }, 0);
+    tl.to(captionSlot, { autoAlpha: 1 }, 0);
 
     // Adjacent wrappers: shift to maintain spacing
     if (above.length > 0) {
-      tl.to(above, { y: -shiftAmount + offset }, 0);
+      tl.to(above, { y: -shiftAmount + offsetY }, 0);
     }
     if (below.length > 0) {
-      tl.to(below, { y: shiftAmount + offset }, 0);
+      tl.to(below, { y: shiftAmount + offsetY + captionExtent }, 0);
     }
 
     activeFloatTimeline = tl;
   }
 
   /**
-   * Attach delegated pointer/click listeners for the floating effect.
+   * Attach delegated pointer listeners for the floating effect.
    *
    * Desktop: pointerover starts a delay timer → triggerFloat().
    *          pointerout cancels the timer or reverses the animation.
-   * Mobile:  click toggles float immediately (no delay).
    *
    * Uses AbortController signal for automatic cleanup on navigation.
    */
@@ -481,23 +603,23 @@ allImages.forEach((img, i) => {
     container: HTMLElement,
     signal: AbortSignal
   ): void {
-    // ── Desktop: hover delay ──
-    container.addEventListener('pointerover', (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
+    function hover(e: PointerEvent): void {
+      if (e.pointerType === 'touch' || previewOpen) return;
 
       const wrapper = (e.target as HTMLElement).closest('.gallery-image-wrapper') as HTMLElement | null;
-      if (!wrapper || wrapper === pendingWrapper || wrapper === activeFloatWrapper) return;
+      if (!wrapper || wrapper === pendingWrapper) return;
 
-      // Cancel any pending timer from a previous hover
-      if (pendingTimer) {
-        clearTimeout(pendingTimer);
-        pendingTimer = null;
+      cancelPendingFloat();
+      if (wrapper === activeFloatWrapper) {
+        activeFloatTimeline?.play();
+        return;
       }
 
       // If hovering a different image while one is active, reverse it
       if (activeFloatWrapper && activeFloatWrapper !== wrapper) {
         activeFloatTimeline?.reverse();
       }
+      if (wrapper === keyboardTile) return;
 
       pendingWrapper = wrapper;
       pendingTimer = setTimeout(() => {
@@ -505,17 +627,24 @@ allImages.forEach((img, i) => {
         pendingWrapper = null;
         triggerFloat(wrapper);
       }, FLOAT_HOVER_DELAY_MS);
+    }
+
+    container.addEventListener('pointerover', (e: PointerEvent) => {
+      if (!waitForPointerMove && !keyboardTile) hover(e);
+    }, { signal });
+
+    container.addEventListener('pointermove', (e: PointerEvent) => {
+      // Layout, focus scrolling and dialog close can change the hit target under a stationary pointer.
+      if (!(waitForPointerMove || keyboardTile) || !e.isTrusted || previewOpen || e.pointerType === 'touch') return;
+      waitForPointerMove = false;
+      hover(e);
     }, { signal });
 
     // ── Desktop: pointer leaves the container ──
     container.addEventListener('pointerleave', (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
 
-      if (pendingTimer) {
-        clearTimeout(pendingTimer);
-        pendingTimer = null;
-      }
-      pendingWrapper = null;
+      cancelPendingFloat();
 
       if (activeFloatWrapper) {
         activeFloatTimeline?.reverse();
@@ -535,11 +664,7 @@ allImages.forEach((img, i) => {
 
         if (leavingWrapper) {
           // Cancel pending float if we left the pending wrapper
-          if (pendingTimer && leavingWrapper === pendingWrapper) {
-            clearTimeout(pendingTimer);
-            pendingTimer = null;
-            pendingWrapper = null;
-          }
+          if (leavingWrapper === pendingWrapper) cancelPendingFloat();
 
           // Reverse active float if we left the active wrapper
           if (activeFloatWrapper && leavingWrapper === activeFloatWrapper) {
@@ -550,272 +675,187 @@ allImages.forEach((img, i) => {
     }, { signal });
   }
 
-  /**
-   * Redistribute images into currently visible columns.
-   * Moves actual DOM nodes so Astro's optimized <img> elements are preserved.
-   */
-  function redistributeColumns(
-    allColumns: HTMLElement[],
-    visibleCount: number,
-    allImageWrappers: HTMLElement[]
-  ): void {
-    // Clear all original and duplicate sets first
-    allColumns.forEach((col) => {
-      const orig = col.querySelector('.gallery-set-original');
-      if (orig) orig.innerHTML = '';
-      const dupe = col.querySelector('.gallery-set-duplicate');
-      if (dupe) dupe.innerHTML = '';
+  function stopLoop(): void {
+    cancelActiveFloat();
+    loopObserver?.disconnect();
+    loopObserver = null;
+    loopRamp?.kill();
+    loopRamp = null;
+    activeTweens.forEach((tween) => {
+      tween.kill();
+      gsap.set(tween.targets(), { clearProps: 'transform' });
     });
+    activeTweens = [];
+    loopLayout?.classList.remove('is-looping');
+    loopLayout?.style.removeProperty('--gallery-loop-height');
+    loopLayout?.querySelectorAll('.gallery-set-duplicate').forEach((set) => set.replaceChildren());
+    loopLayout = null;
+  }
 
-    // Round-robin distribute original image wrappers to currently visible columns
-    const visibleOriginals = allColumns
-      .slice(0, visibleCount)
-      .map((col) => col.querySelector('.gallery-set-original')!);
+  function startLoop(container: HTMLElement, phases: number[]): void {
+    loopLayout = container;
+    const columns = Array.from(container.querySelectorAll<HTMLElement>('.gallery-column:not(.is-hidden)'));
+    const originals = columns.map((col) => col.querySelector<HTMLElement>('.gallery-set-original')!);
 
-    allImageWrappers.forEach((wrapper, i) => {
-      const targetOriginal = visibleOriginals[i % visibleCount];
-      if (targetOriginal) {
-        targetOriginal.appendChild(wrapper);
-      }
-    });
-
-    // Rebuild the duplicate set in each visible column
-    allColumns.slice(0, visibleCount).forEach((col) => {
-      const orig = col.querySelector('.gallery-set-original') as HTMLElement;
-      const dupe = col.querySelector('.gallery-set-duplicate') as HTMLElement;
-      if (!orig || !dupe) return;
-
-      // Clone the current original images as new duplicates
-      const originals = Array.from(orig.querySelectorAll('.gallery-image-wrapper'));
-      originals.forEach((origWrapper) => {
-        const clone = origWrapper.cloneNode(true) as HTMLElement;
+    columns.forEach((col, i) => {
+      const duplicates = Array.from(originals[i].children, (tile) => {
+        // Copy the presentation, not the native button. The duplicate is still a pointer hit target.
+        const clone = document.createElement('div');
+        for (const { name, value } of tile.attributes) {
+          if (name === 'class' || name === 'style' || name.startsWith('data-')) clone.setAttribute(name, value);
+        }
         clone.setAttribute('aria-hidden', 'true');
-        // Clear alt on cloned images
+        clone.append(...Array.from(tile.childNodes, (child) => child.cloneNode(true)));
         const img = clone.querySelector('img');
         if (img) img.alt = '';
-        dupe.appendChild(clone);
+        return clone;
       });
+      col.querySelector('.gallery-set-duplicate')?.replaceChildren(...duplicates);
     });
 
-    // Toggle visibility
-    allColumns.forEach((col, i) => {
-      col.classList.toggle('is-hidden', i >= visibleCount);
-    });
+    function syncGeometry(): void {
+      const heights = originals.map((original) => original.getBoundingClientRect().height);
+      const minHeight = Math.min(...heights);
+      if (!(minHeight > 0) || !Number.isFinite(minHeight)) return;
+      const height = `${minHeight}px`;
+      if (container.style.getPropertyValue('--gallery-loop-height') !== height) {
+        container.style.setProperty('--gallery-loop-height', height);
+      }
+
+      columns.forEach((col, i) => {
+        const duration = heights[i] / Number(col.dataset.colSpeed);
+        const tween = activeTweens[i];
+        if (tween) {
+          // Match the new geometry without restarting the loop or changing its speed multiplier.
+          if (Math.abs(tween.duration() - duration) > 0.001) {
+            const phase = tween.progress();
+            tween.duration(duration).totalTime(phase * duration, true);
+          }
+          return;
+        }
+
+        const down = col.dataset.colDirection === 'down';
+        activeTweens[i] = gsap.fromTo(
+          col.querySelector('.gallery-column-inner'),
+          { yPercent: down ? -50 : 0 },
+          { yPercent: down ? 0 : -50, duration, ease: 'none', repeat: -1, paused: true },
+        ).progress(phases[i] ?? 0, true).timeScale(previewOpen || keyboardTile ? 0 : 1).paused(false);
+      });
+      container.classList.add('is-looping');
+      revealFocusedTile(container);
+    }
+
+    syncGeometry();
+    loopObserver = new ResizeObserver(syncGeometry);
+    originals.forEach((original) => loopObserver?.observe(original));
+    const scroller = container.closest('.scroll-container');
+    if (scroller) loopObserver.observe(scroller);
   }
 
-  /**
-   * Update columns' style height based on their original set height.
-   * Equalizes the height of all visible columns to the height of the shortest one.
-   */
-  function updateColumnHeights(allColumns: HTMLElement[]): void {
-    let minHeight = Infinity;
+  function initGallery(): void {
+    const element = document.getElementById('gallery-container');
+    const arrange = (window as Window & {
+      __arrangeGalleryColumns?: (container: HTMLElement, count: number) => void;
+    }).__arrangeGalleryColumns;
+    if (!element || !arrange || disposeGallery) return;
 
-    // Find the minimum height among all visible original sets
-    allColumns.forEach((col) => {
-      if (col.classList.contains('is-hidden')) return;
-      const originalSet = col.querySelector('.gallery-set-original') as HTMLElement;
-      if (originalSet && originalSet.offsetHeight > 0) {
-        minHeight = Math.min(minHeight, originalSet.offsetHeight);
+    const container = element;
+    const arrangeColumns = arrange;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let hoverController: AbortController | null = null;
+    previewOpen = Boolean(document.querySelector('#gallery-preview[open]'));
+    waitForPointerMove = previewOpen;
+
+    function focusedOriginal(): HTMLButtonElement | null {
+      const tile = document.activeElement;
+      return tile instanceof HTMLButtonElement && container.contains(tile) &&
+        tile.matches('.gallery-set-original > .gallery-image-wrapper') ? tile : null;
+    }
+
+    function syncKeyboardFocus(reveal: boolean): void {
+      const tile = focusedOriginal();
+      keyboardTile = tile?.matches(':focus-visible') ? tile : null;
+      if (keyboardTile) {
+        cancelActiveFloat();
+        setLoopSpeed(0, true);
+      } else if (!activeFloatWrapper) {
+        setLoopSpeed(1);
       }
-    });
+      if (reveal && tile) revealKeyboardTile(container, tile);
+    }
 
-    // Apply the minimum height to all visible columns
-    allColumns.forEach((col) => {
-      if (col.classList.contains('is-hidden')) {
-        col.style.height = '';
+    function syncLayout(): void {
+      const count = GALLERY_COLUMNS_BY_TIER[getViewportTier(window.innerWidth).id];
+      const needsLayout = container.dataset.columnCount !== String(count);
+      const needsLoop = !motion.matches;
+      if (!needsLayout && needsLoop === Boolean(loopLayout)) {
+        // The loop's ResizeObserver handles this after recalculating its clipping geometry.
+        if (!needsLoop) revealFocusedTile(container);
         return;
       }
-      if (minHeight !== Infinity) {
-        col.style.height = `${minHeight}px`;
+
+      const focusedTile = keyboardTile === document.activeElement ? keyboardTile : null;
+      const phases = activeTweens.map((tween) => tween.progress());
+      hoverController?.abort();
+      hoverController = null;
+      stopLoop();
+      if (needsLayout) arrangeColumns(container, count);
+      // Moving the original to another column can dispatch focusout before we refocus it.
+      if (focusedTile) keyboardTile = focusedTile;
+      if (needsLoop) {
+        startLoop(container, phases);
+        hoverController = new AbortController();
+        attachFloatListeners(container, hoverController.signal);
       }
-    });
-  }
-
-  /**
-   * Create GSAP infinite loop tweens for each visible column.
-   */
-  function createLoopTweens(allColumns: HTMLElement[]): void {
-    // Kill any existing tweens
-    activeTweens.forEach((t) => t.kill());
-    activeTweens = [];
-
-    // Find the minimum original set height among all visible columns
-    let minHeight = Infinity;
-    allColumns.forEach((col) => {
-      if (col.classList.contains('is-hidden')) return;
-      const originalSet = col.querySelector('.gallery-set-original') as HTMLElement;
-      if (originalSet && originalSet.offsetHeight > 0) {
-        minHeight = Math.min(minHeight, originalSet.offsetHeight);
+      if (focusedTile && focusedTile !== document.activeElement) {
+        focusedTile.focus({ preventScroll: true });
+      } else if (!needsLoop) {
+        revealFocusedTile(container);
       }
-    });
+    }
 
-    allColumns.forEach((col) => {
-      if (col.classList.contains('is-hidden')) return;
-
-      const inner = col.querySelector('.gallery-column-inner') as HTMLElement;
-      const originalSet = col.querySelector('.gallery-set-original') as HTMLElement;
-      if (!inner || !originalSet) return;
-
-      const direction = col.dataset.colDirection;
-      const baseSpeed = parseFloat(col.dataset.colSpeed || '30');
-
-      // Scale duration based on this column's height vs the min height (shortest column)
-      let duration = baseSpeed;
-      if (minHeight !== Infinity && minHeight > 0) {
-        duration = baseSpeed * (originalSet.offsetHeight / minHeight);
-      }
-
-      if (direction === 'up') {
-        // Scroll up: translate from 0% to -50%
-        const tween = gsap.to(inner, {
-          yPercent: -50,
-          duration: duration,
-          ease: 'none',
-          repeat: -1,
-        });
-        activeTweens.push(tween);
+    // Tab can reach the server-rendered buttons while the gallery module is still loading.
+    if (!previewOpen) syncKeyboardFocus(false);
+    syncLayout();
+    window.addEventListener('resize', syncLayout, { signal });
+    motion.addEventListener('change', syncLayout, { signal });
+    container.addEventListener('focusin', () => {
+      if (!previewOpen && focusedOriginal()?.matches(':focus-visible')) syncKeyboardFocus(true);
+    }, { signal });
+    container.addEventListener('focusout', (event) => {
+      // Keep the opener in view as focus moves into and back out of the dialog.
+      if (previewOpen || event.target !== keyboardTile) return;
+      keyboardTile = null;
+      if (!activeFloatWrapper) setLoopSpeed(1);
+    }, { signal });
+    document.addEventListener('gallery:preview-opening', () => {
+      previewOpen = true;
+      // Closing a native dialog can hit-test the stationary pointer over a tile again.
+      waitForPointerMove = true;
+      setLoopSpeed(0, true);
+      cancelActiveFloat();
+    }, { signal });
+    document.addEventListener('gallery:preview-closed', (event) => {
+      previewOpen = false;
+      if (event instanceof CustomEvent && event.detail?.keyboardOpener === true) {
+        // Forward may open the preview while a different tile has focus.
+        syncKeyboardFocus(true);
       } else {
-        // Scroll down: translate from -50% to 0%
-        const tween = gsap.fromTo(
-          inner,
-          { yPercent: -50 },
-          {
-            yPercent: 0,
-            duration: duration,
-            ease: 'none',
-            repeat: -1,
-          }
-        );
-        activeTweens.push(tween);
+        // Keys used within a pointer-opened dialog can make its return target :focus-visible.
+        // Preserve the pointer close's exact scroll position and resume the loop as before.
+        keyboardTile = null;
+        setLoopSpeed(1);
       }
-    });
-  }
+    }, { signal });
 
-  /**
-   * Clean up all gallery resources (tweens, timers, event listeners).
-   */
-  function cleanupGallery(): void {
-    // Reset any active float effect first
-    forceResetActiveFloat();
-
-    // Kill all loop tweens
-    activeTweens.forEach((t) => t.kill());
-    activeTweens = [];
-
-    // Clear debounce timers
-    if (resizeTimer) {
-      clearTimeout(resizeTimer);
-      resizeTimer = null;
-    }
-    if (imageLoadTimer) {
-      clearTimeout(imageLoadTimer);
-      imageLoadTimer = null;
-    }
-
-    // Abort all event listeners (resize + hover + float)
-    if (cleanupController) {
-      cleanupController.abort();
-      cleanupController = null;
-    }
-  }
-
-  /**
-   * Main initialization — called on every page load.
-   */
-  function initGallery(): void {
-    const container = document.getElementById('gallery-container');
-    if (!container) return;
-
-    const allColumns = Array.from(
-      container.querySelectorAll('.gallery-column')
-    ) as HTMLElement[];
-    if (allColumns.length === 0) return;
-
-    // Clean up any previous instance (e.g., from a prior page-load)
-    cleanupGallery();
-
-    // Create a new AbortController for this gallery instance
-    cleanupController = new AbortController();
-    const { signal } = cleanupController;
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (!reducedMotion) {
-      // Collect and sort all original image wrappers before redistributing
-      const allImageWrappers = allColumns.flatMap((col) =>
-        Array.from(col.querySelectorAll('.gallery-set-original > .gallery-image-wrapper'))
-      ) as HTMLElement[];
-
-      allImageWrappers.sort((a, b) => {
-        const idxA = parseInt(a.dataset.originalIndex || '0', 10);
-        const idxB = parseInt(b.dataset.originalIndex || '0', 10);
-        return idxA - idxB;
-      });
-
-      const visibleCount = getColumnCount();
-      redistributeColumns(allColumns, visibleCount, allImageWrappers);
-      updateColumnHeights(allColumns);
-      createLoopTweens(allColumns);
-      attachFloatListeners(container, signal);
-
-      // Watch for image loads to recompute heights as they stream in
-      const images = container.querySelectorAll('.gallery-set-original img') as NodeListOf<HTMLImageElement>;
-
-      function triggerHeightRecalc() {
-        if (imageLoadTimer) clearTimeout(imageLoadTimer);
-        imageLoadTimer = setTimeout(() => {
-          updateColumnHeights(allColumns);
-          createLoopTweens(allColumns);
-        }, 50);
-      }
-
-      images.forEach((img) => {
-        if (!img.complete) {
-          img.addEventListener('load', triggerHeightRecalc, { signal, once: true });
-          img.addEventListener('error', triggerHeightRecalc, { signal, once: true });
-        }
-      });
-
-      // Handle resize — uses signal so it's auto-removed on cleanup
-      window.addEventListener('resize', () => {
-        if (resizeTimer) clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-          // Reset any active float before rebuilding layout
-          forceResetActiveFloat();
-
-          const newCount = getColumnCount();
-          // Kill old tweens
-          activeTweens.forEach((t) => t.kill());
-          activeTweens = [];
-          // Reset column transforms & height styles
-          allColumns.forEach((col) => {
-            col.style.height = '';
-            const inner = col.querySelector('.gallery-column-inner') as HTMLElement;
-            if (inner) gsap.set(inner, { clearProps: 'all' });
-          });
-          redistributeColumns(allColumns, newCount, allImageWrappers);
-          updateColumnHeights(allColumns);
-          createLoopTweens(allColumns);
-        }, 200);
-      }, { signal });
-    }
-
-    document.addEventListener(
-      'gallery:preview-opening',
-      () => {
-        // Resume-free float cancel, then pause FIRST (synchronously).
-        cancelActiveFloat();
-        pauseGallery();
-      },
-      { signal }
-    );
-
-    // ── Preview: resume the loop once the preview is fully closed ──
-    document.addEventListener(
-      'gallery:preview-closed',
-      () => resumeGallery(),
-      { signal }
-    );
+    disposeGallery = () => {
+      controller.abort();
+      hoverController?.abort();
+      keyboardTile = null;
+      stopLoop();
+    };
   }
 
   // ── Astro lifecycle ───────────────────────────────
@@ -827,9 +867,8 @@ allImages.forEach((img, i) => {
   // Clean up on navigation away
   if (!(window as any).__galleryBeforeSwapAdded) {
     document.addEventListener('astro:before-swap', () => {
-      const container = document.getElementById('gallery-container');
-      if (!container) return;
-      cleanupGallery();
+      disposeGallery?.();
+      disposeGallery = null;
     });
     (window as any).__galleryBeforeSwapAdded = true;
   }

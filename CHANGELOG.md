@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 For detailed release notes, see the corresponding file in the `.changelog/` directory.
 Each version's details are stored in `.changelog/<version>.<date>.md`.
 
+- [1.14.0] - 2026-12-18: Gallery preview gestures, accessibility, and original photos #seo
+- [1.13.3] - 2026-12-17: Gallery preview arrow spacing
+- [1.13.2] - 2026-12-17: Consistent gallery animation speed
+- [1.13.1] - 2026-12-17: Gallery animation and preview stability
 - [1.13.0] - 2026-12-17: Expanded gallery and gentler scroll speeds #seo
 - [1.12.0] - 2026-12-16: Sequential gallery numbering and newest-first order #seo
 - [1.11.0] - 2026-12-15: Responsive gallery spacing and slower column speeds

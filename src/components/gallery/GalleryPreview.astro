@@ -4,20 +4,22 @@ import {
   PREVIEW_MARGIN_TOP,
   PREVIEW_MARGIN_BOTTOM,
   PREVIEW_MARGIN_INLINE,
+  PREVIEW_ARROW_MARGIN_INLINE,
   PREVIEW_COUNTER_GAP,
   PREVIEW_COUNTER_FONT_SIZE,
   PREVIEW_COUNTER_OPACITY,
-  PREVIEW_THUMB_SIZE,
+  PREVIEW_THUMB_IMAGE_RATIO,
   PREVIEW_THUMB_INSET,
   PREVIEW_THUMB_ACTIVE_SCALE,
-  PREVIEW_THUMB_SIDE_OPACITY,
+  PREVIEW_PHOTO_RADIUS,
   PREVIEW_PEEK_OPACITY,
+  PREVIEW_PEEK_FILTER,
   PREVIEW_PEEK_WIDTH_RATIO,
+  PREVIEW_PEEK_MAX_WIDTH_RATIO,
   PREVIEW_PEEK_HEIGHT_RATIO,
   PREVIEW_ARROW_GAP,
   PREVIEW_BACKDROP_BLUR,
   PREVIEW_BACKDROP_DIM,
-  PREVIEW_MAX_WIDTH,
   PREVIEW_THUMB_RES,
   PREVIEW_PEEK_RES,
 } from '../../config/gallery';
@@ -25,33 +27,34 @@ import {
 interface Props {
   images: readonly { src: ImageMetadata; alt: string }[];
   gridWidth: number;
-  focusLastViewed?: boolean;
 }
 
-const { images, gridWidth, focusLastViewed = false } = Astro.props;
+const { images, gridWidth } = Astro.props;
 const manifest = await Promise.all(images.map(async ({ src, alt }, index) => {
-  const [grid, thumb, peek, preview] = await Promise.all([
+  const [grid, thumb, peek] = await Promise.all([
     getImage({ src, width: gridWidth, format: 'webp' }),
     getImage({ src, width: PREVIEW_THUMB_RES, format: 'webp' }),
     getImage({ src, width: PREVIEW_PEEK_RES, format: 'webp' }),
-    getImage({ src, width: Math.min(src.width, PREVIEW_MAX_WIDTH), format: 'webp' }),
   ]);
-  return { index, alt, gridSrc: grid.src, thumbSrc: thumb.src, peekSrc: peek.src, previewSrc: preview.src };
+  return { index, alt, width: src.width, height: src.height, gridSrc: grid.src, thumbSrc: thumb.src, peekSrc: peek.src, originalSrc: src.src };
 }));
 
 const styleVars = [
   `--gp-margin-top: ${PREVIEW_MARGIN_TOP}`,
   `--gp-margin-bottom: ${PREVIEW_MARGIN_BOTTOM}`,
   `--gp-margin-inline: ${PREVIEW_MARGIN_INLINE}`,
+  `--gp-arrow-margin-inline: ${PREVIEW_ARROW_MARGIN_INLINE}`,
   `--gp-counter-gap: ${PREVIEW_COUNTER_GAP}`,
   `--gp-counter-font-size: ${PREVIEW_COUNTER_FONT_SIZE}`,
   `--gp-counter-opacity: ${PREVIEW_COUNTER_OPACITY}`,
-  `--gp-thumb-size: ${PREVIEW_THUMB_SIZE}`,
+  `--gp-thumb-image-ratio: ${PREVIEW_THUMB_IMAGE_RATIO}`,
   `--gp-thumb-inset: ${PREVIEW_THUMB_INSET}`,
   `--gp-thumb-active-scale: ${PREVIEW_THUMB_ACTIVE_SCALE}`,
-  `--gp-thumb-side-opacity: ${PREVIEW_THUMB_SIDE_OPACITY}`,
+  `--gp-photo-radius: ${PREVIEW_PHOTO_RADIUS}px`,
   `--gp-peek-opacity: ${PREVIEW_PEEK_OPACITY}`,
+  `--gp-peek-filter: ${PREVIEW_PEEK_FILTER}`,
   `--gp-peek-width-ratio: ${PREVIEW_PEEK_WIDTH_RATIO}`,
+  `--gp-peek-max-width-ratio: ${PREVIEW_PEEK_MAX_WIDTH_RATIO}`,
   `--gp-peek-height-ratio: ${PREVIEW_PEEK_HEIGHT_RATIO}`,
   `--gp-arrow-gap: ${PREVIEW_ARROW_GAP}`,
   `--gp-backdrop-blur: ${PREVIEW_BACKDROP_BLUR}`,
@@ -63,41 +66,44 @@ const styleVars = [
   id="gallery-preview"
   class="gallery-preview"
   aria-label="Podgląd galerii"
-  data-focus-last-viewed={focusLastViewed ? '' : undefined}
   style={styleVars}
 >
   <script type="application/json" id="gallery-manifest" set:html={JSON.stringify(manifest).replace(/</g, '\\u003c')} is:inline></script>
-  <button type="button" class="gp-close" aria-label="Zamknij podgląd">
-    <span aria-hidden="true">&#10005;</span>
-  </button>
-
-  <div class="gp-stage">
-    <button type="button" class="gp-arrow gp-arrow-prev" aria-label="Poprzednie zdjęcie">
-      <span aria-hidden="true">&#8249;</span>
+  <div class="gp-content">
+    <button type="button" class="gp-close" aria-label="Zamknij podgląd">
+      <span aria-hidden="true">&#10005;</span>
     </button>
 
-    <div class="gp-hero-stack">
-      <div class="gp-hero-frame">
-        <img class="gp-peek gp-peek-prev" alt="" aria-hidden="true" draggable="false" />
-        <img class="gp-hero" alt="" tabindex="0" draggable="false" />
-        <img class="gp-peek gp-peek-next" alt="" aria-hidden="true" draggable="false" />
-        <div class="gp-strip">
-          <button type="button" class="gp-thumb" data-slot="-2" aria-hidden="true" tabindex="-1"><img alt="" draggable="false" /></button>
-          <button type="button" class="gp-thumb" data-slot="-1" aria-hidden="true" tabindex="-1"><img alt="" draggable="false" /></button>
-          <button type="button" class="gp-thumb gp-thumb-center" data-slot="0"><img alt="" draggable="false" /></button>
-          <button type="button" class="gp-thumb" data-slot="1" aria-hidden="true" tabindex="-1"><img alt="" draggable="false" /></button>
-          <button type="button" class="gp-thumb" data-slot="2" aria-hidden="true" tabindex="-1"><img alt="" draggable="false" /></button>
+    <div class="gp-stage">
+      <div class="gp-peek-fit" aria-hidden="true"></div>
+      <button type="button" class="gp-arrow gp-arrow-prev" aria-label="Poprzednie zdjęcie">
+        <span aria-hidden="true">&#8249;</span>
+      </button>
+
+      <div class="gp-hero-stack">
+        <div class="gp-photos"></div>
+        <div class="gp-caption-slot">
+          <p class="gp-caption" aria-hidden="true"></p>
+        </div>
+        <div class="gp-hero-frame">
+          <div class="gp-strip">
+            <button type="button" class="gp-thumb" data-slot="-2" aria-hidden="true" tabindex="-1"><img alt="" draggable="false" /></button>
+            <button type="button" class="gp-thumb" data-slot="-1" aria-hidden="true" tabindex="-1"><img alt="" draggable="false" /></button>
+            <button type="button" class="gp-thumb gp-thumb-center" data-slot="0"><img alt="" draggable="false" /></button>
+            <button type="button" class="gp-thumb" data-slot="1" aria-hidden="true" tabindex="-1"><img alt="" draggable="false" /></button>
+            <button type="button" class="gp-thumb" data-slot="2" aria-hidden="true" tabindex="-1"><img alt="" draggable="false" /></button>
+          </div>
+        </div>
+        <div class="gp-counter">
+          <span class="gp-counter-fraction" aria-hidden="true"></span>
+          <span class="gp-counter-sr" aria-live="polite"></span>
         </div>
       </div>
-      <div class="gp-counter">
-        <span class="gp-counter-fraction" aria-hidden="true"></span>
-        <span class="gp-counter-sr" aria-live="polite"></span>
-      </div>
-    </div>
 
-    <button type="button" class="gp-arrow gp-arrow-next" aria-label="Następne zdjęcie">
-      <span aria-hidden="true">&#8250;</span>
-    </button>
+      <button type="button" class="gp-arrow gp-arrow-next" aria-label="Następne zdjęcie">
+        <span aria-hidden="true">&#8250;</span>
+      </button>
+    </div>
   </div>
 </dialog>
 
@@ -138,26 +144,52 @@ const styleVars = [
   }
 
   .gallery-preview[open] {
-    display: flex;
-    flex-direction: column;
     --gp-top-inset: max(var(--gp-margin-top), env(safe-area-inset-top));
     --gp-bottom-inset: max(var(--gp-margin-bottom), env(safe-area-inset-bottom));
-    --gp-inline-inset: max(var(--gp-margin-inline), env(safe-area-inset-left), env(safe-area-inset-right));
+    --gp-left-inset: max(var(--gp-margin-inline), env(safe-area-inset-left));
+    --gp-right-inset: max(var(--gp-margin-inline), env(safe-area-inset-right));
+    --gp-inline-inset: max(var(--gp-left-inset), var(--gp-right-inset));
+    --gp-close-size: 2.75rem;
+    --gp-close-right: max(1.25rem, env(safe-area-inset-right));
+    --gp-caption-line-height: 1.25rem;
+    --gp-caption-block-size: calc(3 * var(--gp-caption-line-height));
+    --gp-caption-gap: 0.5rem;
+    --gp-caption-inset: var(--gp-inline-inset);
+    /* On phones, give the caption its own row instead of reserving inline space for Close. */
+    --gp-caption-close-clearance: calc(var(--gp-close-size) + var(--gp-caption-gap));
+    --gp-caption-band: calc(var(--gp-caption-close-clearance) + var(--gp-caption-block-size) + var(--gp-caption-gap));
     --gp-counter-block-size: calc(var(--gp-counter-font-size) * 1.4);
+    --gp-counter-band: calc(var(--gp-counter-block-size) + var(--gp-counter-gap));
+    --gp-vertical-band: max(var(--gp-caption-band), var(--gp-counter-band));
+  }
+
+  .gp-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     padding-top: var(--gp-top-inset);
     padding-bottom: var(--gp-bottom-inset);
-    padding-inline:
-      max(var(--gp-margin-inline), env(safe-area-inset-left))
-      max(var(--gp-margin-inline), env(safe-area-inset-right));
+    padding-left: var(--gp-left-inset);
+    padding-right: var(--gp-right-inset);
+  }
+
+  @media (--from-tablet) {
+    .gallery-preview[open] {
+      --gp-caption-block-size: calc(2 * var(--gp-caption-line-height));
+      --gp-caption-max-width: 32rem;
+      --gp-caption-inset: max(var(--gp-inline-inset), var(--gp-close-right) + var(--gp-close-size) + var(--gp-caption-gap));
+      --gp-caption-close-clearance: 0px;
+    }
   }
 
   .gp-close {
     position: absolute;
     top: var(--gp-top-inset);
-    right: 1.25rem;
+    right: var(--gp-close-right);
     z-index: 4;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: var(--gp-close-size);
+    height: var(--gp-close-size);
     display: grid;
     place-items: center;
     border: none;
@@ -181,46 +213,94 @@ const styleVars = [
     /* Fallbacks until the ResizeObserver writes real frame geometry. */
     --gp-frame-left: 0px;
     --gp-frame-right: 0px;
+    --gp-frame-top: 0px;
     --gp-frame-width: 0px;
     --gp-frame-height: 0px;
-    --gp-peek-w: calc(var(--gp-frame-width) * var(--gp-peek-width-ratio));
     --gp-arrow-size: 2.75rem;
+    --gp-arrow-left-limit: calc(max(var(--gp-arrow-margin-inline), env(safe-area-inset-left)) - var(--gp-left-inset));
+    --gp-arrow-right-limit: calc(max(var(--gp-arrow-margin-inline), env(safe-area-inset-right)) - var(--gp-right-inset));
+    --gp-hero-max-height: calc(
+      100dvh
+      - var(--gp-top-inset)
+      - var(--gp-bottom-inset)
+      - 2 * var(--gp-vertical-band)
+    );
+    --gp-fixed-peek-inset: calc((100% - var(--gp-peek-total-width)) / 2);
+    --gp-fixed-peek-w: calc((var(--gp-peek-total-width) - var(--gp-frame-width)) / 2);
+    --gp-fixed-peek-clip: inset(0 var(--gp-fixed-peek-inset));
+    --gp-peek-w: var(--gp-fixed-peek-w, clamp(
+      calc(var(--gp-frame-width) * var(--gp-peek-width-ratio)),
+      calc(
+        min(var(--gp-frame-left) - var(--gp-arrow-left-limit), var(--gp-frame-right) - var(--gp-arrow-right-limit))
+        - var(--gp-arrow-size) - var(--gp-arrow-gap)
+      ),
+      calc(var(--gp-frame-width) * var(--gp-peek-max-width-ratio))
+    ));
+  }
+
+  /* Resolve the space for a centered span using the same CSS limits as the frame and arrows. */
+  .gp-peek-fit {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: calc(100% - 2 * (
+      max(var(--gp-arrow-left-limit), var(--gp-arrow-right-limit))
+      + var(--gp-arrow-size) + var(--gp-arrow-gap)
+    ));
+    height: var(--gp-hero-max-height);
+    visibility: hidden;
   }
 
   .gp-hero-stack {
     display: flex;
     flex-direction: column;
     align-items: center;
-    /* Balance the counter below the image so the image itself is centered. */
-    padding-top: calc(var(--gp-counter-gap) + var(--gp-counter-block-size));
+    /* Balance both caption and counter so the photo stays centered. */
+    padding-block: calc(var(--gp-vertical-band) - var(--gp-caption-band))
+      calc(var(--gp-vertical-band) - var(--gp-counter-band));
     max-width: 100%;
     min-width: 0;
     max-height: 100%;
   }
 
-  .gp-hero-frame {
-    position: relative;
-    width: fit-content;
-    max-width: 100%;
+  .gp-caption-slot {
+    width: calc(100dvw - 2 * var(--gp-caption-inset));
+    max-width: var(--gp-caption-max-width, none);
+    height: var(--gp-caption-block-size);
+    margin: var(--gp-caption-close-clearance) 0 var(--gp-caption-gap);
+    flex: none;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    place-items: end center;
+    pointer-events: none;
+    z-index: 3;
   }
 
-  .gp-hero {
-    display: block;
-    max-width: 100%;
-    max-height: calc(
-      100dvh
-      - var(--gp-top-inset)
-      - var(--gp-bottom-inset)
-      - 2 * (var(--gp-counter-gap) + var(--gp-counter-block-size))
-    );
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    position: relative;
-    z-index: 2;
-    user-select: none;
+  .gp-caption {
+    max-height: 100%;
+    min-width: 0;
+    margin: 0;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    text-align: center;
+    color: var(--color-on-surface);
+    font: 600 0.9375rem / var(--gp-caption-line-height) var(--font-family-body);
+    pointer-events: auto;
   }
-  .gp-hero:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
+
+  .gp-hero-frame {
+    width: min(
+      var(--gp-image-width, 100vw),
+      calc(100dvw - 2 * var(--gp-inline-inset)),
+      calc(var(--gp-hero-max-height) * var(--gp-image-ratio, 1))
+    );
+    aspect-ratio: var(--gp-image-ratio, 1);
+    position: relative;
+    max-width: 100%;
+    border-radius: var(--gp-photo-radius);
+  }
+  .gp-stage:not(:has(:global(.gp-hero:not([hidden])))) .gp-hero-frame {
+    background: var(--color-surface-container-low);
+  }
 
   .gp-counter {
     margin-top: var(--gp-counter-gap);
@@ -246,30 +326,73 @@ const styleVars = [
     border: 0;
   }
 
-  .gp-peek {
+  .gp-photos {
     position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: calc(var(--gp-peek-width-ratio) * 100%);
-    height: calc(var(--gp-peek-height-ratio) * 100%);
-    object-fit: cover;
-    object-position: center;
-    opacity: var(--gp-peek-opacity);
-    z-index: 1;
-    cursor: pointer;
-    user-select: none;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    clip-path: var(--gp-fixed-peek-clip, none);
   }
-  .gp-peek-prev { right: 100%; border-radius: 8px 0 0 8px; }
-  .gp-peek-next { left: 100%; border-radius: 0 8px 8px 0; }
-  .gp-peek.is-hidden { display: none; }
+  .gp-photos :global(.gp-photo) {
+    position: absolute;
+    left: var(--gp-frame-left);
+    top: var(--gp-frame-top);
+    width: var(--gp-frame-width);
+    height: var(--gp-frame-height);
+    max-width: none;
+    object-fit: contain;
+    user-select: none;
+    pointer-events: auto;
+  }
+  .gp-photos :global(.gp-hero) {
+    border-radius: var(--gp-photo-radius);
+    touch-action: pan-y pinch-zoom;
+    cursor: grab;
+  }
+  .gp-photos :global(.gp-hero:active) { cursor: grabbing; }
+  .gp-photos :global(.gp-hero:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 4px; }
+  .gp-photos :global(.gp-peek) {
+    top: calc(var(--gp-frame-top) + var(--gp-frame-height) * (1 - var(--gp-peek-height-ratio)) / 2);
+    width: var(--gp-peek-w);
+    height: calc(var(--gp-frame-height) * var(--gp-peek-height-ratio));
+    object-fit: cover;
+    opacity: var(--gp-peek-opacity);
+    filter: var(--gp-peek-filter);
+    cursor: pointer;
+  }
+  .gp-photos :global(.gp-peek-prev) {
+    left: calc(var(--gp-frame-left) - var(--gp-peek-w));
+    border-radius: var(--gp-photo-radius) 0 0 var(--gp-photo-radius);
+  }
+  .gp-photos :global(.gp-peek-next) {
+    left: calc(var(--gp-frame-left) + var(--gp-frame-width));
+    border-radius: 0 var(--gp-photo-radius) var(--gp-photo-radius) 0;
+  }
+  .gp-photos :global(.gp-photo.is-moving),
+  .gp-photos :global(.gp-photo.is-replacement),
+  .gp-photos :global(.gp-photo.is-following) {
+    left: 0;
+    top: 0;
+    border-radius: 0;
+  }
+  .gp-photos :global(.gp-photo.is-moving) {
+    object-fit: contain;
+    clip-path: inset(0 var(--gp-swap-inset, 0%) round
+      var(--gp-swap-left-radius, 0px) var(--gp-swap-right-radius, 0px)
+      var(--gp-swap-right-radius, 0px) var(--gp-swap-left-radius, 0px));
+  }
+  .gp-photos :global(.gp-photo.is-outgoing) { z-index: 1; }
+  .gp-photos :global(.gp-photo.is-incoming) { z-index: 2; }
+  .gp-photos :global(.gp-photo.is-replacement) { object-fit: cover; transform-origin: top left; }
+  .gp-photos :global(.gp-photo[hidden]) { display: none; }
 
   .gp-arrow {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
     z-index: 3;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: var(--gp-arrow-size);
+    height: var(--gp-arrow-size);
     display: grid;
     place-items: center;
     border: none;
@@ -278,19 +401,30 @@ const styleVars = [
     color: var(--color-on-surface);
     font-size: 1.5rem;
     cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
     transition: background-color 0.2s ease, opacity 0.2s ease;
   }
-  .gp-arrow:enabled:hover { background: var(--color-surface-container-high); }
+  .gp-arrow:enabled:not([aria-disabled="true"]):hover { background: var(--color-surface-container-high); }
   .gp-arrow:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  /* Arrow offsets are stage-relative; subtract the dialog padding to reach the viewport inset. */
   .gp-arrow-prev {
-    left: max(0px, calc(var(--gp-frame-left) - var(--gp-peek-w) - var(--gp-arrow-gap) - var(--gp-arrow-size)));
+    left: max(
+      var(--gp-arrow-left-limit),
+      calc(var(--gp-fixed-peek-inset, var(--gp-frame-left) - var(--gp-peek-w)) - var(--gp-arrow-gap) - var(--gp-arrow-size))
+    );
   }
   .gp-arrow-next {
-    right: max(0px, calc(var(--gp-frame-right) - var(--gp-peek-w) - var(--gp-arrow-gap) - var(--gp-arrow-size)));
+    right: max(
+      var(--gp-arrow-right-limit),
+      calc(var(--gp-fixed-peek-inset, var(--gp-frame-right) - var(--gp-peek-w)) - var(--gp-arrow-gap) - var(--gp-arrow-size))
+    );
   }
   .gp-arrow:disabled { opacity: 0.25; cursor: default; }
 
   .gp-strip {
+    --gp-thumb-button-size: 44px;
+    --gp-thumb-image-size: calc(var(--gp-thumb-button-size) * var(--gp-thumb-image-ratio));
     position: absolute;
     left: 50%;
     bottom: var(--gp-thumb-inset);
@@ -302,35 +436,42 @@ const styleVars = [
     gap: 0.5rem;
   }
 
+  @media (--from-tablet) {
+    .gp-strip { --gp-thumb-button-size: 64px; }
+  }
+
   .gp-thumb {
     flex: 0 0 auto;
-    min-width: 44px;
-    min-height: 44px;
+    min-width: var(--gp-thumb-button-size);
+    min-height: var(--gp-thumb-button-size);
     display: grid;
     place-items: center;
     padding: 0;
     border: none;
     background: transparent;
     cursor: pointer;
-    opacity: var(--gp-thumb-side-opacity);
-    transition: opacity 0.2s ease;
   }
   .gp-thumb img {
-    width: var(--gp-thumb-size);
-    height: var(--gp-thumb-size);
+    width: var(--gp-thumb-image-size);
+    height: var(--gp-thumb-image-size);
     object-fit: cover;
     border-radius: 6px;
     display: block;
     background: var(--color-surface-container-low);
-    transition: transform 0.2s ease;
   }
-  .gp-thumb-center { opacity: 1; }
-  .gp-thumb-center img { transform: scale(var(--gp-thumb-active-scale)); }
+  .gp-thumb-center img {
+    box-sizing: border-box;
+    width: calc(var(--gp-thumb-image-size) * var(--gp-thumb-active-scale));
+    height: calc(var(--gp-thumb-image-size) * var(--gp-thumb-active-scale));
+    border: 2px solid var(--color-primary);
+  }
   .gp-thumb.is-empty { visibility: hidden; pointer-events: none; }
   .gp-thumb:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  .gp-arrow[aria-disabled="true"], .gp-thumb[aria-disabled="true"], .is-navigating :global(.gp-peek) { cursor: default; }
+  .is-navigating .gp-photos :global(.gp-hero) { cursor: default; }
 
   @media (prefers-reduced-motion: reduce) {
-    .gp-close, .gp-arrow, .gp-thumb, .gp-thumb img { transition: none; }
+    .gp-close, .gp-arrow { transition: none; }
   }
 </style>
 
@@ -338,20 +479,51 @@ const styleVars = [
   import gsap from 'gsap';
   import {
     PREVIEW_DISMISS_BUFFER_PX,
+    PREVIEW_FIXED_PEEK_ALLOWANCE_PX,
     PREVIEW_OPEN_DURATION,
     PREVIEW_OPEN_START_SCALE,
     PREVIEW_OPEN_EASE,
   } from '../../config/gallery';
+  import { createPreviewImages } from './previewImages';
+  import { createPreviewSwap } from './previewSwap';
 
-  const PREVIEW_CONTENT_SELECTOR = '.gp-hero, .gp-peek, .gp-counter, button';
+  const PREVIEW_CONTENT_SELECTOR = '.gp-photo, .gp-caption, .gp-hero-frame, .gp-counter, button';
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   type ManifestEntry = {
     index: number;
     alt: string;
+    width: number;
+    height: number;
     gridSrc: string;
     thumbSrc: string;
     peekSrc: string;
-    previewSrc: string;
+    originalSrc: string;
+  };
+
+  type PreviewEntry = {
+    href: string;
+    photo: number;
+    opener: number;
+    keyboardOpener?: true;
+  };
+
+  type HistoryState = { index?: number; galleryPreview?: PreviewEntry } | null;
+  type PhotoRole = 'hero' | 'prev' | 'next';
+  type PhotoDrag = {
+    pointerId: number;
+    x: number;
+    y: number;
+    width: number;
+    axis?: 'x' | 'y';
+    distance: number;
+    release: 'held' | 'cancelled' | 'committed';
+    frame: number;
+  };
+  type PreviewSwap = ReturnType<typeof createPreviewSwap> & {
+    index: number;
+    finish: () => void;
+    cancel: () => void;
   };
 
   const state = {
@@ -360,141 +532,527 @@ const styleVars = [
     total: 0,
     isOpen: false,
     isClosing: false,
+    isNavigating: false,
   };
 
   let dialog: HTMLDialogElement | null = null;
+  let contentEl: HTMLElement | null = null;
   let heroEl: HTMLImageElement | null = null;
+  let photosEl: HTMLElement | null = null;
+  const photos = new Map<number, HTMLImageElement>();
   let counterFractionEl: HTMLElement | null = null;
   let counterSrEl: HTMLElement | null = null;
-  let peekPrevEl: HTMLImageElement | null = null;
-  let peekNextEl: HTMLImageElement | null = null;
+  let captionEl: HTMLElement | null = null;
   let arrowPrevEl: HTMLButtonElement | null = null;
   let arrowNextEl: HTMLButtonElement | null = null;
   let thumbEls: HTMLButtonElement[] = [];
   let stageEl: HTMLElement | null = null;
+  let peekFitEl: HTMLElement | null = null;
   let heroFrameEl: HTMLElement | null = null;
   let frameObserver: ResizeObserver | null = null;
   let previewController: AbortController | null = null;
   let opener: HTMLElement | null = null;
-  let backTarget: { href: string; index: unknown } | null = null;
+  let hostHistoryIndex: number | undefined;
+  let activeEntry: PreviewEntry | null = null;
+  let scrollSnapshot: { element: HTMLElement; top: number; left: number } | null = null;
   let closeRequested = false;
   let heroSwapToken = 0;
-
-  function prefersReducedMotion(): boolean {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }
+  let transitionTween: gsap.core.Tween | null = null;
+  let opening: Promise<void> | undefined;
+  let resolveOpening: (() => void) | undefined;
+  let activeSwap: PreviewSwap | null = null;
+  let photoDrag: PhotoDrag | null = null;
+  let upgradeFrame = 0;
+  const originals = createPreviewImages(() => {
+    updateControls();
+    scheduleUpgrades();
+    schedulePhotoDrag();
+  });
 
   function entryFor(index: number): ManifestEntry | undefined {
-    return state.manifest.find((e) => e.index === index);
+    return state.manifest[index];
   }
 
-  function preload(index: number): void {
-    const entry = entryFor(index);
-    if (!entry) return;
+  function decodeFallback(src: string): Promise<string | undefined> {
     const img = new Image();
-    img.src = entry.previewSrc;
+    img.src = src;
+    return img.decode().then(() => src, () => undefined);
   }
 
-  /**
-   * Off-DOM decode of previewSrc, then in-place src swap — no flash,
-   * no spinner, no layout shift (spec §4). Race-guarded so a fast
-   * navigation cannot let a stale HQ image win.
-   */
-  async function swapHeroHQ(index: number): Promise<void> {
-    const entry = entryFor(index);
-    if (!entry || !heroEl) return;
-    const token = ++heroSwapToken;
-    const img = new Image();
-    img.src = entry.previewSrc;
-    try {
-      await img.decode();
-    } catch {
-      // decode() failure: fall back to direct src (visible pop is acceptable).
-    }
-    // Only apply if still the current image and no newer swap started.
-    if (token === heroSwapToken && state.current === index && heroEl) {
-      heroEl.src = entry.previewSrc;
+  function preloadWindow(index: number, target?: ManifestEntry): void {
+    const entries = [0, -1, 1, -2, 2, -3, 3].flatMap((offset) => {
+      const entry = entryFor(index + offset);
+      return entry ? [{ entry, offset }] : [];
+    });
+    originals.retain([...entries.map(({ entry }) => entry.originalSrc), ...(target ? [target.originalSrc] : [])]);
+    for (const { entry, offset } of entries) {
+      const priority = offset === 0 ? 'high' : Math.abs(offset) === 1 ? 'auto' : 'low';
+      void originals.load(entry.originalSrc, priority);
     }
   }
 
-  function updateFrameVars(): void {
+  // The photo and peek layout needs unscaled coordinates even during the transition.
+  function getContentScale(): number {
+    return contentEl ? Number(gsap.getProperty(contentEl, 'scaleX')) : 1;
+  }
+
+  function updateFrameVars() {
     if (!stageEl || !heroFrameEl) return;
     const stageRect = stageEl.getBoundingClientRect();
     const frameRect = heroFrameEl.getBoundingClientRect();
-    stageEl.style.setProperty('--gp-frame-left', `${frameRect.left - stageRect.left}px`);
-    stageEl.style.setProperty('--gp-frame-right', `${stageRect.right - frameRect.right}px`);
-    stageEl.style.setProperty('--gp-frame-width', `${frameRect.width}px`);
-    stageEl.style.setProperty('--gp-frame-height', `${frameRect.height}px`);
+    const scale = getContentScale();
+    const width = frameRect.width / scale;
+    const height = frameRect.height / scale;
+    const x = (frameRect.left - stageRect.left) / scale;
+    const y = (frameRect.top - stageRect.top) / scale;
+    stageEl.style.setProperty('--gp-frame-left', `${x}px`);
+    stageEl.style.setProperty('--gp-frame-right', `${(stageRect.right - frameRect.right) / scale}px`);
+    stageEl.style.setProperty('--gp-frame-top', `${y}px`);
+    stageEl.style.setProperty('--gp-frame-width', `${width}px`);
+    stageEl.style.setProperty('--gp-frame-height', `${height}px`);
+    return { x, y, width, height };
   }
 
-  /**
-   * Instantly render all chrome + hero for the given index.
-   * No animation — a plain content swap (spec §5c).
-   */
-  function render(index: number): void {
-    const entry = entryFor(index);
-    if (!entry || !heroEl) return;
+  function updatePeekLayout(): void {
+    if (!stageEl || !peekFitEl) return;
+    const rect = peekFitEl.getBoundingClientRect();
+    const scale = getContentScale();
+    const width = rect.width / scale;
+    const height = rect.height / scale;
+    const widest = state.manifest.reduce((max, photo) => {
+      const fit = Math.min(photo.width, height * photo.width / photo.height);
+      return Math.max(max, fit);
+    }, 0);
+    const total = widest + 2 * PREVIEW_FIXED_PEEK_ALLOWANCE_PX;
+    if (height > 0 && widest > 0 && total <= width) {
+      stageEl.style.setProperty('--gp-peek-total-width', `${total}px`);
+    } else {
+      stageEl.style.removeProperty('--gp-peek-total-width');
+    }
+  }
+
+  function setFrameSize(entry: ManifestEntry): void {
+    heroFrameEl?.style.setProperty('--gp-image-width', `${entry.width}px`);
+    heroFrameEl?.style.setProperty('--gp-image-ratio', String(entry.width / entry.height));
+  }
+
+  function useSource(photo: HTMLImageElement, src: string, fallback?: string): Promise<boolean> {
+    const signal = previewController?.signal;
+    if (!signal || signal.aborted) return Promise.resolve(false);
+    if (photo.getAttribute('src') !== src) photo.src = src;
+    if (photo.complete && photo.naturalWidth) photo.hidden = false;
+    // Native decode cannot be aborted. Drop the node and make its continuation inert.
+    let pending: HTMLImageElement | null = photo;
+    const release = () => { pending = null; };
+    signal.addEventListener('abort', release, { once: true });
+    return photo.decode().then(() => {
+      if (!pending?.isConnected || pending.getAttribute('src') !== src) return false;
+      pending.hidden = false;
+      schedulePhotoDrag();
+      return true;
+    }, () => {
+      if (fallback && pending?.isConnected && pending.getAttribute('src') === src) {
+        void useSource(pending, fallback);
+      }
+      return false;
+    }).finally(() => signal.removeEventListener('abort', release));
+  }
+
+  function showPhoto(entry: ManifestEntry, role: PhotoRole, fallback?: string): HTMLImageElement {
+    let photo = photos.get(entry.index);
+    if (!photo) {
+      // Mount a decoded original directly rather than copying it to a fresh image.
+      photo = originals.ready(entry.originalSrc) ?? new Image();
+      photo.dataset.photoIndex = String(entry.index);
+      photo.draggable = false;
+      photo.alt = '';
+      photo.hidden = !photo.complete || !photo.naturalWidth;
+      photos.set(entry.index, photo);
+      photosEl?.append(photo);
+      const src = fallback ?? (role === 'hero' ? entry.gridSrc : entry.peekSrc);
+      if (!photo.hasAttribute('src')) {
+        void useSource(photo, src, src !== entry.gridSrc ? entry.gridSrc : undefined);
+      }
+    }
+    const main = role === 'hero';
+    photo.className = main ? 'gp-photo gp-hero' : `gp-photo gp-peek gp-peek-${role}`;
+    if (main) {
+      photo.tabIndex = 0;
+      photo.setAttribute('aria-label', entry.alt);
+      photo.removeAttribute('aria-hidden');
+    } else {
+      photo.removeAttribute('tabindex');
+      photo.removeAttribute('aria-label');
+      photo.setAttribute('aria-hidden', 'true');
+    }
+    return photo;
+  }
+
+  function removePhoto(index: number): void {
+    const photo = photos.get(index);
+    photo?.removeAttribute('style');
+    photo?.remove();
+    photos.delete(index);
+  }
+
+  function scheduleUpgrades(): void {
+    const signal = previewController?.signal;
+    if (!signal || signal.aborted || !state.isOpen || state.isClosing || state.isNavigating || upgradeFrame) return;
+    // Let the landed pose paint before changing the source.
+    upgradeFrame = requestAnimationFrame(() => {
+      if (signal.aborted) return;
+      upgradeFrame = requestAnimationFrame(() => {
+        if (signal.aborted) return;
+        upgradeFrame = 0;
+        if (!state.isOpen || state.isClosing || state.isNavigating || closeRequested) return;
+        for (const [index, photo] of photos) {
+          const entry = entryFor(index);
+          if (entry && originals.ready(entry.originalSrc) && photo.getAttribute('src') !== entry.originalSrc) {
+            void useSource(photo, entry.originalSrc);
+          }
+        }
+      });
+    });
+  }
+
+  function updateControls(): void {
+    const { current, isNavigating } = state;
+    for (const [arrow, offset] of [[arrowPrevEl, -1], [arrowNextEl, 1]] as const) {
+      if (!arrow) continue;
+      arrow.disabled = !entryFor(current + offset);
+      if (isNavigating) arrow.setAttribute('aria-disabled', 'true');
+      else arrow.removeAttribute('aria-disabled');
+    }
+    for (const thumb of thumbEls) {
+      const slot = Number(thumb.dataset.slot);
+      const entry = entryFor(current + slot);
+      const image = thumb.querySelector('img');
+      thumb.classList.toggle('is-empty', !entry);
+      thumb.disabled = !entry;
+      if (entry && image) {
+        if (image.getAttribute('src') !== entry.thumbSrc) image.src = entry.thumbSrc;
+        thumb.removeAttribute('aria-hidden');
+        thumb.removeAttribute('tabindex');
+        thumb.dataset.index = String(entry.index);
+        thumb.setAttribute('aria-label', `Zdjęcie ${entry.index + 1}`);
+        thumb.setAttribute('aria-disabled', String(isNavigating || !originals.ready(entry.originalSrc)));
+        if (slot === 0) thumb.setAttribute('aria-current', 'true');
+        else thumb.removeAttribute('aria-current');
+      } else {
+        thumb.setAttribute('aria-hidden', 'true');
+        thumb.tabIndex = -1;
+        delete thumb.dataset.index;
+        image?.removeAttribute('src');
+      }
+    }
+  }
+
+  function render(entry: ManifestEntry, fallback?: string): void {
+    const { index } = entry;
+    const restoreHeroFocus = !!heroEl && document.activeElement === heroEl;
+    const restoreThumbFocus = thumbEls.some((thumb) => document.activeElement === thumb);
     state.current = index;
-
-    // Show the grid source while the full-size image decodes.
-    heroEl.src = entry.gridSrc;
-    heroEl.setAttribute('aria-label', entry.alt);
-
-    // Counter (1-based): visible fraction + Polish SR announcement.
+    setFrameSize(entry);
+    heroEl = showPhoto(entry, 'hero', fallback);
+    for (const [offset, role] of [[-1, 'prev'], [1, 'next']] as const) {
+      const neighbor = entryFor(index + offset);
+      if (neighbor) showPhoto(neighbor, role);
+    }
+    for (const photoIndex of photos.keys()) {
+      if (Math.abs(photoIndex - index) > 1) removePhoto(photoIndex);
+    }
     if (counterFractionEl) counterFractionEl.textContent = `${index + 1} / ${state.total}`;
     if (counterSrEl) counterSrEl.textContent = `${index + 1} / ${state.total}`;
-
-    // Peeks (prev/next), hidden at the ends.
-    const prev = entryFor(index - 1);
-    const next = entryFor(index + 1);
-    if (peekPrevEl) {
-      if (prev) { peekPrevEl.src = prev.peekSrc; peekPrevEl.classList.remove('is-hidden'); }
-      else { peekPrevEl.classList.add('is-hidden'); }
-    }
-    if (peekNextEl) {
-      if (next) { peekNextEl.src = next.peekSrc; peekNextEl.classList.remove('is-hidden'); }
-      else { peekNextEl.classList.add('is-hidden'); }
-    }
-
-    // Arrows: disabled at ends.
-    if (arrowPrevEl) arrowPrevEl.disabled = !prev;
-    if (arrowNextEl) arrowNextEl.disabled = !next;
-
-    // Thumb strip: slots [i-2 .. i+2].
-    thumbEls.forEach((thumb) => {
-      const slot = parseInt(thumb.dataset.slot || '0', 10);
-      const target = entryFor(index + slot);
-      const img = thumb.querySelector('img') as HTMLImageElement | null;
-      if (target && img) {
-        img.src = target.thumbSrc;
-        thumb.classList.remove('is-empty');
-        thumb.dataset.index = String(target.index);
-        thumb.setAttribute('aria-label', `Zdjęcie ${target.index + 1}`);
-        thumb.removeAttribute('disabled');
-      } else {
-        thumb.classList.add('is-empty');
-        delete thumb.dataset.index;
-        if (img) img.removeAttribute('src');
-      }
-    });
-
-    void swapHeroHQ(index);
+    if (captionEl) captionEl.textContent = entry.alt;
+    updateFrameVars();
+    updateControls();
+    if (restoreHeroFocus) heroEl.focus({ preventScroll: true });
+    if (restoreThumbFocus) thumbEls.find((thumb) => thumb.dataset.slot === '0')?.focus({ preventScroll: true });
   }
 
-  function goTo(index: number): void {
-    if (!state.isOpen || state.isClosing) return;
-    if (index < 0 || index >= state.total || index === state.current) return;
-    const dir = index > state.current ? 1 : -1;
-    render(index);
-    preload(index + dir);
+  function setNavigating(navigating: boolean): void {
+    state.isNavigating = navigating;
+    dialog?.classList.toggle('is-navigating', navigating);
+    updateControls();
+    if (!navigating) scheduleUpgrades();
+  }
+
+  function prepareSwap(entry: ManifestEntry, incoming: HTMLImageElement): PreviewSwap | undefined {
+    const signal = previewController?.signal;
+    const outgoing = heroEl;
+    const heroFrame = heroFrameEl;
+    const current = entryFor(state.current);
+    if (!signal || signal.aborted || reduceMotion.matches || !outgoing || outgoing.hidden || !current || !stageEl || !heroFrame) return;
+
+    const direction = entry.index > current.index ? 1 : -1;
+    const isJump = Math.abs(entry.index - current.index) > 1;
+    const oldPeek = photos.get(current.index - direction);
+    const frame = () => {
+      const bounds = updateFrameVars();
+      if (!bounds) return;
+      // Use the laid-out peek so the tween and the resting pose agree at either size.
+      return { ...bounds, peekWidth: parseFloat(getComputedStyle(incoming).width) };
+    };
+    const from = frame();
+    // Measure the destination using the same responsive layout as the real hero.
+    setFrameSize(entry);
+    const to = frame();
+    setFrameSize(current);
+    updateFrameVars();
+    if (!from?.width || !from.height || !from.peekWidth || !to?.width || !to.height || !to.peekWidth) return;
+
+    const neighbor = isJump ? entryFor(entry.index - direction) : undefined;
+    const replacementPeek = neighbor ? showPhoto(neighbor, direction === 1 ? 'prev' : 'next') : undefined;
+    replacementPeek?.classList.add('is-replacement');
+    const following = entryFor(entry.index + direction);
+    const followingPeek = following ? showPhoto(following, direction === 1 ? 'next' : 'prev') : undefined;
+    followingPeek?.classList.add('is-following');
+    const replacedPeek = isJump ? photos.get(current.index + direction) : undefined;
+    if (replacedPeek && replacedPeek !== replacementPeek) replacedPeek.style.visibility = 'hidden';
+    incoming.classList.add('is-moving', 'is-incoming');
+    outgoing.classList.add('is-moving', 'is-outgoing');
+    const settle = (commit: boolean) => {
+      if (signal.aborted || activeSwap?.timeline !== animation.timeline) return;
+      activeSwap = null;
+      animation.timeline.kill();
+      dialog?.classList.remove('is-swapping');
+      if (replacedPeek !== replacementPeek) replacedPeek?.style.removeProperty('visibility');
+      for (const photo of [incoming, outgoing, oldPeek, replacementPeek, followingPeek]) {
+        if (!photo) continue;
+        gsap.set(photo, { clearProps: 'all' });
+        photo.classList.remove('is-moving', 'is-incoming', 'is-outgoing', 'is-replacement', 'is-following');
+      }
+      if (commit && !closeRequested) landOn(entry);
+      else render(current);
+    };
+
+    const animation = createPreviewSwap({
+      from, to, direction, incoming, outgoing, oldPeek, replacementPeek, followingPeek,
+      isJump,
+      onComplete: () => settle(true),
+    });
+    activeSwap = { ...animation, index: entry.index, finish: () => settle(true), cancel: () => settle(false) };
+    dialog?.classList.add('is-swapping');
+    return activeSwap;
+  }
+
+  function landOn(entry: ManifestEntry): void {
+    render(entry);
+    preloadWindow(entry.index);
+    if (activeEntry && history.state?.galleryPreview) {
+      activeEntry = { ...activeEntry, photo: entry.index };
+      history.replaceState({ ...history.state, galleryPreview: activeEntry }, '');
+    }
+    setNavigating(false);
+  }
+
+  function waitForUpgradePaint(signal: AbortSignal): Promise<void> {
+    return new Promise((resolve) => {
+      let frame = requestAnimationFrame(() => {
+        if (!signal.aborted) frame = requestAnimationFrame(finish);
+      });
+      function finish() {
+        cancelAnimationFrame(frame);
+        signal.removeEventListener('abort', finish);
+        resolve();
+      }
+      signal.addEventListener('abort', finish, { once: true });
+    });
+  }
+
+  async function goTo(index: number, { fromStrip = false } = {}): Promise<void> {
+    const signal = previewController?.signal;
+    if (!signal || signal.aborted || !state.isOpen || state.isClosing || closeRequested ||
+        state.isNavigating || index === state.current) return;
+    const entry = entryFor(index);
+    if (!entry || (fromStrip && !originals.ready(entry.originalSrc))) return;
+    stopPhotoDrag();
+    const token = ++heroSwapToken;
+    const isCurrent = () => !signal.aborted && token === heroSwapToken && state.isOpen && !state.isClosing && !closeRequested;
+    setNavigating(true);
+    preloadWindow(state.current, entry);
+
+    const original = originals.load(entry.originalSrc, 'high', true);
+    const hadPhoto = photos.has(index);
+    let src = originals.ready(entry.originalSrc) ? entry.originalSrc : undefined;
+    if (!src) {
+      const existing = photos.get(index);
+      if (existing?.complete && existing.naturalWidth) src = existing.getAttribute('src') ?? undefined;
+    }
+    if (!src) {
+      // An arrow or Home/End can use a fallback; a strip target is already decoded.
+      src = await Promise.any([
+        original.then((image) => image ? entry.originalSrc : Promise.reject()),
+        decodeFallback(entry.gridSrc).then((fallback) => fallback ?? Promise.reject()),
+      ]).catch(() => undefined);
+    }
+    if (!isCurrent()) return;
+    await opening;
+    if (!isCurrent()) return;
+    src = originals.ready(entry.originalSrc) ? entry.originalSrc : src;
+    if (src) {
+      let decoding: Promise<boolean>;
+      let upgrading: boolean;
+      {
+        const incoming = showPhoto(entry, index > state.current ? 'next' : 'prev', src);
+        if (!hadPhoto) incoming.style.visibility = 'hidden';
+        upgrading = hadPhoto && incoming.getAttribute('src') !== src;
+        decoding = useSource(incoming, src);
+      }
+      const loaded = await decoding;
+      if (!isCurrent()) return;
+      if (upgrading) await waitForUpgradePaint(signal);
+      if (!isCurrent()) return;
+      const incoming = photos.get(index);
+      if (loaded && incoming) {
+        incoming.style.removeProperty('visibility');
+        const swap = prepareSwap(entry, incoming);
+        if (swap) swap.timeline.play();
+        else landOn(entry);
+        return;
+      }
+    }
+    if (!hadPhoto) removePhoto(index);
+    preloadWindow(state.current);
+    setNavigating(false);
+    if (counterSrEl) counterSrEl.textContent = 'Nie uda\u0142o si\u0119 wczyta\u0107 zdj\u0119cia.';
   }
 
   function goPrev(): void { goTo(state.current - 1); }
   function goNext(): void { goTo(state.current + 1); }
 
+  function stopPhotoDrag(): void {
+    if (!photoDrag) return;
+    cancelAnimationFrame(photoDrag.frame);
+    photoDrag = null;
+  }
+
+  function schedulePhotoDrag(since = performance.now()): void {
+    const drag = photoDrag;
+    if (!drag || drag.axis !== 'x' || drag.frame || reduceMotion.matches || closeRequested) return;
+    drag.frame = requestAnimationFrame((now) => {
+      if (photoDrag !== drag) return;
+      drag.frame = 0;
+      advancePhotoDrag(drag, Math.max(0, (now - since) / 1000), now);
+    });
+  }
+
+  function advancePhotoDrag(drag: PhotoDrag, elapsed: number, now: number): void {
+    const entry = drag.release === 'cancelled' || !drag.distance
+      ? undefined : entryFor(state.current + (drag.distance < 0 ? 1 : -1));
+    const swap = activeSwap;
+    if (swap) {
+      const sameDirection = swap.index === entry?.index;
+      const goal = !sameDirection ? 0 : drag.release === 'committed'
+        ? swap.timeline.duration() : swap.timeForDistance(Math.abs(drag.distance));
+      const current = swap.timeline.time();
+      const next = Math.abs(goal - current) <= elapsed
+        ? goal : current + Math.sign(goal - current) * elapsed;
+      // Endpoints can be reached while held. Only a committed release is allowed to land.
+      swap.timeline.time(next, true);
+      if (next !== goal) {
+        schedulePhotoDrag(now);
+        return;
+      }
+      if (sameDirection) {
+        if (drag.release === 'committed') {
+          stopPhotoDrag();
+          swap.finish();
+        }
+        return;
+      }
+      swap.cancel();
+    }
+
+    if (entry) {
+      const peek = photos.get(entry.index);
+      let incoming = peek && !peek.hidden && peek.complete && peek.naturalWidth ? peek : undefined;
+      // Prefer the decoded original before the swap starts, never upgrade it mid-swap.
+      if (originals.ready(entry.originalSrc) && incoming?.getAttribute('src') !== entry.originalSrc) {
+        removePhoto(entry.index);
+        incoming = showPhoto(entry, drag.distance < 0 ? 'next' : 'prev');
+      }
+      if (incoming && prepareSwap(entry, incoming)) {
+        schedulePhotoDrag(now);
+        return;
+      }
+    }
+
+    if (drag.release !== 'held') {
+      stopPhotoDrag();
+      setNavigating(false);
+      // A committed swipe with no decoded peek yet uses the normal loading path.
+      if (drag.release === 'committed' && entry) void goTo(entry.index);
+    }
+  }
+
+  function beginPhotoDrag(event: PointerEvent): void {
+    if (!event.isPrimary || event.button !== 0 || photoDrag || !heroEl || heroEl !== event.target ||
+        !state.isOpen || state.isClosing || closeRequested) return;
+    // Capture on the stable layer so releasing over a peek or the backdrop cannot click it.
+    photosEl?.setPointerCapture(event.pointerId);
+    if (state.isNavigating || opening) return;
+    photoDrag = {
+      pointerId: event.pointerId, x: event.clientX, y: event.clientY,
+      width: heroEl.getBoundingClientRect().width, distance: 0, release: 'held', frame: 0,
+    };
+  }
+
+  function movePhotoDrag(event: PointerEvent): void {
+    const drag = photoDrag;
+    if (drag?.pointerId !== event.pointerId || drag.release !== 'held') return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= 8) {
+      drag.axis = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'x' : 'y';
+      if (drag.axis === 'x' && !reduceMotion.matches) setNavigating(true);
+    }
+    if (drag.axis !== 'x') return;
+    drag.distance = dx;
+    schedulePhotoDrag();
+  }
+
+  function endPhotoDrag(event: PointerEvent): void {
+    const drag = photoDrag;
+    if (drag?.pointerId !== event.pointerId || drag.release !== 'held') return;
+    if (drag.axis !== 'x') {
+      stopPhotoDrag();
+      return;
+    }
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    const threshold = Math.max(36, Math.min(72, drag.width * 0.18));
+    drag.release = event.type === 'pointerup' && Math.abs(dx) >= threshold && Math.abs(dx) > Math.abs(dy) * 1.25
+      ? 'committed' : 'cancelled';
+    drag.distance = dx;
+    if (reduceMotion.matches) {
+      stopPhotoDrag();
+      if (drag.release === 'committed') void goTo(state.current + (dx < 0 ? 1 : -1));
+    } else {
+      schedulePhotoDrag();
+    }
+  }
+
+  function settleSwapBeforeLayoutChange(): void {
+    const drag = photoDrag;
+    stopPhotoDrag();
+    if (drag?.axis !== 'x') {
+      activeSwap?.timeline.progress(1);
+      return;
+    }
+    const destination = drag.release === 'committed' ? state.current + (drag.distance < 0 ? 1 : -1) : undefined;
+    if (activeSwap && activeSwap.index === destination) {
+      activeSwap.finish();
+    } else {
+      activeSwap?.cancel();
+      setNavigating(false);
+      if (destination !== undefined) void goTo(destination);
+    }
+  }
+
   function onBackdropClick(e: MouseEvent): void {
     // A control can hide itself while handling the click, before it bubbles here.
-    if (!dialog || !(e.target instanceof Element) || e.target.closest(PREVIEW_CONTENT_SELECTOR)) return;
+    if (!dialog || !(e.target instanceof Element) || e.target === photosEl || e.target.closest(PREVIEW_CONTENT_SELECTOR)) return;
 
     // Ignore near misses without expanding the controls' actual hit targets.
     const buffer = PREVIEW_DISMISS_BUFFER_PX;
@@ -508,13 +1066,33 @@ const styleVars = [
     requestClose();
   }
 
-  function restoreFocus(): void {
-    const lastViewed = dialog?.hasAttribute('data-focus-last-viewed')
-      ? document.querySelector<HTMLElement>(
-        `[data-gallery-preview-index="${state.current}"]:not([aria-hidden="true"])`,
-      )
-      : null;
-    (lastViewed ?? opener ?? document.body).focus({ preventScroll: !lastViewed });
+  function isVisibleTile(tile: HTMLElement): boolean {
+    if (!tile.isConnected || tile.closest('[aria-hidden="true"]')) return false;
+    const bounds = dialog?.closest('.scroll-container')?.getBoundingClientRect();
+    const rect = tile.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 &&
+      rect.right > 0 && rect.left < window.innerWidth &&
+      rect.bottom > Math.max(0, bounds?.top ?? 0) &&
+      rect.top < Math.min(window.innerHeight, bounds?.bottom ?? window.innerHeight);
+  }
+
+  function findOpener(record: PreviewEntry): HTMLElement | null {
+    const selector = `[data-gallery-preview-index="${record.opener}"]:not([aria-hidden="true"])`;
+    // Keyboard focus can reveal the original even when a resize or loop phase has clipped it.
+    if (record.keyboardOpener) {
+      return document.querySelector(`#gallery-container .gallery-set-original > button${selector}`);
+    }
+    return Array.from(document.querySelectorAll<HTMLElement>(selector)).find(isVisibleTile) ?? null;
+  }
+
+  function restoreFocusAndScroll(): void {
+    if (scrollSnapshot) {
+      const { element, top, left } = scrollSnapshot;
+      element.scrollTo({ top, left, behavior: 'instant' });
+    }
+    const trigger = opener && (activeEntry?.keyboardOpener ? opener.isConnected : isVisibleTile(opener))
+      ? opener : activeEntry && findOpener(activeEntry);
+    (trigger || document.getElementById('gallery-container') || document.body).focus({ preventScroll: true });
   }
 
   /**
@@ -528,82 +1106,163 @@ const styleVars = [
     else runCloseTeardown();
   }
 
-  /**
-   * Reverse tween → dialog.close(). Called from the popstate handler.
-   */
+  function finishOpening(): void {
+    resolveOpening?.();
+    resolveOpening = undefined;
+    opening = undefined;
+  }
+
+  function finishClose(): void {
+    if (!dialog || !state.isClosing) return;
+    dialog.close();
+    resetPreview();
+  }
+
   function runCloseTeardown(): void {
-    if (!state.isOpen || state.isClosing || !dialog || !heroEl) return;
+    if (!state.isOpen || state.isClosing || !dialog) return;
     state.isClosing = true;
-    gsap.killTweensOf(heroEl);
+    stopPhotoDrag();
+    heroSwapToken++;
+    activeSwap?.cancel();
+    finishOpening();
+    setNavigating(false);
 
-    const activeDialog = dialog;
-    const finish = () => activeDialog.close();
-    if (prefersReducedMotion()) {
-      gsap.set(heroEl, { opacity: 0 });
-      finish();
-    } else {
-      gsap.to(heroEl, {
-        scale: PREVIEW_OPEN_START_SCALE,
-        opacity: 0,
-        duration: PREVIEW_OPEN_DURATION,
-        ease: PREVIEW_OPEN_EASE,
-        onComplete: finish,
-      });
-    }
+    if (reduceMotion.matches || !transitionTween?.progress()) finishClose();
+    else transitionTween.reverse();
   }
 
-  function openPreview(index: number, trigger: HTMLElement): void {
-    if (!dialog || !heroEl || state.isOpen || !entryFor(index)) return;
-    // Hosts can pause their own motion synchronously before the backdrop appears.
-    document.dispatchEvent(new CustomEvent('gallery:preview-opening'));
+  function openPreview(record: PreviewEntry, trigger: HTMLElement | null): void {
+    const signal = previewController?.signal;
+    const entry = entryFor(record.photo);
+    if (!signal || signal.aborted || !dialog || !contentEl || !entry || (state.isOpen && !state.isClosing)) return;
+    const wasOpen = dialog.open;
     state.isOpen = true;
-    opener = trigger;
-    backTarget = { href: location.href, index: history.state?.index };
+    state.isClosing = false;
+    closeRequested = false;
+    activeEntry = record;
+    preloadWindow(entry.index);
+    const tileImage = trigger?.querySelector('img');
+    const tileSrc = Number(trigger?.dataset.galleryPreviewIndex) === entry.index && tileImage?.naturalWidth
+      ? tileImage.currentSrc : undefined;
 
-    history.pushState({ ...history.state, galleryPreview: true }, '', location.href);
-    dialog.showModal();
-    render(index);
-
-    frameObserver?.disconnect();
-    frameObserver = new ResizeObserver(() => updateFrameVars());
-    if (heroFrameEl) frameObserver.observe(heroFrameEl);
-    if (stageEl) frameObserver.observe(stageEl);
-    updateFrameVars();
-
-    // Chrome is already at final state via CSS; only the hero animates.
-    gsap.killTweensOf(heroEl);
-    if (prefersReducedMotion()) {
-      gsap.set(heroEl, { scale: 1, opacity: 1 });
-    } else {
-      gsap.fromTo(
-        heroEl,
-        { scale: PREVIEW_OPEN_START_SCALE, opacity: 0 },
-        { scale: 1, opacity: 1, duration: PREVIEW_OPEN_DURATION, ease: PREVIEW_OPEN_EASE }
-      );
+    if (!wasOpen) {
+      const scroller = dialog.closest<HTMLElement>('.scroll-container');
+      scrollSnapshot = scroller ? { element: scroller, top: scroller.scrollTop, left: scroller.scrollLeft } : null;
+      opener = trigger ?? findOpener(record);
+      document.dispatchEvent(new CustomEvent('gallery:preview-opening'));
+      dialog.showModal();
+      updatePeekLayout();
+      const observer = new ResizeObserver((entries) => {
+        if (signal.aborted || frameObserver !== observer) return;
+        if (entries.some(({ target }) => target === peekFitEl)) updatePeekLayout();
+        if (!activeSwap) updateFrameVars();
+      });
+      frameObserver = observer;
+      if (heroFrameEl) frameObserver.observe(heroFrameEl);
+      if (stageEl) frameObserver.observe(stageEl);
+      if (peekFitEl) frameObserver.observe(peekFitEl);
     }
-
-    preload(index - 1);
-    preload(index + 1);
+    render(entry, tileSrc);
+    const content = contentEl;
+    transitionTween ??= gsap.fromTo(content, { scale: PREVIEW_OPEN_START_SCALE, opacity: 0 }, {
+      scale: 1, opacity: 1, duration: PREVIEW_OPEN_DURATION, ease: PREVIEW_OPEN_EASE,
+      paused: true,
+      onComplete: () => {
+        if (signal.aborted) return;
+        gsap.set(content, { clearProps: 'transform,opacity' });
+        updatePeekLayout();
+        updateFrameVars();
+        finishOpening();
+      },
+      onReverseComplete: () => {
+        if (!signal.aborted) finishClose();
+      },
+    });
+    if (reduceMotion.matches) {
+      transitionTween.progress(1).pause();
+    } else {
+      if (transitionTween.progress() < 1) {
+        opening = new Promise<void>((resolve) => { resolveOpening = resolve; });
+      }
+      transitionTween.play();
+    }
+    scheduleUpgrades();
   }
 
-  function resetPreview(shouldRestoreFocus: boolean): void {
+  function stopPreviewWork(): void {
     frameObserver?.disconnect();
     frameObserver = null;
+    stopPhotoDrag();
     heroSwapToken++;
+    transitionTween?.kill();
+    transitionTween = null;
+    finishOpening();
+    cancelAnimationFrame(upgradeFrame);
+    upgradeFrame = 0;
+    originals.clear();
+    for (const index of photos.keys()) removePhoto(index);
     if (heroEl) gsap.killTweensOf(heroEl);
-    if (shouldRestoreFocus) restoreFocus();
+    heroEl = null;
+  }
+
+  function clearOpenContext(): void {
     opener = null;
-    backTarget = null;
+    activeEntry = null;
+    scrollSnapshot = null;
     closeRequested = false;
-    state.isOpen = false;
     state.isClosing = false;
-    document.dispatchEvent(new CustomEvent('gallery:preview-closed'));
+  }
+
+  function resetPreview(): void {
+    state.isOpen = false;
+    activeSwap?.cancel();
+    stopPreviewWork();
+    if (contentEl) gsap.set(contentEl, { clearProps: 'transform,opacity' });
+    setNavigating(false);
+    const keyboardOpener = activeEntry?.keyboardOpener === true;
+    restoreFocusAndScroll();
+    clearOpenContext();
+    document.dispatchEvent(new CustomEvent('gallery:preview-closed', { detail: { keyboardOpener } }));
+  }
+
+  function disposePreview(): void {
+    if (!previewController) return;
+    previewController.abort();
+    previewController = null;
+    state.isOpen = false;
+    state.isNavigating = false;
+    // Unlike modal close, teardown must not settle a swap (rendering and focusing photos).
+    activeSwap?.timeline.kill();
+    activeSwap = null;
+    stopPreviewWork();
+    clearOpenContext();
+    // Detach an open modal without close(), which restores focus to the outgoing page.
+    if (dialog?.open) dialog.remove();
+    dialog = null;
+    contentEl = null;
+    photosEl = null;
+    stageEl = null;
+    peekFitEl = null;
+    heroFrameEl = null;
+    counterFractionEl = null;
+    counterSrEl = null;
+    captionEl = null;
+    arrowPrevEl = null;
+    arrowNextEl = null;
+    thumbEls = [];
+    hostHistoryIndex = undefined;
+    state.manifest = [];
+    state.current = 0;
+    state.total = 0;
   }
 
   function initPreview(): void {
     const nextDialog = document.querySelector<HTMLDialogElement>('#gallery-preview');
-    if (!nextDialog || dialog === nextDialog) return;
+    if (dialog === nextDialog) return;
+    disposePreview();
+    if (!nextDialog) return;
     dialog = nextDialog;
+    hostHistoryIndex = history.state?.index;
 
     try {
       state.manifest = JSON.parse(dialog.querySelector('#gallery-manifest')?.textContent ?? '[]') as ManifestEntry[];
@@ -612,39 +1271,68 @@ const styleVars = [
     }
     state.total = state.manifest.length;
 
-    heroEl = dialog.querySelector('.gp-hero');
+    contentEl = dialog.querySelector('.gp-content');
+    photosEl = dialog.querySelector('.gp-photos');
     stageEl = dialog.querySelector('.gp-stage');
+    peekFitEl = dialog.querySelector('.gp-peek-fit');
     heroFrameEl = dialog.querySelector('.gp-hero-frame');
     counterFractionEl = dialog.querySelector('.gp-counter-fraction');
     counterSrEl = dialog.querySelector('.gp-counter-sr');
-    peekPrevEl = dialog.querySelector('.gp-peek-prev');
-    peekNextEl = dialog.querySelector('.gp-peek-next');
+    captionEl = dialog.querySelector('.gp-caption');
     arrowPrevEl = dialog.querySelector('.gp-arrow-prev');
     arrowNextEl = dialog.querySelector('.gp-arrow-next');
     thumbEls = Array.from(dialog.querySelectorAll('.gp-thumb'));
 
-    previewController?.abort();
     previewController = new AbortController();
     const { signal } = previewController;
+
+    window.addEventListener('resize', () => {
+      settleSwapBeforeLayoutChange();
+      updatePeekLayout();
+      updateFrameVars();
+    }, { signal });
+    reduceMotion.addEventListener('change', (event) => {
+      if (event.matches) {
+        if (state.isClosing) finishClose();
+        else transitionTween?.progress(1).pause();
+        settleSwapBeforeLayoutChange();
+      }
+    }, { signal });
 
     document.addEventListener('click', (e) => {
       if (e.defaultPrevented || !(e.target instanceof Element)) return;
       const trigger = e.target.closest<HTMLElement>('[data-gallery-preview-index]');
-      if (!trigger) return;
-      openPreview(Number(trigger.dataset.galleryPreviewIndex), trigger);
+      if (!trigger || state.isOpen) return;
+      const index = Number(trigger.dataset.galleryPreviewIndex);
+      if (!entryFor(index)) return;
+      const record: PreviewEntry = { href: location.href, photo: index, opener: index };
+      if (e.detail === 0 && trigger.matches('#gallery-container .gallery-set-original > button:focus-visible')) {
+        // Retain the keyboard return policy when Forward reopens this same entry.
+        record.keyboardOpener = true;
+      }
+      history.pushState({ ...history.state, galleryPreview: record }, '');
+      openPreview(record, trigger);
     }, { signal });
 
     arrowPrevEl?.addEventListener('click', () => goPrev(), { signal });
     arrowNextEl?.addEventListener('click', () => goNext(), { signal });
-    peekPrevEl?.addEventListener('click', () => goPrev(), { signal });
-    peekNextEl?.addEventListener('click', () => goNext(), { signal });
+    photosEl?.addEventListener('pointerdown', beginPhotoDrag, { signal });
+    photosEl?.addEventListener('pointermove', movePhotoDrag, { signal });
+    photosEl?.addEventListener('pointerup', endPhotoDrag, { signal });
+    photosEl?.addEventListener('pointercancel', endPhotoDrag, { signal });
+    photosEl?.addEventListener('lostpointercapture', endPhotoDrag, { signal });
+    photosEl?.addEventListener('click', (e) => {
+      if (!(e.target instanceof Element)) return;
+      if (e.target.matches('.gp-peek-prev')) goPrev();
+      if (e.target.matches('.gp-peek-next')) goNext();
+    }, { signal });
 
     thumbEls.forEach((thumb) => {
       thumb.addEventListener(
         'click',
         () => {
           const idx = thumb.dataset.index;
-          if (idx != null) goTo(parseInt(idx, 10));
+          if (idx != null && thumb.getAttribute('aria-disabled') !== 'true') void goTo(Number(idx), { fromStrip: true });
         },
         { signal }
       );
@@ -675,20 +1363,26 @@ const styleVars = [
       requestClose();
     }, { signal });
 
-    window.addEventListener('popstate', (e) => {
-      if (!state.isOpen) return;
-      // The preview's own entry is not a route or section change. Intercept
-      // its Back before Astro or Home can restore the page's scroll position.
-      if (backTarget?.href === location.href && backTarget.index === e.state?.index && !e.state?.galleryPreview) {
-        e.stopImmediatePropagation();
+    document.addEventListener('gallery:preview-history', (event) => {
+      const destination = (event as CustomEvent<HistoryState>).detail;
+      const record = destination?.galleryPreview;
+      if (destination?.index !== hostHistoryIndex) return;
+      if (record?.href === location.href && entryFor(record.photo)) {
+        event.preventDefault();
+        openPreview(record, null);
+      } else if (!record && activeEntry?.href === location.href) {
+        event.preventDefault();
+        runCloseTeardown();
       }
-      runCloseTeardown();
-    }, { capture: true, signal });
-
-    // Native close (fully closed): unlock, restore focus, resume, defensive pop.
-    dialog?.addEventListener('close', () => {
-      resetPreview(true);
     }, { signal });
+
+    // Also clean up if the dialog is closed outside the animation path.
+    dialog?.addEventListener('close', () => {
+      if (!dialog?.open && state.isOpen) resetPreview();
+    }, { signal });
+
+    const record = (history.state as HistoryState)?.galleryPreview;
+    if (record?.href === location.href) openPreview(record, null);
   }
 
   if (!(window as any).__galleryPreviewListenerAdded) {
@@ -697,13 +1391,7 @@ const styleVars = [
   }
 
   if (!(window as any).__galleryPreviewBeforeSwapAdded) {
-    document.addEventListener('astro:before-swap', () => {
-      previewController?.abort();
-      previewController = null;
-      if (dialog?.open) dialog.close();
-      if (state.isOpen) resetPreview(false);
-      dialog = null;
-    });
+    document.addEventListener('astro:before-swap', disposePreview);
     (window as any).__galleryPreviewBeforeSwapAdded = true;
   }
 </script>
