@@ -30,6 +30,9 @@ export const GALLERY_COLUMNS_BY_TIER: Record<ViewportTierId, number> = {
   'large-desktop': 4,
 };
 
+/** Width (px) shared by the grid's fallback src and the preview's grid-quality fallback. */
+export const GALLERY_GRID_WIDTH = 500;
+
 export const GALLERY_IMAGE_SIZES =
   `${CUSTOM_MEDIA['--below-tablet']} 50vw, ${CUSTOM_MEDIA['--below-laptop']} 33vw, 25vw`;
 

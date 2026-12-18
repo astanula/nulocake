@@ -4,6 +4,10 @@ Options -Indexes
 RewriteEngine On
 RewriteRule ^\.well-known/acme-challenge/ - [L]
 
+# Redirect only a client request for the index, not DirectoryIndex's internal lookup.
+RewriteCond %{THE_REQUEST} "[[:space:]]/galeria/index\.html[?[:space:]]"
+RewriteRule ^galeria/index\.html$ https://nulocake.pl/galeria/ [R=301,L]
+
 RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} !^nulocake\.pl$ [NC]
 RewriteRule ^ https://nulocake.pl%{REQUEST_URI} [R=301,L]

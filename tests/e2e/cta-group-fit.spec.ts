@@ -101,7 +101,7 @@ test('single CTA groups are left at their natural size', async ({ page }) => {
   await settle(page);
 
   const groups = page.locator('.section-cta-group').filter({
-    hasNot: page.getByRole('link', { name: 'Zobacz dekoracje' }),
+    hasNot: page.locator(`a[href="${testConfig.routes.galeria}"]`),
   });
   expect(await groups.count()).toBeGreaterThan(0);
   for (const group of await groups.all()) {

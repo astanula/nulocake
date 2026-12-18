@@ -25,7 +25,7 @@ export const testConfig = {
   routes: {
     landing: `${basePath}/`,
     oferta: `${basePath}/oferta`,
-    galeria: `${basePath}/galeria`,
+    galeria: `${basePath}/galeria/`,
     oMnie: `${basePath}/o-mnie`,
     kontakt: `${basePath}/kontakt`,
   },

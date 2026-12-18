@@ -1,11 +1,19 @@
 ---
 import { Image } from 'astro:assets';
+import gallerySocialImage from '../assets/gallery-social-preview.jpg';
 import Layout from '../layouts/Layout.astro';
 import GalleryPreview from '../components/gallery/GalleryPreview.astro';
 import { getGalleryImageDescription } from '../config/galleryDescriptions';
+import { withBase } from '../utils/withBase';
 
-import { COLUMN_SPEEDS, GALLERY_COLUMNS_BY_TIER, GALLERY_IMAGE_GAP_BY_TIER, IMAGE_BORDER_RADIUS, GALLERY_IMAGE_SIZES, GALLERY_FADE_HEIGHT, GALLERY_FADE_MIDPOINT_RATIO } from '../config/gallery';
+import { COLUMN_SPEEDS, GALLERY_COLUMNS_BY_TIER, GALLERY_GRID_WIDTH, GALLERY_IMAGE_GAP_BY_TIER, IMAGE_BORDER_RADIUS, GALLERY_IMAGE_SIZES, GALLERY_FADE_HEIGHT, GALLERY_FADE_MIDPOINT_RATIO } from '../config/gallery';
 import { VIEWPORT_TIER_ORDER } from '../config/responsive';
+
+// The share card crops the top and floral details of gallery/39.jpeg.
+const gallerySocialPreview = {
+  image: gallerySocialImage,
+  alt: 'Zbliżenie różowego tortu z kolorowymi suszonymi kwiatami',
+};
 
 const galleryTierStyles = Object.fromEntries(VIEWPORT_TIER_ORDER.flatMap((tier) => [
   [`--gallery-columns-${tier}`, GALLERY_COLUMNS_BY_TIER[tier]],
@@ -49,7 +57,13 @@ allImages.forEach((img, i) => {
 });
 ---
 
-<Layout title="Galeria tortów artystycznych | nulo.cake" description="Galeria artystycznych tortów na zamówienie. Torty weselne, urodzinowe i okolicznościowe." isSubpage={true} studioSchemaMode="reference">
+<Layout
+  title="Galeria tortów artystycznych | nulo.cake"
+  description="Galeria tortów na zamówienie z pracowni nulo.cake koło Myślenic. Zobacz torty na urodziny, chrzest i komunię. W ofercie są także torty weselne."
+  socialImage={gallerySocialPreview}
+  isSubpage={true}
+  studioSchemaMode="reference"
+>
   <main class="gallery-page" id="gallery-page">
     <h1 class="display-lg section-title-lg gallery-heading" id="hero-scroll-container" tabindex="-1">
       Torty <span>w obiektywie</span>
@@ -68,7 +82,7 @@ allImages.forEach((img, i) => {
           data-col-speed={COLUMN_SPEEDS[colIndex % COLUMN_SPEEDS.length]}
         >
           <div class="gallery-column-inner">
-            {/* Original set */}
+            {/* The first tile of each server-rendered track is the first logical row at the widest tier. */}
             <div class="gallery-set-original">
               {colImages.map((img, imgIndex) => (
                 <button
@@ -86,9 +100,10 @@ allImages.forEach((img, i) => {
                       src={img.src}
                       alt={img.alt}
                       aria-hidden="true"
-                      widths={[300, 500]}
+                      width={GALLERY_GRID_WIDTH}
+                      widths={[300, GALLERY_GRID_WIDTH]}
                       sizes={GALLERY_IMAGE_SIZES}
-                      loading="lazy"
+                      loading={imgIndex === 0 ? 'eager' : 'lazy'}
                       class="gallery-image"
                     />
                   </span>
@@ -103,7 +118,13 @@ allImages.forEach((img, i) => {
         </div>
       ))}
     </div>
-    <GalleryPreview images={allImages} gridWidth={500} />
+    <div class="gallery-links">
+      <div class="section-cta-group">
+        <a href={withBase('oferta/')} class="btn btn-cta btn-secondary">Sprawdź smaki, porcje i ceny</a>
+        <a href={withBase('kontakt/')} class="btn btn-cta btn-secondary">Zapytaj o podobny tort</a>
+      </div>
+    </div>
+    <GalleryPreview images={allImages} gridWidth={GALLERY_GRID_WIDTH} />
   </main>
   <script is:inline>
     // Arrange the original tiles before waiting on GSAP or image loads.
@@ -149,6 +170,18 @@ allImages.forEach((img, i) => {
 
   .gallery-heading span {
     color: var(--color-primary);
+  }
+
+  .gallery-links {
+    max-width: var(--layout-max-width);
+    margin-inline: auto;
+    padding-inline: var(--layout-inline-padding);
+  }
+
+  .gallery-links .section-cta-group {
+    --btn-padding-x: var(--btn-padding-x-medium);
+    gap: 0.5rem;
+    margin-top: 1rem;
   }
 
   .gallery-container {
@@ -692,6 +725,19 @@ allImages.forEach((img, i) => {
     loopLayout = null;
   }
 
+  function copyLoopImage(source: HTMLImageElement): HTMLImageElement {
+    // Cloning a source-bearing eager img can start a fetch even while detached.
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.alt = '';
+    for (const { name, value } of source.attributes) {
+      if (!['loading', 'fetchpriority', 'alt', 'src', 'srcset'].includes(name)) img.setAttribute(name, value);
+    }
+    img.srcset = source.srcset;
+    img.setAttribute('src', source.getAttribute('src')!);
+    return img;
+  }
+
   function startLoop(container: HTMLElement, phases: number[]): void {
     loopLayout = container;
     const columns = Array.from(container.querySelectorAll<HTMLElement>('.gallery-column:not(.is-hidden)'));
@@ -705,9 +751,15 @@ allImages.forEach((img, i) => {
           if (name === 'class' || name === 'style' || name.startsWith('data-')) clone.setAttribute(name, value);
         }
         clone.setAttribute('aria-hidden', 'true');
-        clone.append(...Array.from(tile.childNodes, (child) => child.cloneNode(true)));
-        const img = clone.querySelector('img');
-        if (img) img.alt = '';
+        for (const child of tile.children) {
+          if (child.matches('.gallery-image-frame')) {
+            const frame = child.cloneNode();
+            frame.appendChild(copyLoopImage(child.querySelector('img')!));
+            clone.append(frame);
+          } else {
+            clone.append(child.cloneNode(true));
+          }
+        }
         return clone;
       });
       col.querySelector('.gallery-set-duplicate')?.replaceChildren(...duplicates);

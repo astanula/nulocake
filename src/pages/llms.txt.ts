@@ -7,7 +7,7 @@ export const prerender = true;
 export const GET: APIRoute = ({ site }) => {
   const pages = [
     { title: 'Oferta', path: 'oferta/', description: 'Sprawdź porcje, ceny, smaki i dekoracje tortów na zamówienie.' },
-    { title: 'Galeria', path: 'galeria/', description: 'Zobacz zdjęcia zrealizowanych tortów.' },
+    { title: 'Galeria', path: 'galeria/', description: 'Zdjęcia tortów wykonanych na urodziny, chrzciny, komunie i baby shower.' },
     { title: 'O mnie', path: 'o-mnie/', description: 'Poznaj Magdę i jej podejście do tworzenia tortów.' },
     { title: 'Kontakt', path: 'kontakt/', description: 'Sprawdź, jak złożyć zamówienie i gdzie odebrać tort.' },
   ];

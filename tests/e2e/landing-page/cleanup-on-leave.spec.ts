@@ -108,7 +108,7 @@ test.describe('Homepage cleanup on leave', () => {
 
     // Navigate away from homepage to a non-snap subpage
     await page.click(navLinkSelector('galeria'));
-    await page.waitForURL('**/galeria');
+    await page.waitForURL(`**${testConfig.routes.galeria}`);
     await waitForHydration(page);
 
     expect(await getHomepageSnapState(page)).toEqual({
@@ -255,7 +255,7 @@ test.describe('Homepage cleanup on leave', () => {
     await waitForHydration(page);
 
     await page.click(navLinkSelector('galeria'));
-    await page.waitForURL('**/galeria');
+    await page.waitForURL(`**${testConfig.routes.galeria}`);
     await waitForHydration(page);
 
     await page.click(navLinkSelector('landing'));

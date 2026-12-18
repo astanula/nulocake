@@ -24,10 +24,12 @@ test('llms.txt describes the cake studio and links to its public pages', { tag: 
   const { oferta, galeria, oMnie, kontakt } = testConfig.routes;
   expect(links.map(({ title, url }) => [title, url])).toEqual([
     ['Oferta', `https://nulocake.pl${oferta}/`],
-    ['Galeria', `https://nulocake.pl${galeria}/`],
+    ['Galeria', `https://nulocake.pl${galeria}`],
     ['O mnie', `https://nulocake.pl${oMnie}/`],
     ['Kontakt', `https://nulocake.pl${kontakt}/`],
   ]);
+  expect(links.find(({ title }) => title === 'Galeria')?.description)
+    .toBe('Zdjęcia tortów wykonanych na urodziny, chrzciny, komunie i baby shower.');
 
   for (const { url, description } of links) {
     expect(description, url).toMatch(/\S\.$/);

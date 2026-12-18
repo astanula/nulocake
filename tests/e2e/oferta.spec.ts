@@ -35,7 +35,7 @@ test('offers a gallery link alongside the existing decorations contact link', as
 
   const decorations = page.getByRole('region', { name: 'Dekoracje' });
   await expect(decorations.getByRole('link', { name: 'Mam pytanie o dekoracje' })).toHaveAttribute('href', testConfig.routes.kontakt);
-  await expect(decorations.getByRole('link', { name: 'Zobacz dekoracje' })).toHaveAttribute('href', `${testConfig.routes.galeria}/`);
+  await expect(decorations.getByRole('link', { name: 'Zobacz przykłady dekoracji tortów' })).toHaveAttribute('href', testConfig.routes.galeria);
 });
 
 test('shows starting cake prices by diameter instead of per portion', async ({ page, context }) => {

@@ -103,7 +103,7 @@ test.describe('Homepage page-load listener accumulation fix', () => {
 
     // Navigate away and back again
     await page.click(navLinkSelector('galeria'));
-    await page.waitForURL('**/galeria');
+    await page.waitForURL(`**${testConfig.routes.galeria}`);
     await waitForHydration(page);
 
     await page.click(navLinkSelector('landing'));
